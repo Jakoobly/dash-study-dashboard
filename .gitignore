@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-e2e/
+test-results/
+playwright-report/
+.vite/
+*.local
+coverage/
+src/data/study-data.local.json
+study-dashboard-*.json
+public-template/

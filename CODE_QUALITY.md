@@ -1,0 +1,163 @@
+# Codequalität und Findings
+
+Dieses Protokoll hält konkrete Fehlerbilder, technische Erkenntnisse und offene Prüflücken im Studyly-Dashboard fest. Vor Features, Fixes und Refactorings die relevanten Einträge lesen und am aktuellen Code prüfen. Die verbindlichen Pflegepflichten stehen in [AGENTS.md](AGENTS.md#qualitätswissen-und-findings).
+
+Ein vorhandener Testbeleg bedeutet, dass ein Testfall existiert. Er ist keine Aussage, dass dieser Test in der aktuellen Aufgabe ausgeführt wurde. Die initialen Einträge wurden am 10.10.2026 anhand des Codes und der vorhandenen Tests erfasst; ihre Grundlagen stammen auch aus den bisherigen Änderungen.
+
+## Einträge pflegen
+
+Stabile IDs fortlaufend vergeben. Bestehende Einträge bei neuen Erkenntnissen ergänzen; behobene Fehlerbilder als Lernwissen erhalten. Keine doppelten Befunde, spekulativen Probleme als Tatsachen oder personenbezogenen Leistungsdaten eintragen.
+
+Status:
+
+- **Offen:** konkreter Fehler oder belegte Qualitäts-/Prüflücke, noch nicht behoben.
+- **Verdacht:** plausible Beobachtung, deren Ursache oder Auswirkung noch bestätigt werden muss.
+- **Behoben:** korrigiert und durch eine passende erfolgreich ausgeführte Prüfung nachgewiesen.
+- **Abgesichert:** bekannte Stolperfalle, für die im aktuellen Code Gegenmaßnahmen und Testfälle vorhanden sind; kein behaupteter aktueller Fehler.
+- **Überholt:** trifft nicht mehr zu; Grund und gegebenenfalls Nachfolgeeintrag festhalten.
+
+Neue Einträge verwenden dieses Format:
+
+```markdown
+### CQ-NNN – Kurzer Titel
+
+- Erfasst / aktualisiert: JJJJ-MM-TT / JJJJ-MM-TT
+- Status: Offen | Verdacht | Behoben | Abgesichert | Überholt
+- Betroffene Stellen: Dateipfade und Funktionen
+- Beobachtung / Beleg: konkreter Befund, Reproduktion oder noch fehlender Nachweis
+- Auswirkung: Folge für Verhalten, Wartbarkeit oder Testbarkeit
+- Gegenmaßnahme / nächster Schritt: konkrete Korrektur oder Regel zur Vermeidung
+- Prüfung: relevante Testfälle bzw. tatsächlich ausgeführte Prüfung und Ergebnis
+```
+
+## Findings
+
+### CQ-013 – Service Worker brauchen echte Browser-Tests und getrennte Testläufe
+
+- Erfasst / aktualisiert: 2026-10-10 / 2026-10-10
+- Status: Abgesichert
+- Betroffene Stellen: `vite.config.ts`, `playwright.config.ts`, `e2e/pwa.spec.ts`, `PwaStatus.test.tsx`.
+- Beobachtung / Beleg: jsdom unterstützt keinen echten Offline-App-Start über Service Worker. Vitests Standard-Dateiauswahl nahm anfangs auch Playwright-Specs auf und scheiterte an deren separatem Test-Runner.
+- Auswirkung: Ohne getrennte Runner kann ein falscher Offline-Nachweis entstehen oder der Unit-Testlauf scheitern.
+- Gegenmaßnahme / nächster Schritt: Vitest auf die vorhandenen `src/**/*.test.{ts,tsx}` beschränken. Playwright separat auf einem neutralen Produktionsbuild ausführen; Manifest, Icons, echten Offline-Reload und Szenariospeicherung prüfen. Eigene Browser-Kontexte und exklusiven Port verwenden.
+- Prüfung: Alle 216 Unit-/Client-Tests erfolgreich, darunter sieben PWA-Tests für Auswahl, Hinweise, Fehler und Update-Prüfungen. Zwei echte Edge-Tests bestätigen Manifest, PNG-Abmessungen, Offline-Reload und erhaltene Annahmen. Zusätzlich alle erzeugten JS-/CSS-Dateien im Precache nachgewiesen; der neutrale Testbuild enthält kein persönliches Profil.
+
+### CQ-001 – ECTS-Verteilung und Rundung müssen denselben Gesamtumfang abbilden
+
+- Erfasst / aktualisiert: 2026-10-10 / 2026-10-10
+- Status: Abgesichert
+- Betroffene Stellen: [ectsCalculations.ts](src/utils/ectsCalculations.ts), `calculateEctsStatusDistribution`; [ModulesPage.tsx](src/pages/ModulesPage.tsx).
+- Beobachtung / Beleg: Nur erfasste Statusanteile bei einem Bezugswert des gesamten Studienumfangs lassen eine Lücke. Zudem können einzeln gerundete Anteile zusammen 101 % ergeben; der Regressionstest reproduziert das mit drei Leistungen zu je einem ECTS und einem Ziel von sechs ECTS.
+- Auswirkung: Die Anzeige wirkt unvollständig oder widersprüchlich.
+- Gegenmaßnahme / nächster Schritt: Fehlende ECTS als „Noch nicht erfasst“ anzeigen, ohne Leistungsdatensätze zu erfinden. Ganze Prozentpunkte gemeinsam nach den größten Nachkommaresten verteilen. Übererfassung ausdrücklich anzeigen und den Bezugswert erhalten.
+- Prüfung: [calculations.test.ts](src/utils/calculations.test.ts), Gruppe „ECTS-Verteilung nach Status“; [ModulesPage.test.tsx](src/pages/ModulesPage.test.tsx) prüft die sichtbare Summe von 100 % und unveränderte Leistungszahlen. Bei Änderungen an der Anzeige beide prüfen.
+
+### CQ-002 – Persönliche Planung ist nicht die Regelstudienzeit
+
+- Erfasst / aktualisiert: 2026-10-10 / 2026-10-10
+- Status: Abgesichert
+- Betroffene Stellen: [studyConfig.ts](src/data/studyConfig.ts), [useStudyAnalytics.ts](src/hooks/useStudyAnalytics.ts), [semesterCalculations.ts](src/utils/semesterCalculations.ts), [SemestersPage.tsx](src/pages/SemestersPage.tsx), [StudyCharts.tsx](src/components/charts/StudyCharts.tsx).
+- Beobachtung / Beleg: Die Semesterkarte verwendete ursprünglich die Regelstudienzeit als persönlichen Planungswert. Ein längerer geplanter Verlauf braucht auch dann sichtbare Semester, wenn dort noch keine Leistungen eingetragen sind.
+- Auswirkung: Semesterfortschritt, ECTS-Planwert, Karten, Filter und Diagrammachsen können unterschiedliche Zeiträume zeigen.
+- Gegenmaßnahme / nächster Schritt: `plannedSemesters` für die persönliche Planung verwenden, `regularSemesters` separat als Profilangabe erhalten. Aktuelles Semester und spätere tatsächliche Modulsemester nicht abschneiden; zukünftige Noten nicht vortäuschen.
+- Prüfung: [calculations.test.ts](src/utils/calculations.test.ts), Fälle für geplante Semester ohne Leistungen und tatsächliche Leistungen über der Planung hinaus. Bei UI-Änderungen zusätzlich Karten, Filter, Achsen und Fortschrittsanzeige auf dieselbe Planungsbasis prüfen.
+
+### CQ-003 – Fehlende Note, unbenotete Leistung und nicht erworbene ECTS unterscheiden
+
+- Erfasst / aktualisiert: 2026-10-10 / 2026-10-10
+- Status: Abgesichert
+- Betroffene Stellen: [study.ts](src/types/study.ts), [gradeCalculations.ts](src/utils/gradeCalculations.ts), [ectsCalculations.ts](src/utils/ectsCalculations.ts), [forecastCalculations.ts](src/utils/forecastCalculations.ts).
+- Beobachtung / Beleg: Eine dauerhaft unbenotete Leistung kann ECTS liefern, ohne den GPA zu beeinflussen. Eine fehlende Note bei `graded` ist dagegen offen. Selbst eine versehentlich gesetzte Note darf `ungraded` oder `unknown` nicht zur benoteten Leistung machen.
+- Auswirkung: Vermischte Kriterien verfälschen GPA, Fortschritt und Zielrechner; fehlende Werte als 0 verfälschen Diagramme.
+- Gegenmaßnahme / nächster Schritt: Benotung über `grading`, erworbene ECTS über `status: 'passed'` bestimmen. Nur offene ausdrücklich benotete Leistungen simulieren; fehlende Noten als fehlend behandeln.
+- Prüfung: [calculations.test.ts](src/utils/calculations.test.ts), Fälle für unbenotete ECTS, versehentliche Noten bei unbenoteten Leistungen, Forecast-Auswahl und fehlende/ungültige Noten.
+
+### CQ-004 – Browser-Speicher ist fallibel und gespeicherte Daten können veralten
+
+- Erfasst / aktualisiert: 2026-10-10 / 2026-10-10
+- Status: Abgesichert
+- Betroffene Stellen: [forecastStorage.ts](src/utils/forecastStorage.ts), [useForecast.ts](src/hooks/useForecast.ts), [ForecastPage.tsx](src/pages/ForecastPage.tsx).
+- Beobachtung / Beleg: Speicherzugriffe können werfen; JSON und gespeicherte Werte können ungültig sein. Alte Modul-IDs müssen nach Änderungen an der Leistungsliste nicht mehr offene benotete Leistungen bezeichnen. Eine vorübergehend leere Zielnote ist kein gültiger Speicherstand.
+- Auswirkung: Ungeprüfte Wiederherstellung kann Berechnungen verfälschen, Einstellungen verlieren oder die Anwendung abbrechen lassen.
+- Gegenmaßnahme / nächster Schritt: Formatversion und Werte validieren, nur aktuelle offene benotete IDs übernehmen, neue Annahmen ergänzen, ungültige Zielnoten nicht speichern und Speicherfehler im Forecast sichtbar behandeln. Keine echten Leistungsdaten überschreiben.
+- Prüfung: [forecastStorage.test.ts](src/utils/forecastStorage.test.ts) deckt Wiederherstellung, ungültige Daten, Reset und Speicherfehler ab; [useForecast.test.tsx](src/hooks/useForecast.test.tsx) prüft die initiale Übernahme und Prognose. Die Browser-Prüflücke steht separat in CQ-006.
+
+### CQ-005 – Fehlende Daten nicht durch feste Leistungszahlen oder Platzhalter kaschieren
+
+- Erfasst / aktualisiert: 2026-10-10 / 2026-10-10
+- Status: Abgesichert
+- Betroffene Stellen: [studyStructureCalculations.ts](src/utils/studyStructureCalculations.ts), [DataCoverageNotice.tsx](src/components/cards/DataCoverageNotice.tsx), [useStudyAnalytics.ts](src/hooks/useStudyAnalytics.ts), [useForecast.ts](src/hooks/useForecast.ts).
+- Beobachtung / Beleg: Designvorlagen enthalten Beispielzahlen, während die reale Leistungsliste unvollständig sein kann. Gesamt-ECTS allein bestätigen noch keine vollständige Bereichsstruktur oder geklärte Benotung.
+- Auswirkung: Feste Modulzahlen und erfundene Restleistungen täuschen Vollständigkeit vor und können die Abschlussrechnung zu früh freigeben.
+- Gegenmaßnahme / nächster Schritt: Leistungszahlen aus echten Datensätzen ableiten. Erfasste, abgeschlossene und vorgesehene ECTS unterscheiden; jeden Bereich und ungeklärte Benotungen berücksichtigen. Echte Daten in Tests auf Invarianten prüfen, synthetische Daten für feste Rechenergebnisse verwenden.
+- Prüfung: [calculations.test.ts](src/utils/calculations.test.ts), Gruppen „Studienstruktur“ und „Öffentliche Standarddaten“. Bei neuen Bereichen oder Status prüfen, ob Abdeckungshinweis und Abschlussfreigabe weiter dieselben Voraussetzungen verwenden.
+
+### CQ-006 – Automatische Speicherung braucht Client-Tests mit Effects
+
+- Erfasst / aktualisiert: 2026-10-10 / 2026-10-10
+- Status: Abgesichert
+- Betroffene Stellen: [useForecast.test.tsx](src/hooks/useForecast.test.tsx), [useForecast.client.test.tsx](src/hooks/useForecast.client.test.tsx), [useForecast.ts](src/hooks/useForecast.ts), [ForecastPage.tsx](src/pages/ForecastPage.tsx).
+- Beobachtung / Beleg: Die bisherigen Hook-Tests verwenden `renderToStaticMarkup`; dabei werden `useEffect` und Browserinteraktionen nicht ausgeführt. Vor den ergänzten Client-Tests war die Verbindung zwischen Nutzereingabe, Effect, Speicherstatus und erneutem Öffnen nicht geprüft.
+- Auswirkung: Eine Regression in dieser Verbindung könnte trotz erfolgreicher Unit- und SSR-Tests unbemerkt bleiben. Das ist eine Testlücke, kein nachgewiesener Fehler der Speicherung.
+- Gegenmaßnahme / nächster Schritt: Client-Tests mit jsdom, React `act` und `createRoot` ergänzen. Noten und Zielnote ändern, gespeicherten Stand nach erneutem Öffnen prüfen, Reset prüfen sowie gesperrten Speicher simulieren. SSR allein führt keine Effects aus.
+- Prüfung: [useForecast.client.test.tsx](src/hooks/useForecast.client.test.tsx) prüft tatsächliche Effects, automatische Speicherung, erneutes Mounten, Reset, ungültige Zielnoten und gesperrten Speicher. Diese Client-Tests ersetzen keine visuelle Browserprüfung.
+
+### CQ-007 – Statische Forecast-Ableitungen verhindern reaktive Laufzeitdaten
+
+- Erfasst / aktualisiert: 2026-10-10 / 2026-10-10
+- Status: Behoben
+- Betroffene Stellen: [useForecast.ts](src/hooks/useForecast.ts), [useStudyAnalytics.ts](src/hooks/useStudyAnalytics.ts), [Header.tsx](src/components/layout/Header.tsx), [ProfileDialog.tsx](src/components/layout/ProfileDialog.tsx).
+- Beobachtung / Beleg: Offene Module und Standardannahmen in `useForecast.ts` werden außerhalb des Hooks einmal beim Modulimport berechnet. Zusätzlich beziehen Hooks und Profilkomponenten ihre Daten unmittelbar aus statischen Dateien. Ein zukünftiger Laufzeitimport könnte diese Werte nicht gemeinsam reaktiv aktualisieren.
+- Auswirkung: Neue Modul-IDs würden unter anderem durch die bisherige `setGrade`-Prüfung gegen alte Standardannahmen abgewiesen; Profil und Kennzahlen könnten unterschiedliche Datenstände anzeigen. Mit den aktuell statischen Dateien ist dies kein nachgewiesener Bedienfehler.
+- Gegenmaßnahme / nächster Schritt: Gemeinsame StudyData-Datenquelle über Context verwenden; offene Leistungen und Annahmen bei Datenänderungen vor Darstellung und Autosave neu ableiten und abgleichen. Monte Carlo auf aktuelle Module und Profilziel memoizieren. Profilkomponenten verwenden dieselbe Quelle.
+- Prüfung: [StudyDataContext.test.tsx](src/context/StudyDataContext.test.tsx) prüft Datenwechsel mit neuen, entfernten, abgeschlossenen und unbenoteten Modulen, geänderter Konfiguration, Semesterzahlen, GPA, ECTS, Profil und Monte Carlo sowie Speicherung der abgeglichenen Annahmen.
+
+### CQ-008 – Öffentliche Templates entfernen keine persönlichen Daten aus der Git-Historie
+
+- Erfasst / aktualisiert: 2026-10-10 / 2026-10-10
+- Status: Offen
+- Betroffene Stellen: [modules.ts](src/data/modules.ts), [studyConfig.ts](src/data/studyConfig.ts), `.gitignore`, bestehende Git-Historie.
+- Beobachtung / Beleg: Beide persönlichen Datenquellen sind bereits im initialen Commit enthalten. Ihr späteres Ersetzen durch Beispiele oder Ignorieren privater Dateien entfernt frühere Dateiversionen nicht aus der Historie.
+- Auswirkung: Andere Nutzer können bei Zugriff auf das bestehende Repository auch frühere Datenstände erhalten. Ein sauberer aktueller Checkout ist nicht gleich einer bereinigten Historie.
+- Gegenmaßnahme / nächster Schritt: Feature 17 sichert eigene Standards in Git-ignoriertem JSON und verwendet neutrale öffentliche Vorlagen. Nutzerentscheidung: Das bestehende Repository ist privat und bleibt bis nach der Fertigstellung privat. Historienbereinigung vor einer späteren Veröffentlichung separat vorbereiten und ausdrücklich freigeben lassen; noch keine Historie umschreiben.
+- Prüfung: 209 Tests, TypeScript und Build erfolgreich. `defaultStudyData.test.ts` prüft Standardauswahl und Validierung; zusätzliche Vite-Laufzeitprüfung bestätigt unveränderte Übernahme der privaten lokalen Standards. Ein Build mit privater Standarddatei enthält private Daten; für öffentliche Builds einen Checkout ohne diese Datei verwenden. Keine behauptete Historienbereinigung durch `.gitignore`.
+
+### CQ-009 – Sicherheitsmeldungen in der vorhandenen Testwerkzeugkette
+
+- Erfasst / aktualisiert: 2026-10-10 / 2026-10-10
+- Status: Offen
+- Betroffene Stellen: `package.json`, `package-lock.json`, Vitest 3 und transitive Testabhängigkeiten.
+- Beobachtung / Beleg: `npm audit --json` meldet nach Installation von jsdom drei Einträge für `vitest`, `@vitest/mocker` und `tinypool` (ein moderater, zwei kritische Einträge). Keine Meldung betrifft jsdom oder Produktionsabhängigkeiten. Details: GHSA-82fw-gwwq-j7x9, GHSA-5gmw-xhrv-c9v3 und GHSA-85c8-ppgw-ccpr.
+- Auswirkung: Die lokale Entwicklungs-/Testwerkzeugkette enthält bekannte Sicherheitsprobleme; die neuen Client-Tests benötigen keinen öffentlich erreichbaren Testserver.
+- Gegenmaßnahme / nächster Schritt: Im abschließenden Regression-Check eine gezielte kompatible Vitest-Aktualisierung prüfen und sämtliche Tests erneut ausführen. Kein pauschales `npm audit fix --force` oder ungeprüftes Major-Upgrade.
+- Prüfung: Audit tatsächlich ausgeführt; alle 124 Tests mit der bestehenden Version erfolgreich. Das beseitigt die Sicherheitsmeldungen nicht.
+
+### CQ-010 – Zugängliche Profilbeschriftung war auf einen Namen festgelegt
+
+- Erfasst / aktualisiert: 2026-10-10 / 2026-10-10
+- Status: Behoben
+- Betroffene Stellen: [Header.tsx](src/components/layout/Header.tsx).
+- Beobachtung / Beleg: Der Profilbutton bezog sichtbaren Namen und Avatar aus der Konfiguration, hatte aber einen festen Namen im `aria-label`.
+- Auswirkung: Nach einem Profilwechsel hätten Screenreader einen anderen Namen als die sichtbare Profilanzeige ausgegeben.
+- Gegenmaßnahme / nächster Schritt: Zugängliche Beschriftung aus derselben aktuellen Studienkonfiguration ableiten.
+- Prüfung: [StudyDataContext.test.tsx](src/context/StudyDataContext.test.tsx) prüft das `aria-label` nach einem Datenwechsel mit synthetischem Profil.
+
+### CQ-011 – Asynchroner Dateiimport muss die Auswahlfolge beachten
+
+- Erfasst / aktualisiert: 2026-10-10 / 2026-10-10
+- Status: Abgesichert
+- Betroffene Stellen: [StudyDataImport.tsx](src/components/settings/StudyDataImport.tsx).
+- Beobachtung / Beleg: Datei-Lesevorgänge können in anderer Reihenfolge als die Dateiauswahl fertig werden. Der Test wählt zwei Dateien und beendet den ersten Lesevorgang zuletzt.
+- Auswirkung: Ohne Abgleich könnte eine alte Datei die Vorschau oder Fehleranzeige einer neueren Auswahl überschreiben.
+- Gegenmaßnahme / nächster Schritt: Leseanforderungen nummerieren; nur die aktuelle Auswahl darf State aktualisieren. Beim Unmount ausstehende Ergebnisse verwerfen. Eine gültige Vorschau braucht weiterhin ausdrückliche Übernahme.
+- Prüfung: [StudyDataImport.test.tsx](src/components/settings/StudyDataImport.test.tsx) prüft verspätete Ergebnisse, Übernahme, Abbruch und Lesefehler mit synthetischen Daten.
+
+### CQ-012 – Ein ungültiger gespeicherter Datenstand darf beim Fallback nicht verloren gehen
+
+- Erfasst / aktualisiert: 2026-10-10 / 2026-10-10
+- Status: Abgesichert
+- Betroffene Stellen: [studyDataStorage.ts](src/utils/studyDataStorage.ts), [StudyDataContext.tsx](src/context/StudyDataContext.tsx).
+- Beobachtung / Beleg: Gespeichertes JSON kann beschädigt sein oder zu einer nicht unterstützten Formatversion gehören. Ein sofortiger Autosave der geladenen Standards würde den bisherigen Speicherbestand ersetzen.
+- Auswirkung: Ein grundsätzlich wiederherstellbarer Stand könnte durch den Fallback verloren gehen.
+- Gegenmaßnahme / nächster Schritt: Gespeicherten Bestand validieren und Fehler anzeigen; bei Fehlern Standards im Arbeitsspeicher laden, ohne den alten Speicher zu ändern. Erst bewusste Datenübernahme oder Reset darf ihn ersetzen bzw. löschen. Ungültige neue Daten weder übernehmen noch speichern.
+- Prüfung: [studyDataStorage.test.ts](src/utils/studyDataStorage.test.ts) und [StudyDataPersistence.test.tsx](src/context/StudyDataPersistence.test.tsx) prüfen Fallback, unveränderte Fehlerdaten, blockierten Speicher, erneutes Öffnen und den abgeglichenen Forecast.

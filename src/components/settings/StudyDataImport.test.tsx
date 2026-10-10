@@ -1,0 +1,71 @@
+// @vitest-environment jsdom
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { StudyDataProvider, useStudyData } from '../../context/StudyDataContext';
+import { createTestStudyData, testModule } from '../../test/studyFixtures';
+import { createStudyDataDocument } from '../../utils/studyDataDocument';
+import { readStudyDataFile } from '../../utils/readStudyDataFile';
+import { useStudyAnalytics } from '../../hooks/useStudyAnalytics';
+import { useForecast } from '../../hooks/useForecast';
+import { calculateHistoricalTrend } from '../../utils/regressionCalculations';
+import { calculateGradeSensitivity } from '../../utils/sensitivityCalculations';
+import { StudyDataImport } from './StudyDataImport';
+
+vi.mock('../../utils/readStudyDataFile', () => ({ readStudyDataFile: vi.fn() }));
+let root: Root;
+let container: HTMLDivElement;
+let source: ReturnType<typeof useStudyData>;
+let analytics: ReturnType<typeof useStudyAnalytics>;
+let forecast: ReturnType<typeof useForecast>;
+function Probe() { source = useStudyData(); analytics = useStudyAnalytics(); forecast = useForecast(); return <StudyDataImport />; }
+beforeEach(async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true); localStorage.clear();
+  container = document.createElement('div'); document.body.append(container); root = createRoot(container);
+  await act(async () => root.render(<StudyDataProvider initialData={createTestStudyData()}><Probe /></StudyDataProvider>));
+});
+afterEach(async () => { await act(async () => root.unmount()); container.remove(); localStorage.clear(); vi.resetAllMocks(); vi.unstubAllGlobals(); });
+async function selectFile() {
+  const input = container.querySelector('input')!;
+  Object.defineProperty(input, 'files', { configurable: true, value: [new File(['test'], 'test.json')] });
+  await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
+}
+async function click(text: string) {
+  const button = [...container.querySelectorAll('button')].find(element => element.textContent === text);
+  if (!button) throw new Error(`Button nicht vorhanden: ${text}`);
+  await act(async () => button.click());
+}
+
+describe('Bestätigter Studiendatenimport', () => {
+  it('zeigt eine Vorschau und aktualisiert Berechnungen erst nach ausdrücklicher Übernahme', async () => {
+    const next = createTestStudyData(); next.studyConfig.studentName = 'Import-Testperson'; next.studyConfig.plannedSemesters = 7;
+    next.modules = [...Array.from({ length: 6 }, (_, index) => testModule({ id: `actual-${index}`, grade: index < 3 ? 1 : 3, semester: index < 3 ? 1 : 2 })), testModule({ id: 'future-project', grade: undefined, status: 'planned', category: 'project', ects: 18, semester: 7 })];
+    vi.mocked(readStudyDataFile).mockResolvedValue(JSON.stringify(createStudyDataDocument(next)));
+    await selectFile();
+    expect(container.textContent).toContain('Vorschau – noch nicht übernommen'); expect(source.data.studyConfig.studentName).toBe('Testperson');
+    await click('Diese Studiendaten übernehmen');
+    expect(source.data.studyConfig.studentName).toBe('Import-Testperson'); expect(analytics.currentGpa).toBe(2); expect(analytics.completedEcts).toBe(36);
+    expect(analytics.semesters).toHaveLength(7); expect(analytics.structure.categories.find(area => area.category === 'project')?.recordedEcts).toBe(18);
+    expect(forecast.futureGradedEcts).toBe(18); expect(forecast.monteCarlo?.simulations).toBe(10_000);
+    expect(calculateHistoricalTrend(source.data.modules, 7).regression).not.toBeNull();
+    expect(calculateGradeSensitivity(source.data.modules, 'future-project')[0].gpa).toBeCloseTo(5 / 3);
+    expect(container.textContent).toContain('Alle Ansichten wurden aktualisiert');
+  });
+  it('übernimmt weder fehlerhafte Dateien noch abgebrochene Vorschauen', async () => {
+    const before = structuredClone(source.data); vi.mocked(readStudyDataFile).mockResolvedValue('{');
+    await selectFile(); expect(container.querySelector('[role="alert"]')?.textContent).toContain('kein gültiges JSON'); expect(source.data).toEqual(before);
+    vi.mocked(readStudyDataFile).mockResolvedValue(JSON.stringify(createStudyDataDocument(createTestStudyData())));
+    await selectFile(); await click('Abbrechen'); expect(source.data).toEqual(before); expect(container.textContent).not.toContain('Vorschau –');
+  });
+  it('zeigt Dateilesefehler und erhält den bisherigen Stand', async () => {
+    vi.mocked(readStudyDataFile).mockRejectedValue(new Error('Test-Lesefehler'));
+    await selectFile(); expect(container.querySelector('[role="alert"]')?.textContent).toContain('Test-Lesefehler'); expect(source.data.studyConfig.studentName).toBe('Testperson');
+  });
+  it('ignoriert verspätete Ergebnisse einer vorherigen Dateiauswahl', async () => {
+    let finishFirst: (value: string) => void = () => {};
+    vi.mocked(readStudyDataFile).mockReturnValueOnce(new Promise(resolve => { finishFirst = resolve; })).mockResolvedValueOnce('{');
+    await selectFile(); await selectFile();
+    await act(async () => finishFirst(JSON.stringify(createStudyDataDocument(createTestStudyData()))));
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain('kein gültiges JSON'); expect(container.textContent).not.toContain('Vorschau –');
+  });
+});
