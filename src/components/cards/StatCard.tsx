@@ -8,7 +8,8 @@ export function StatCard({ label, value, icon: Icon, children, tone = 'sand' }: 
   </section>;
 }
 export function ProgressBar({ value, color }: { value: number; color?: string }) {
-  return <div className="progress-track" role="progressbar" aria-label="Fortschritt" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
-    <div style={{ width: `${Math.max(0, Math.min(100, value))}%`, background: color }} />
+  const progress = Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 0;
+  return <div className="progress-track" role="progressbar" aria-label="Fortschritt" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100}>
+    <div style={{ width: `${progress}%`, background: color }} />
   </div>;
 }

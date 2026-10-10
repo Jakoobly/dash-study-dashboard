@@ -64,6 +64,8 @@ h1 { font-size: clamp(28px, 2.65vw, 42px); line-height: 1.16; font-weight: 650; 
 .stat-note { font-size: 12px; color: #7589a5; margin-top: 5px; }
 .stat-trend { display: flex; align-items: center; gap: 11px; margin-top: 12px; }
 .trend-icon { border-radius: 50%; color: #269b84; background: #e8f5ef; width: 27px; height: 27px; display: grid; place-items: center; flex-shrink: 0; }
+.trend-icon.sand { color: #ac7d5f; background: #f4ede8; }
+.trend-icon.neutral { color: #7890aa; background: #edf1f5; }
 .stat-trend strong { font-size: 12px; font-weight: 500; }
 .stat-trend small { display: block; font-size: 10px; color: #7b8ba1; margin-top: 2px; }
 .stat-progress { display: flex; gap: 12px; align-items: center; margin-top: 17px; }

@@ -145,7 +145,7 @@ React 19, striktes TypeScript, Vite 7, Tailwind CSS 4, Recharts 3 und Lucide Rea
 | Neutralen Browser-Testbuild erstellen | `npm run build:e2e` |
 | Browser-Tests inklusive Testbuild | `npm run test:e2e` |
 
-Ein Lint-Script ist derzeit nicht eingerichtet. Vitest prüft Rechenlogik, Validierung und React-Abläufe; jsdom-Tests führen Effects und Speicherinteraktionen aus. Playwright prüft Manifest, Icons und tatsächlichen Offline-Start in isolierten Browser-Kontexten. `npm run test:e2e` benötigt installiertes Microsoft Edge, verwendet exklusiv Port 4175 und beendet seinen Testserver anschließend. Es baut neutrale Standards ohne private Daten nach `dist-e2e/`; Browserprojekte sind in `playwright.config.ts` konfiguriert.
+Ein Lint-Script ist derzeit nicht eingerichtet. Vitest prüft Rechenlogik, Validierung und React-Abläufe; jsdom-Tests führen Effects und Speicherinteraktionen aus. Playwright prüft Manifest, Icons, tatsächlichen Offline-Start, alle Ansichten, Forecast-Modelle sowie Import, Export, Persistenz und Reset in isolierten Browser-Kontexten. `npm run test:e2e` benötigt installiertes Microsoft Edge, verwendet exklusiv Port 4175 und beendet seinen Testserver anschließend. Es baut neutrale Standards ohne private Daten nach `dist-e2e/`; Browserprojekte sind in `playwright.config.ts` konfiguriert. Die Ergebnisse der abschließenden Prüfung stehen in [REGRESSION_CHECK.md](docs/REGRESSION_CHECK.md).
 
 ```text
 src/

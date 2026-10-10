@@ -125,12 +125,12 @@ Neue Einträge verwenden dieses Format:
 ### CQ-009 – Sicherheitsmeldungen in der vorhandenen Testwerkzeugkette
 
 - Erfasst / aktualisiert: 2026-10-10 / 2026-10-10
-- Status: Offen
-- Betroffene Stellen: `package.json`, `package-lock.json`, Vitest 3 und transitive Testabhängigkeiten.
+- Status: Behoben
+- Betroffene Stellen: `package.json`, `package-lock.json`, frühere Vitest-3-Testwerkzeugkette.
 - Beobachtung / Beleg: `npm audit --json` meldet nach Installation von jsdom drei Einträge für `vitest`, `@vitest/mocker` und `tinypool` (ein moderater, zwei kritische Einträge). Keine Meldung betrifft jsdom oder Produktionsabhängigkeiten. Details: GHSA-82fw-gwwq-j7x9, GHSA-5gmw-xhrv-c9v3 und GHSA-85c8-ppgw-ccpr.
 - Auswirkung: Die lokale Entwicklungs-/Testwerkzeugkette enthält bekannte Sicherheitsprobleme; die neuen Client-Tests benötigen keinen öffentlich erreichbaren Testserver.
-- Gegenmaßnahme / nächster Schritt: Im abschließenden Regression-Check eine gezielte kompatible Vitest-Aktualisierung prüfen und sämtliche Tests erneut ausführen. Kein pauschales `npm audit fix --force` oder ungeprüftes Major-Upgrade.
-- Prüfung: Audit tatsächlich ausgeführt; alle 124 Tests mit der bestehenden Version erfolgreich. Das beseitigt die Sicherheitsmeldungen nicht.
+- Gegenmaßnahme / nächster Schritt: Auf Vitest 4.1.11 aktualisiert; deklarierte Unterstützung für Vite 7 und die vorhandene Node-Version vor Installation geprüft. Kein pauschales `npm audit fix --force`. Der Export-Test ersetzt nur Blob-URL-Methoden über eine URL-Unterklasse und erhält den echten Konstruktor, den jsdom und der neue Test-Runner benötigen.
+- Prüfung: `npm audit --json` meldet nach der Aktualisierung null Sicherheitslücken einschließlich Entwicklungsabhängigkeiten. Alle 228 Unit-/Client-Tests und TypeScript erfolgreich. Ein zusätzlicher Test prüft ausdrücklich den erhaltenen URL-Konstruktor.
 
 ### CQ-010 – Zugängliche Profilbeschriftung war auf einen Namen festgelegt
 
@@ -161,3 +161,33 @@ Neue Einträge verwenden dieses Format:
 - Auswirkung: Ein grundsätzlich wiederherstellbarer Stand könnte durch den Fallback verloren gehen.
 - Gegenmaßnahme / nächster Schritt: Gespeicherten Bestand validieren und Fehler anzeigen; bei Fehlern Standards im Arbeitsspeicher laden, ohne den alten Speicher zu ändern. Erst bewusste Datenübernahme oder Reset darf ihn ersetzen bzw. löschen. Ungültige neue Daten weder übernehmen noch speichern.
 - Prüfung: [studyDataStorage.test.ts](src/utils/studyDataStorage.test.ts) und [StudyDataPersistence.test.tsx](src/context/StudyDataPersistence.test.tsx) prüfen Fallback, unveränderte Fehlerdaten, blockierten Speicher, erneutes Öffnen und den abgeglichenen Forecast.
+
+### CQ-014 – Datenpflegehinweise müssen dem aktuellen Datenmodell folgen
+
+- Erfasst / aktualisiert: 2026-10-10 / 2026-10-10
+- Status: Behoben
+- Betroffene Stellen: `src/pages/ModulesPage.tsx`, `src/pages/ModulesPage.test.tsx`.
+- Beobachtung / Beleg: Nach Umstellung auf öffentliche Vorlagen und JSON-Import verwies der Tabellenfooter noch auf direkte Pflege in `modules.ts`.
+- Auswirkung: Nutzer könnten persönliche Daten in eingecheckte Vorlagen schreiben oder ihre Änderungen wegen eines bestehenden Browserstands nicht sehen.
+- Gegenmaßnahme / nächster Schritt: Auf Studiendatenimport unter Einstellungen verweisen. Bei Änderungen der Datenquelle auch sichtbare Pflegehinweise prüfen.
+- Prüfung: Neuer Regressionstest verlangt den Importhinweis und schließt die alte Dateianweisung aus; gesamter Unit-/Client-Testlauf erfolgreich.
+
+### CQ-015 – Fortschrittsbalken müssen ihren ARIA-Wert genauso begrenzen wie ihre Breite
+
+- Erfasst / aktualisiert: 2026-10-10 / 2026-10-10
+- Status: Behoben
+- Betroffene Stellen: `src/components/cards/StatCard.tsx`, `src/components/cards/StatCard.test.tsx`.
+- Beobachtung / Beleg: Die sichtbare Balkenbreite war auf 0–100 % begrenzt, `aria-valuenow` verwendete aber den unbegrenzten Eingangswert. Eine längere tatsächliche Studiendauer als geplant kann einen Wert über 100 liefern.
+- Auswirkung: Screenreader erhalten einen Wert außerhalb des angegebenen ARIA-Bereichs und abweichend von der sichtbaren Darstellung.
+- Gegenmaßnahme / nächster Schritt: Einen gemeinsamen begrenzten Fortschrittswert verwenden; nicht endliche Eingaben auf 0 setzen. Ursprüngliche ECTS und berechnete Rohanteile bleiben unverändert.
+- Prüfung: Fünf neue Testfälle für Überlauf, negative Werte, normale Dezimalwerte, NaN und Infinity erfolgreich.
+
+### CQ-016 – Trendsymbole müssen kleinere Noten als Verbesserung einordnen
+
+- Erfasst / aktualisiert: 2026-10-10 / 2026-10-10
+- Status: Behoben
+- Betroffene Stellen: `OverviewPage.tsx`, `SemestersPage.tsx`, `ForecastPage.tsx`, `GradeTrend.tsx`.
+- Beobachtung / Beleg: Desktop-/Mobil-Screenshots mit synthetisch schlechter werdenden Noten zeigten grüne Trendsymbole. Forecast nutzte auch bei einer schlechteren angenommenen Note dasselbe grüne Abwärtssymbol.
+- Auswirkung: Farben und Pfeile können den korrekt berechneten Zahlenwert als positive Entwicklung erscheinen lassen.
+- Gegenmaßnahme / nächster Schritt: Gemeinsame `GradeTrend`-Darstellung mit negativer Differenz als Verbesserung, positiver als Verschlechterung und fehlenden oder unveränderten Werten neutral. Zugängliche Beschriftung erklärt die Bedeutung.
+- Prüfung: Fünf neue Darstellungstests und Browser-Assertions für die drei Ansichten erfolgreich; alle 228 Unit-/Client-Tests und sieben Edge-Tests bestanden. Finale Desktop-/Mobil-Screenshots zeigen passende Farben und Richtung. Datenberechnungen bleiben unverändert.

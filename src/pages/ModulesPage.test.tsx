@@ -18,6 +18,11 @@ vi.mock('../data/studyConfig', async importOriginal => {
 });
 
 describe('ECTS-Anzeige der Modulansicht', () => {
+  it('verweist für eigene Daten auf den Import statt auf öffentliche Vorlagendateien', () => {
+    const html = renderToStaticMarkup(<StudyDataProvider><ModulesPage search="" setSearch={() => {}} /></StudyDataProvider>);
+    expect(html).toContain('Studiendaten unter Einstellungen importieren');
+    expect(html).not.toContain('modules.ts');
+  });
   it('zeigt den fehlenden Anteil und insgesamt 100 Prozent ohne künstliche Leistungen', () => {
     const html = renderToStaticMarkup(<StudyDataProvider><ModulesPage search="" setSearch={() => {}} /></StudyDataProvider>);
     const distribution = html.split('ECTS nach Status</h2>')[1]?.split('</section>')[0];

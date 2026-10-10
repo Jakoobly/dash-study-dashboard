@@ -14,7 +14,7 @@ Nicht Bestandteil des aktuellen Scopes: Backend, Datenbank, Supabase, Anmeldung,
 
 ## Stack und Einstiegspunkte
 
-- React 19, TypeScript 5.9, Vite 7, Tailwind CSS 4 über `@tailwindcss/vite`, Recharts 3, Lucide React, Vitest 3. Maßgeblich sind `package.json` und `package-lock.json`.
+- React 19, TypeScript 5.9, Vite 7, Tailwind CSS 4 über `@tailwindcss/vite`, Recharts 3, Lucide React, Vitest 4 und Playwright. Maßgeblich sind `package.json` und `package-lock.json`.
 - `src/main.tsx`: React-Einstieg, `StrictMode`, globales Stylesheet.
 - `src/App.tsx`: gemeinsamer Forecast-State, globale Suche, Profil-/Menüstatus und URL-Hash-Navigation (`overview`, `modules`, `semesters`, `forecast`, `settings`). Keine Router- oder State-Bibliothek vorhanden.
 - `vite.config.ts`: React-/Tailwind-/PWA-Plugins, Vitest-Dateiauswahl und Aufteilung der Produktionsbundles. Dev-/Preview-Scripts binden an `127.0.0.1`.

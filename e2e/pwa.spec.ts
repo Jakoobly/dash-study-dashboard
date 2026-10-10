@@ -16,11 +16,11 @@ test('Manifest, Icons und App-Shell stehen lokal vollständig bereit', async ({ 
   }
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await expect(page.getByText('Studyly ist jetzt offline verfügbar.')).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath('desktop.png'), fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath('desktop.png'), fullPage: true, animations: 'disabled' });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole('heading', { name: 'Study Dashboard', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.screenshot({ path: testInfo.outputPath('mobile.png'), fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath('mobile.png'), fullPage: true, animations: 'disabled' });
 });
 
 test('startet nach dem ersten Online-Besuch offline und erhält lokale Annahmen', async ({ page, context }) => {

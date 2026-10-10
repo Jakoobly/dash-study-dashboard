@@ -1,9 +1,10 @@
-import { ArrowDown, ChartNoAxesColumnIncreasing, Coins, GraduationCap, MoveUpRight, RotateCcw, Target } from 'lucide-react';
+import { ChartNoAxesColumnIncreasing, Coins, GraduationCap, MoveUpRight, RotateCcw, Target } from 'lucide-react';
 import { useStudyAnalytics } from '../hooks/useStudyAnalytics';
 import type { useForecast } from '../hooks/useForecast';
 import { formatDelta, formatGrade, formatPercent } from '../utils/format';
 import { Panel } from '../components/cards/Panel';
 import { ProgressBar, StatCard } from '../components/cards/StatCard';
+import { GradeTrend } from '../components/cards/GradeTrend';
 import { ScenarioChart } from '../components/charts/StudyCharts';
 import { ForecastTable } from '../components/forecast/ForecastTable';
 import { TargetCalculator } from '../components/forecast/TargetCalculator';
@@ -29,7 +30,7 @@ export function ForecastPage({ forecast }: { forecast: ReturnType<typeof useFore
   return <div className="page-content"><div className="stats-grid">
     <StatCard label="Aktueller Schnitt" value={formatGrade(study.currentGpa)} icon={GraduationCap}><p className="stat-note">aus deinen bisherigen Noten</p></StatCard>
     <StatCard label="Ziel" value={formatGrade(forecast.target)} icon={Target}><div className="inline-success"><MoveUpRight size={16} />{goalReached ? 'Du bist auf einem guten Weg!' : 'Dein persönliches Notenziel'}</div></StatCard>
-    <StatCard label="Prognose" value={formatGrade(forecast.projectedGpa)} icon={ChartNoAxesColumnIncreasing}><div className="stat-trend"><span className="trend-icon"><ArrowDown size={15} /></span><div><strong>{formatDelta(forecast.delta)}</strong><small>bei aktueller Planung</small></div></div></StatCard>
+    <StatCard label="Prognose" value={formatGrade(forecast.projectedGpa)} icon={ChartNoAxesColumnIncreasing}><GradeTrend delta={forecast.delta} description="bei aktueller Planung" /></StatCard>
     <StatCard label="Verbleibende ECTS" value={study.remainingEcts} icon={Coins}><p className="stat-note">von {study.config.totalEcts} ECTS</p><div className="stat-progress"><ProgressBar value={100 - study.progress} /><strong>{formatPercent(100 - study.progress)}</strong></div></StatCard>
   </div>
   <div className="forecast-top"><Panel title="What-if-Szenario" description="Simuliere offene benotete Leistungen. Unbenotete Leistungen zählen nur zu ECTS." action={<button className="secondary-button" onClick={forecast.reset} title="Notenannahmen und Zielnote auf die Standardwerte zurücksetzen"><RotateCcw size={15} />Zurücksetzen</button>}>

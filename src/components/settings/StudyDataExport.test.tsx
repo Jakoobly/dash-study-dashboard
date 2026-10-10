@@ -14,7 +14,10 @@ function Probe() { source = useStudyData(); return <StudyDataExport />; }
 beforeEach(async () => {
   localStorage.clear();
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-  vi.stubGlobal('URL', { createObjectURL: vi.fn(() => 'blob:test-backup'), revokeObjectURL: vi.fn() });
+  vi.stubGlobal('URL', class extends URL {
+    static createObjectURL = vi.fn(() => 'blob:test-backup');
+    static revokeObjectURL = vi.fn();
+  });
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
   container = document.createElement('div'); document.body.append(container); root = createRoot(container);
   await act(async () => root.render(<StudyDataProvider initialData={createTestStudyData()}><Probe /></StudyDataProvider>));
@@ -22,6 +25,9 @@ beforeEach(async () => {
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); localStorage.clear(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('Lokaler Backup-Download', () => {
+  it('erhält trotz isolierter Blob-URL-Mocks den normalen URL-Konstruktor', () => {
+    expect(new URL('/backup', 'https://example.test').href).toBe('https://example.test/backup');
+  });
   it('exportiert den aktuellen Datenstand als JSON-Blob und räumt URL und Downloadlink auf', async () => {
     const next = createTestStudyData(); next.studyConfig.studentName = 'Export-Testperson';
     await act(async () => source.replaceData(next));

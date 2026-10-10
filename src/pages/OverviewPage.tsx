@@ -1,10 +1,11 @@
-import { ArrowDown, ArrowUp, BookCheck, ChartNoAxesColumnIncreasing, Coins, GraduationCap, MoveUpRight, Target } from 'lucide-react';
+import { BookCheck, ChartNoAxesColumnIncreasing, Coins, GraduationCap, MoveUpRight, Target } from 'lucide-react';
 import { useStudyAnalytics } from '../hooks/useStudyAnalytics';
 import type { useForecast } from '../hooks/useForecast';
 import type { PageId } from '../types/study';
-import { formatDelta, formatGrade, formatPercent, formatSemester } from '../utils/format';
+import { formatGrade, formatPercent, formatSemester } from '../utils/format';
 import { Panel } from '../components/cards/Panel';
 import { ProgressBar, StatCard } from '../components/cards/StatCard';
+import { GradeTrend } from '../components/cards/GradeTrend';
 import { DonutChart, GradeHistoryChart, SemesterBarChart } from '../components/charts/StudyCharts';
 import { StatusBadge } from '../components/tables/StatusBadge';
 import { ForecastTable } from '../components/forecast/ForecastTable';
@@ -12,10 +13,9 @@ import { ForecastTable } from '../components/forecast/ForecastTable';
 export function OverviewPage({ forecast, navigate }: { forecast: ReturnType<typeof useForecast>; navigate: (page: PageId) => void }) {
   const study = useStudyAnalytics();
   const latestModules = [...study.modules].sort((a, b) => (b.semester ?? 0) - (a.semester ?? 0)).filter(module => module.status !== 'planned').slice(0, 6);
-  const improving = study.gradeChange !== null && study.gradeChange <= 0;
   const goalReached = forecast.canCalculateFinalGrade && forecast.projectedGpa !== null && forecast.projectedGpa <= forecast.target;
   return <div className="page-content"><div className="stats-grid">
-    <StatCard label="Aktueller Schnitt" value={formatGrade(study.currentGpa)} icon={GraduationCap}><div className="stat-trend"><span className="trend-icon">{improving ? <ArrowUp size={15} /> : <ArrowDown size={15} />}</span><div><strong>{formatDelta(study.gradeChange)}</strong><small>seit letztem benoteten Semester</small></div></div></StatCard>
+    <StatCard label="Aktueller Schnitt" value={formatGrade(study.currentGpa)} icon={GraduationCap}><GradeTrend delta={study.gradeChange} description="seit letztem benoteten Semester" /></StatCard>
     <StatCard label="ECTS" value={<>{study.completedEcts}<span className="value-denominator"> / {study.config.totalEcts}</span></>} icon={Coins}><div className="stat-progress"><ProgressBar value={study.progress} /><strong>{formatPercent(study.progress)}</strong></div></StatCard>
     <StatCard label="Abgeschlossene Leistungen" value={study.counts.completed} icon={BookCheck}><p className="stat-note">von {study.counts.total} erfassten Leistungen</p></StatCard>
     <StatCard label="Ziel" value={formatGrade(forecast.target)} icon={Target}><div className="inline-success"><MoveUpRight size={16} />{goalReached ? 'Du bist auf einem guten Weg!' : 'Mit deiner Planung im Blick.'}</div></StatCard>
