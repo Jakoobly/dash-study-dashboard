@@ -16,7 +16,7 @@ Geprüft am 10.10.2026. Die Browser-Tests verwenden ausschließlich synthetische
 | Desktop / Mobil | Alle fünf Ansichten bei 1440 und 390 px gesichtet; kein horizontales Seitenüberlaufen |
 | Git-Diff | Keine Formatfehler; persönliche lokale Datei und generierte Artefakte nicht getrackt |
 
-Ein Lint-Script ist nicht eingerichtet und wurde daher nicht als bestandener Check gezählt. Der saubere Arbeitskopie-Build nutzt die bereits installierten Abhängigkeiten; ein zusätzlicher vollständiger Paketdownload in einem fremden Rechner wurde nicht simuliert.
+Beim ursprünglichen Abschluss der Feature-Prüfung war noch kein Lint-Script eingerichtet. Anschließend wurde ESLint ergänzt: `npm run lint` läuft ohne Fehler oder Warnungen durch. Vier synthetische Fehlerbeispiele bestätigen die Erkennung von `any`, ungenutzten Variablen, ungültigen Hook-Aufrufen und fehlenden Hook-Abhängigkeiten; generierte und private Pfade bleiben ausgeschlossen. TypeScript, alle 228 Unit-/Client-Tests und der Build bestanden nach Installation; nach Anpassung von drei Typimporten bestanden TypeScript und die neun betroffenen Tests erneut. Browser-Tests wurden für diese reine Werkzeug-/Typimportänderung nicht erneut ausgeführt. Der saubere Arbeitskopie-Build nutzt die bereits installierten Abhängigkeiten; ein zusätzlicher vollständiger Paketdownload auf einem fremden Rechner wurde nicht simuliert.
 
 ## Fachliche und technische Abdeckung
 

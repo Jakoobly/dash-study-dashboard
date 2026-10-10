@@ -5,13 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { forecastStorageKey } from '../utils/forecastStorage';
 import { useForecast } from './useForecast';
 import { StudyDataProvider } from '../context/StudyDataContext';
+import type * as StudyConfigModule from '../data/studyConfig';
 
 vi.mock('../data/modules', () => ({ modules: [
   { id: 'actual', name: 'Test', ects: 6, grade: 2, category: 'compulsory', status: 'passed', grading: 'graded' },
   { id: 'future', name: 'Offener Test', ects: 6, category: 'compulsory', status: 'planned', grading: 'graded' },
 ] }));
 vi.mock('../data/studyConfig', async importOriginal => {
-  const original = await importOriginal<typeof import('../data/studyConfig')>();
+  const original = await importOriginal<typeof StudyConfigModule>();
   return { studyConfig: { ...original.studyConfig, targetGrade: 1.5 } };
 });
 

@@ -138,6 +138,8 @@ React 19, striktes TypeScript, Vite 7, Tailwind CSS 4, Recharts 3 und Lucide Rea
 | Zweck | Befehl |
 | --- | --- |
 | TypeScript | `npm run typecheck` |
+| ESLint | `npm run lint` |
+| Automatische Lint-Korrekturen | `npm run lint:fix` |
 | Unit-/Client-Tests | `npm test` |
 | Test-Watch-Modus | `npm run test:watch` |
 | Produktionsbuild | `npm run build` |
@@ -145,7 +147,9 @@ React 19, striktes TypeScript, Vite 7, Tailwind CSS 4, Recharts 3 und Lucide Rea
 | Neutralen Browser-Testbuild erstellen | `npm run build:e2e` |
 | Browser-Tests inklusive Testbuild | `npm run test:e2e` |
 
-Ein Lint-Script ist derzeit nicht eingerichtet. Vitest prüft Rechenlogik, Validierung und React-Abläufe; jsdom-Tests führen Effects und Speicherinteraktionen aus. Playwright prüft Manifest, Icons, tatsächlichen Offline-Start, alle Ansichten, Forecast-Modelle sowie Import, Export, Persistenz und Reset in isolierten Browser-Kontexten. `npm run test:e2e` benötigt installiertes Microsoft Edge, verwendet exklusiv Port 4175 und beendet seinen Testserver anschließend. Es baut neutrale Standards ohne private Daten nach `dist-e2e/`; Browserprojekte sind in `playwright.config.ts` konfiguriert. Die Ergebnisse der abschließenden Prüfung stehen in [REGRESSION_CHECK.md](docs/REGRESSION_CHECK.md).
+ESLint prüft Quellcode, Tests und Konfigurationen mit empfohlenen JavaScript-/TypeScript-Regeln, Typimporten und React-Hook-Regeln. Die Flat Config in `eslint.config.js` folgt dem [typescript-eslint-Setup](https://typescript-eslint.io/getting-started/). Fehler und Warnungen lassen `npm run lint` fehlschlagen; `lint:fix` wendet verfügbare automatische Korrekturen an. Generierte Dateien und private Daten werden nicht geprüft. TypeScript und Tests bleiben zusätzliche eigenständige Prüfungen.
+
+Vitest prüft Rechenlogik, Validierung und React-Abläufe; jsdom-Tests führen Effects und Speicherinteraktionen aus. Playwright prüft Manifest, Icons, tatsächlichen Offline-Start, alle Ansichten, Forecast-Modelle sowie Import, Export, Persistenz und Reset in isolierten Browser-Kontexten. `npm run test:e2e` benötigt installiertes Microsoft Edge, verwendet exklusiv Port 4175 und beendet seinen Testserver anschließend. Es baut neutrale Standards ohne private Daten nach `dist-e2e/`; Browserprojekte sind in `playwright.config.ts` konfiguriert. Die Ergebnisse der abschließenden Prüfung stehen in [REGRESSION_CHECK.md](docs/REGRESSION_CHECK.md).
 
 ```text
 src/

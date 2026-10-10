@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { StudyModule } from '../types/study';
 import { ModulesPage } from './ModulesPage';
 import { StudyDataProvider } from '../context/StudyDataContext';
+import type * as StudyConfigModule from '../data/studyConfig';
 
 vi.mock('../data/modules', () => ({
   modules: [
@@ -13,7 +14,7 @@ vi.mock('../data/modules', () => ({
 }));
 
 vi.mock('../data/studyConfig', async importOriginal => {
-  const original = await importOriginal<typeof import('../data/studyConfig')>();
+  const original = await importOriginal<typeof StudyConfigModule>();
   return { studyConfig: { ...original.studyConfig, totalEcts: 6 } };
 });
 

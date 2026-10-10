@@ -129,13 +129,15 @@ Im Root ausführen; unter Windows PowerShell bei blockierter `npm.ps1` die entsp
 | Installation nach beabsichtigter Dependency-Änderung | `npm install` |
 | Lokale Entwicklung | `npm run dev` |
 | TypeScript | `npm run typecheck` |
+| ESLint | `npm run lint` |
+| Automatische Lint-Korrekturen | `npm run lint:fix` |
 | Unit Tests einmalig | `npm test` |
 | Test-Watch-Modus | `npm run test:watch` |
 | Produktionsbuild einschließlich TypeScript | `npm run build` |
 | Gebauten Stand lokal ansehen | `npm run preview` |
 | PWA-/Browser-Tests inklusive neutralem Testbuild | `npm run test:e2e` |
 
-Es gibt aktuell **kein Lint-Script und keine ESLint-Konfiguration**. Keinen erfundenen Lint-Befehl ausführen oder einen fehlenden Linter als bestandenen Check melden. `dist/` und `node_modules/` sind generiert und werden nicht manuell bearbeitet.
+ESLint verwendet `eslint.config.js`: empfohlene JavaScript-/TypeScript-Regeln, Typimporte und die React-Regeln für Hook-Aufrufe und vollständige Abhängigkeiten. Quellcode, Tests und Konfigurationen werden geprüft; generierte Artefakte und private Daten bleiben ausgeschlossen. Compiler-spezifische React-Regeln sind nicht aktiviert. `npm run lint` muss ohne Fehler oder Warnungen durchlaufen. Automatische Korrekturen anschließend prüfen; Regeln nicht pauschal abschalten, um Befunde zu verdecken. `dist/` und `node_modules/` sind generiert und werden nicht manuell bearbeitet.
 
 Vitest-Tests liegen in `src/utils/calculations.test.ts`: Gewichtung, gültige/fehlende Noten, Semester-/Kategorie-GPA, ECTS/Status einschließlich vollständiger Prozentverteilung, Forecast ohne Datenmutation, Szenarien und Zielrechner-Grenzfälle. `src/pages/ModulesPage.test.tsx` prüft die gerenderte ECTS-Verteilung mit synthetischen Daten über React-SSR. Geänderte Fachlogik mit gezielten Normal- und Randfalltests absichern. Bestehende Tests nicht löschen oder deaktivieren, um Fehler zu verdecken.
 
@@ -147,7 +149,7 @@ Produktive Daten werden auf eindeutige IDs, Bereichsgrenzen und bestätigte Sond
 
 PWA nur im Produktionsbuild aktivieren, nicht im Entwicklungsserver. HTML, CSS, JavaScript und lokale Icons gemeinsam precachen; keine externen Laufzeit-Caches hinzufügen. Updates über `PwaStatus` ausdrücklich aktivieren lassen und veraltete Caches bereinigen. Browser-Tests verwenden `dist-e2e/` (Build-Modus `test`, ohne private Standards), installiertes Edge, exklusive Testadresse auf Port 4175 und eigene nicht persistente Kontexte; niemals vorhandene Nutzerprofile oder Browserdaten zurücksetzen. Vitest führt nur `src/**/*.test.{ts,tsx}` aus, Playwright separat `e2e/`.
 
-Nach Codeänderungen relevante Tests und TypeScript ausführen, bei größeren bzw. buildrelevanten Änderungen zusätzlich den Build. UI-Änderungen, sofern ein Browser verfügbar ist, auf Desktop und schmalem Viewport prüfen. Fehlgeschlagene Checks beheben oder konkrete verbleibende Probleme nennen; eine nicht ausgeführte Sichtprüfung nicht als erfolgreich melden. Für reine Dokumentationsänderungen genügt ein Inhalts-, Pfad- und Script-Abgleich.
+Nach Codeänderungen ESLint, relevante Tests und TypeScript ausführen, bei größeren bzw. buildrelevanten Änderungen zusätzlich den Build. UI-Änderungen, sofern ein Browser verfügbar ist, auf Desktop und schmalem Viewport prüfen. Fehlgeschlagene Checks beheben oder konkrete verbleibende Probleme nennen; eine nicht ausgeführte Sichtprüfung nicht als erfolgreich melden. Für reine Dokumentationsänderungen genügt ein Inhalts-, Pfad- und Script-Abgleich.
 
 ## Qualitätswissen und Findings
 
