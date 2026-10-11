@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { StudyDataProvider } from '../../../../src/context/StudyDataContext';
 import { useStudyAnalytics } from '../../../../src/hooks/useStudyAnalytics';
 import { StudyStructurePanel } from '../../../../src/components/cards/StudyStructurePanel';
-import { createTestStudyData } from '../../../fixtures/studyFixtures';
+import { createGenericTestStudyData, createTestStudyData } from '../../../fixtures/studyFixtures';
 
 function Structure() {
   return <StudyStructurePanel study={useStudyAnalytics()} />;
@@ -21,6 +21,20 @@ function renderStructure(compulsoryStructure?: Record<string, number>) {
 }
 
 describe('Personalisierbare Pflichtunterbereiche', () => {
+  it('zeigt Unterbereiche unter einem selbst benannten Hauptbereich', () => {
+    const data = createGenericTestStudyData();
+    data.studyConfig.compulsoryCategory = 'Grundstudium';
+    data.studyConfig.compulsoryStructure = { Grundlagen: 6, Vertiefung: 6 };
+    const html = renderToStaticMarkup(
+      <StudyDataProvider initialData={data}>
+        <Structure />
+      </StudyDataProvider>,
+    );
+    expect(html).toContain('<strong>Grundstudium</strong>');
+    expect(html).toContain('Vertiefung <b>6 ECTS</b>');
+    expect(html).not.toContain('Pflichtbereich');
+    expect(html).not.toContain('Bachelorarbeit');
+  });
   it.each([undefined, {}])(
     'zeigt ohne Unterbereiche weiterhin die gesamte Studienstruktur',
     (structure) => {

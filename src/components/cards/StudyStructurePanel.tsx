@@ -1,5 +1,6 @@
 import type { useStudyAnalytics } from '../../hooks/useStudyAnalytics';
 import { legacyCompulsoryAreaLabels } from '../../types/study';
+import { getCategoryLabel } from '../../utils/studyLabels';
 import { Panel } from './Panel';
 import { ProgressBar } from './StatCard';
 
@@ -49,7 +50,11 @@ export function StudyStructurePanel({ study }: { study: ReturnType<typeof useStu
       </div>
       {compulsoryAreas.length > 0 && (
         <div className="compulsory-breakdown">
-          <strong>Pflichtbereich</strong>
+          <strong>
+            {study.config.compulsoryCategory === undefined
+              ? 'Pflichtbereich'
+              : getCategoryLabel(study.config.compulsoryCategory)}
+          </strong>
           {compulsoryAreas.map(([area, ects]) => (
             <span key={area}>
               {Object.hasOwn(legacyCompulsoryAreaLabels, area)

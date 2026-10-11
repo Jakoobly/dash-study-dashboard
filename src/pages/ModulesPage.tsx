@@ -11,15 +11,9 @@ import {
   X,
 } from 'lucide-react';
 import { useStudyAnalytics } from '../hooks/useStudyAnalytics';
-import {
-  categoryLabels,
-  gradingLabels,
-  statusLabels,
-  type ModuleCategory,
-  type ModuleStatus,
-  type StudyModule,
-} from '../types/study';
+import { gradingLabels, statusLabels, type ModuleStatus, type StudyModule } from '../types/study';
 import { formatGrade, formatPercent, formatSemester } from '../utils/format';
+import { getCategoryLabel } from '../utils/studyLabels';
 import { Panel } from '../components/cards/Panel';
 import { ProgressBar, StatCard } from '../components/cards/StatCard';
 import { DonutChart } from '../components/charts/StudyCharts';
@@ -37,7 +31,8 @@ export function ModulesPage({
   const study = useStudyAnalytics();
   const [semester, setSemester] = useState('all');
   const [status, setStatus] = useState('all');
-  const [category, setCategory] = useState('all');
+  const [category, setCategory] = useState('');
+  const selectedCategory = Object.hasOwn(study.config.ectsStructure, category) ? category : '';
   const [sort, setSort] = useState<{ key: SortKey; direction: 1 | -1 }>({
     key: 'semester',
     direction: 1,
@@ -55,7 +50,7 @@ export function ModulesPage({
                 ? module.semester === undefined
                 : module.semester === Number(semester))) &&
             (status === 'all' || module.status === status) &&
-            (category === 'all' || module.category === category),
+            (selectedCategory === '' || module.category === selectedCategory),
         )
         .sort((a, b) => {
           const av = sort.key === 'grade' && a.grading !== 'graded' ? undefined : a[sort.key];
@@ -68,7 +63,7 @@ export function ModulesPage({
               : Number(av) - Number(bv)) * sort.direction
           );
         }),
-    [study.modules, search, semester, status, category, sort],
+    [study.modules, search, semester, status, selectedCategory, sort],
   );
   const sortBy = (key: SortKey) =>
     setSort((previous) => ({
@@ -162,13 +157,13 @@ export function ModulesPage({
             </select>
             <select
               aria-label="Nach Kategorie filtern"
-              value={category}
+              value={selectedCategory}
               onChange={(event) => setCategory(event.target.value)}
             >
-              <option value="all">Alle Kategorien</option>
-              {(Object.keys(categoryLabels) as ModuleCategory[]).map((category) => (
-                <option key={category} value={category}>
-                  {categoryLabels[category]}
+              <option value="">Alle Kategorien</option>
+              {study.structure.categories.map((category) => (
+                <option key={category.category} value={category.category}>
+                  {category.name}
                 </option>
               ))}
             </select>
@@ -194,7 +189,7 @@ export function ModulesPage({
                   <td>{module.name}</td>
                   <td>{formatSemester(module.semester)}</td>
                   <td>{module.ects}</td>
-                  <td className="muted">{categoryLabels[module.category]}</td>
+                  <td className="muted">{getCategoryLabel(module.category)}</td>
                   <td className="muted">{module.examType ?? '–'}</td>
                   <td>
                     {module.grading === 'graded'
@@ -222,14 +217,14 @@ export function ModulesPage({
           <span>
             {filtered.length} von {study.counts.total} Leistungen
           </span>
-          {(search || semester !== 'all' || status !== 'all' || category !== 'all') && (
+          {(search || semester !== 'all' || status !== 'all' || selectedCategory !== '') && (
             <button
               className="text-button"
               onClick={() => {
                 setSearch('');
                 setSemester('all');
                 setStatus('all');
-                setCategory('all');
+                setCategory('');
               }}
             >
               <X size={14} />

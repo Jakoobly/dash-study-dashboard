@@ -1,4 +1,4 @@
-import { categoryLabels, gradingLabels, statusLabels } from '../types/study';
+import { gradingLabels, statusLabels } from '../types/study';
 import { studyDataVersion, type StudyDataDocument } from '../types/studyDataDocument';
 import { isValidGrade } from './gradeCalculations';
 
@@ -77,6 +77,7 @@ export function validateStudyDataDocument(value: unknown): StudyDataValidationRe
         'targetGrade',
         'ectsStructure',
         'compulsoryStructure',
+        'compulsoryCategory',
       ],
       'studyConfig',
       errors,
@@ -98,7 +99,7 @@ export function validateStudyDataDocument(value: unknown): StudyDataValidationRe
       errors.push('studyConfig.targetGrade: Zielnote zwischen 1,0 und 4,0 erforderlich.');
     const categoryTotal = checkStructure(
       config.ectsStructure,
-      Object.keys(categoryLabels),
+      isRecord(config.ectsStructure) ? Object.keys(config.ectsStructure) : [],
       'studyConfig.ectsStructure',
       errors,
     );
@@ -119,15 +120,31 @@ export function validateStudyDataDocument(value: unknown): StudyDataValidationRe
       errors.push(
         'studyConfig.ectsStructure: Die Bereichsziele müssen zusammen totalEcts ergeben.',
       );
-    if (
-      compulsoryTotal !== null &&
+    const parentCategory =
+      config.compulsoryCategory === undefined ? 'compulsory' : config.compulsoryCategory;
+    const validParentCategory =
+      typeof parentCategory === 'string' &&
+      parentCategory.trim().length > 0 &&
       isRecord(config.ectsStructure) &&
-      typeof config.ectsStructure.compulsory === 'number' &&
-      Math.abs(compulsoryTotal - config.ectsStructure.compulsory) > 1e-8
-    )
+      Object.hasOwn(config.ectsStructure, parentCategory);
+    if (config.compulsoryCategory !== undefined && !validParentCategory)
       errors.push(
-        'studyConfig.compulsoryStructure: Die Unterbereiche müssen zusammen das Pflichtbereichsziel ergeben.',
+        'studyConfig.compulsoryCategory: Einen in ectsStructure definierten Hauptbereich angeben.',
       );
+    if (compulsoryTotal !== null) {
+      if (!validParentCategory)
+        errors.push(
+          'studyConfig.compulsoryStructure: Unterbereiche benötigen einen definierten Hauptbereich; bei eigenen Namen compulsoryCategory angeben.',
+        );
+      else if (
+        isRecord(config.ectsStructure) &&
+        typeof config.ectsStructure[parentCategory] === 'number' &&
+        Math.abs(compulsoryTotal - config.ectsStructure[parentCategory]) > 1e-8
+      )
+        errors.push(
+          'studyConfig.compulsoryStructure: Die Unterbereiche müssen zusammen das gewählte Bereichsziel ergeben.',
+        );
+    }
   }
   if (!Array.isArray(value.modules))
     errors.push('modules: Eine Liste von Leistungen ist erforderlich.');
@@ -166,8 +183,16 @@ export function validateStudyDataDocument(value: unknown): StudyDataValidationRe
       }
       if (!isPositive(module.ects))
         errors.push(`${path}.ects: Positive endliche ECTS-Zahl erforderlich.`);
-      if (!isLabelKey(module.category, categoryLabels))
-        errors.push(`${path}.category: Ungültiger Leistungsbereich.`);
+      if (
+        typeof module.category !== 'string' ||
+        !module.category.trim() ||
+        !isRecord(config) ||
+        !isRecord(config.ectsStructure) ||
+        !Object.hasOwn(config.ectsStructure, module.category)
+      )
+        errors.push(
+          `${path}.category: Einen in ectsStructure definierten Leistungsbereich angeben.`,
+        );
       if (!isLabelKey(module.status, statusLabels))
         errors.push(`${path}.status: Ungültiger Leistungsstatus.`);
       if (!isLabelKey(module.grading, gradingLabels))

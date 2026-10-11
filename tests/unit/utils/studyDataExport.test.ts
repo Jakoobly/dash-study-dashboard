@@ -1,9 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { createTestStudyData, testModule } from '../../fixtures/studyFixtures';
+import {
+  createGenericTestStudyData,
+  createTestStudyData,
+  testModule,
+} from '../../fixtures/studyFixtures';
 import { createStudyDataExport } from '../../../src/utils/studyDataExport';
 import { parseStudyDataDocument } from '../../../src/utils/studyDataValidation';
 
 describe('Versioniertes Studiendatenbackup', () => {
+  it('erhält eigene Hauptbereiche und ihre Unterstruktur beim Export und Reimport', () => {
+    const data = createGenericTestStudyData();
+    data.studyConfig.compulsoryCategory = 'Grundstudium';
+    data.studyConfig.compulsoryStructure = { Grundlagen: 12 };
+    data.modules[0].compulsoryArea = 'Grundlagen';
+    expect(parseStudyDataDocument(createStudyDataExport(data).json)).toEqual({
+      valid: true,
+      document: { version: 1, ...data },
+    });
+  });
   it('exportiert und reimportiert semantisch dieselben Daten mit optionalen Feldern und Sondergewichten', () => {
     const data = createTestStudyData();
     data.modules.push(

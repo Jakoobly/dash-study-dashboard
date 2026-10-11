@@ -32,15 +32,35 @@ Neue Einträge verwenden dieses Format:
 
 ## Findings
 
+### CQ-022 – Frei benannte Hauptbereiche müssen in Datenformat, Anzeige und Berechnung zusammenpassen
+
+- Erfasst / aktualisiert: 2026-10-11 / 2026-10-11
+- Status: Behoben
+- Betroffene Stellen: `src/types/study.ts`, `src/utils/studyDataValidation.ts`, `studyLabels.ts`, `studyStructureCalculations.ts`, `src/pages/ModulesPage.tsx`, `src/components/cards/StudyStructurePanel.tsx`.
+- Beobachtung / Beleg: Vor der Änderung schrieben Typen, Validierung, Filteroptionen und Labels fünf Hauptbereiche vor. Nur die Pflichtunterbereiche waren frei. Das konnte andere Studiengänge etwa mit Laborpraktika und Masterarbeit nicht darstellen. Beim Öffnen der Hauptkategorien darf die bisherige Unterstruktur nicht ohne definierten Elternbereich und Summenabgleich übernommen werden.
+- Auswirkung: Eigene Hauptbereiche würden zurückgewiesen oder ohne Namen und Filter erscheinen. Nicht konfigurierte Modulzuordnungen dürfen keine vollständige Abschlussrechnung vortäuschen.
+- Gegenmaßnahme / nächster Schritt: Hauptbereichsobjekt dynamisch validieren, Modulzuordnungen auf eigene definierte Schlüssel prüfen und zentrale kompatible Anzeigenamen verwenden. Optional `compulsoryCategory` für die Unterstruktur zu einem eigenen Hauptbereich anbieten; ohne Angabe gilt das bisherige `compulsory`. Bestehende Daten, Notengewichtung und Speicherformate erhalten.
+- Prüfung: Alle 293 Unit-/Client-Tests erfolgreich, einschließlich 45 neuer Fälle für eigene Bereiche, Labels, Summen, Modul- und Elternzuordnungen, Abdeckung, GPA/Forecast, Filter und Speicher-/Backup-Erhaltung. Alle zehn Edge-Tests erfolgreich; neuer Browser-Test prüft eigene Hauptbereiche, Unterstruktur, Filter, Zielrechnung und fehlende Leistungen nach erneutem Import. Desktop- und Mobil-Screenshots visuell geprüft, abschließend ohne verdeckenden PWA-Hinweis. TypeScript, ESLint, Formatcheck, Produktions- und neutraler PWA-Testbuild erfolgreich. Bestehende private lokale Standards separat validiert, ohne Inhalte auszugeben oder zu ändern.
+
+### CQ-023 – Freie Bereichsnamen dürfen nicht mit Filterwerten kollidieren
+
+- Erfasst / aktualisiert: 2026-10-11 / 2026-10-11
+- Status: Behoben
+- Betroffene Stellen: `src/pages/ModulesPage.tsx`, `tests/unit/pages/ModulesPage.client.test.tsx`.
+- Beobachtung / Beleg: Der ursprüngliche Filter verwendete den Wert `all` und die Bedingung `category === 'all'` für alle Leistungen. Ein eigener Hauptbereich mit genau diesem Namen hätte dadurch dieselbe Bedeutung. Ein inzwischen entfernter Bereich kann nach Datenwechsel außerdem keine gültige Auswahl mehr sein.
+- Auswirkung: Ein gültiger eigener Bereich wäre nicht gezielt filterbar; ein veralteter Filter könnte passende Leistungen ausblenden.
+- Gegenmaßnahme / nächster Schritt: Leeren String für „Alle Kategorien“ verwenden; leere Bereichsnamen bleiben ungültig. Filteroptionen aus der aktuellen Konfiguration ableiten und nicht mehr konfigurierte Auswahlwerte als ungefiltert behandeln. Legacy-Labels und Zuordnungen mit `Object.hasOwn` gegen geerbte Eigenschaften absichern.
+- Prüfung: Drei neue Client-Tests für `all`, Auswahl/Reset eigener Bereiche und entfernte Bereiche nach Datenwechsel erfolgreich. Elf neue Labeltests prüfen bestehende deutsche Anzeigenamen und eigene Namen einschließlich `constructor`, `toString` und `__proto__`; Validierungstests unterscheiden eigene definierte von geerbten Schlüsselwerten. Gesamter Lauf mit 293 Unit-/Client-Tests, zehn Browser-Tests, TypeScript und ESLint erfolgreich.
+
 ### CQ-021 – Browser-Tests brauchen passende Kontexte und mobile Navigation
 
 - Erfasst / aktualisiert: 2026-10-11 / 2026-10-11
 - Status: Behoben
-- Betroffene Stellen: `tests/e2e/study-data.spec.ts`, neue Importtests für optionale Pflichtunterbereiche.
-- Beobachtung / Beleg: Eine Fixturevariable namens `document` verdeckte im ersten TypeScript-Lauf das Browser-Global in `page.evaluate` (TS2339). Nach dem Wechsel auf 390 Pixel versuchte der Test außerdem einen Link in der geschlossenen Sidebar anzuklicken und lief in einen Timeout. Ein Screenshot unmittelbar nach dem Viewportwechsel zeigte die Sidebar noch während ihrer CSS-Transition.
+- Betroffene Stellen: `tests/e2e/study-data.spec.ts`, Importtests für optionale Unterbereiche und eigene Hauptbereiche; `src/components/forecast/TargetCalculator.tsx`.
+- Beobachtung / Beleg: Eine Fixturevariable namens `document` verdeckte im ersten TypeScript-Lauf das Browser-Global in `page.evaluate` (TS2339). Nach dem Wechsel auf 390 Pixel versuchte der Test außerdem einen Link in der geschlossenen Sidebar anzuklicken und lief in einen Timeout. Ein Screenshot unmittelbar nach dem Viewportwechsel zeigte die Sidebar noch während ihrer CSS-Transition. Beim Folgefeature erwartete der Browser-Test nach unvollständigem Import fälschlich keinen Zielwert-Container; die bestehende UI zeigt darin korrekt „–“ und den Hinweis auf die unvollständige Abschlussrechnung.
 - Auswirkung: Tests können am Testablauf scheitern oder Übergangszustände als fertige Darstellung dokumentieren, obwohl Import und Berechnungen funktionieren.
-- Gegenmaßnahme / nächster Schritt: Fixture als `studyDocument` benennen; Browser-Callbacks verwenden ihre Browser-Globals. Auf Mobilgeräten das Menü über „Navigation öffnen“ bedienen, keine erzwungenen Klicks auf unsichtbare Links. Screenshots mit `animations: 'disabled'` aufnehmen, wie in den bestehenden Ansichtsprüfungen.
-- Prüfung: TypeScript im Produktions- und neutralen Testbuild sowie alle neun Edge-Tests erfolgreich nach Korrektur der Namenskollision und Navigation. Beide neuen Browser-Tests nach Abschalten der Transition erneut erfolgreich; Desktop- und finale Mobil-Screenshots visuell geprüft. Die mobile Aufnahme zeigt die fertig geschlossene Sidebar und lesbare eigene Unterbereiche.
+- Gegenmaßnahme / nächster Schritt: Fixture als `studyDocument` benennen; Browser-Callbacks verwenden ihre Browser-Globals. Auf Mobilgeräten das Menü über „Navigation öffnen“ bedienen, keine erzwungenen Klicks auf unsichtbare Links. Screenshots mit `animations: 'disabled'` aufnehmen, wie in den bestehenden Ansichtsprüfungen. Fachlichen Zustand über Platzhalter und Meldung prüfen, keine unbegründete Abwesenheit des Darstellungscontainers voraussetzen.
+- Prüfung: TypeScript im Produktions- und neutralen Testbuild sowie alle neun Edge-Tests erfolgreich nach Korrektur der Namenskollision und Navigation. Beide damaligen neuen Browser-Tests nach Abschalten der Transition erneut erfolgreich; Desktop- und finale Mobil-Screenshots visuell geprüft. Im Folgefeature alle zehn Edge-Tests erfolgreich mit der fachlichen Platzhalterprüfung. Finale Aufnahme für eigene Hauptbereiche nach Schließen des Offline-Hinweises erneut erfolgreich und visuell geprüft; geschlossene Sidebar und Unterbereiche sind vollständig sichtbar.
 
 ### CQ-020 – Feste Pflichtunterbereiche verhindern die Anpassung an andere Studiengänge
 
@@ -49,7 +69,7 @@ Neue Einträge verwenden dieses Format:
 - Betroffene Stellen: `src/types/study.ts`, `src/utils/studyDataValidation.ts`, `src/components/cards/StudyStructurePanel.tsx`, `src/data/studyConfig.example.ts`.
 - Beobachtung / Beleg: Das bisherige Datenmodell und der Import verlangten genau fünf studiengangsspezifische Unterbereiche. Weglassen oder eigene Namen wurden zurückgewiesen; die Anzeige setzte ein vorhandenes Objekt voraus. Noten- und Forecast-Berechnungen benötigen diese Unterteilung nicht.
 - Auswirkung: Andere Studierende mussten unpassende Unterbereiche angeben. Beim Öffnen des Namensraums dürfen zudem geerbte Eigenschaften wie `constructor` nicht irrtümlich als konfigurierte Bereiche oder Anzeigenamen verwendet werden.
-- Gegenmaßnahme / nächster Schritt: Unterstruktur optional und frei benennbar machen; vorhandene Version-1-Daten und deutsche Legacy-Labels erhalten. Eigene Schlüssel prüfen, ECTS-Summen validieren, ohne Unterstruktur keinen leeren Block anzeigen. Hauptkategorien bleiben in diesem Schritt fest; Unterbereiche steuern keine Abschlussfreigabe.
+- Gegenmaßnahme / nächster Schritt: Unterstruktur optional und frei benennbar machen; vorhandene Version-1-Daten und deutsche Legacy-Labels erhalten. Eigene Schlüssel prüfen, ECTS-Summen validieren, ohne Unterstruktur keinen leeren Block anzeigen. Die ursprüngliche Änderung ließ Hauptkategorien noch fest; die Folgeänderung CQ-022 öffnet auch diese. Unterbereiche steuern weiterhin keine Abschlussfreigabe.
 - Prüfung: Alle 248 Unit-/Client-Tests erfolgreich, einschließlich 30 neuer Fälle für optionale und eigene Unterbereiche, Summen, Namen, Zuordnungen, geerbte Eigenschaften, Anzeige und Speicher-/Backup-Erhaltung. Alle neun Edge-Tests erfolgreich, einschließlich zweier neuer Import-, Reload-, Export- und Mobilprüfungen; bestehende Legacy-Dateien bleiben im Import- und Backup-Test gültig. TypeScript, ESLint, Prettier-Check und Produktionsbuild erfolgreich. Private lokale Standards separat validiert; keine persönlichen Daten ausgegeben oder geändert.
 
 ### CQ-018 – Testumzüge brauchen Import-, Mock- und Datenfeldabgleich

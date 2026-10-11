@@ -42,3 +42,31 @@ export const createTestStudyData = (): StudyData => ({
     }),
   ],
 });
+
+export function createGenericTestStudyData(): StudyData {
+  const data = createTestStudyData();
+  delete data.studyConfig.compulsoryStructure;
+  data.studyConfig.ectsStructure = { Grundstudium: 12, 'Labor & Praxis': 6, Masterarbeit: 18 };
+  data.modules = [
+    testModule({ category: 'Grundstudium', ects: 12 }),
+    testModule({
+      id: 'labor',
+      name: 'Laborleistung',
+      category: 'Labor & Praxis',
+      semester: 3,
+      grading: 'ungraded',
+      grade: undefined,
+      status: 'planned',
+    }),
+    testModule({
+      id: 'thesis',
+      name: 'Masterarbeit',
+      category: 'Masterarbeit',
+      ects: 18,
+      semester: 4,
+      grade: undefined,
+      status: 'planned',
+    }),
+  ];
+  return data;
+}

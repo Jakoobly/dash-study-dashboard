@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createTestStudyData } from '../../fixtures/studyFixtures';
+import { createGenericTestStudyData, createTestStudyData } from '../../fixtures/studyFixtures';
 import {
   clearStudyData,
   loadStudyData,
@@ -21,6 +21,14 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 describe('Lokaler Studiendatenspeicher', () => {
+  it('stellt eigene Hauptbereiche und Unterzuordnungen unverändert wieder her', () => {
+    const data = createGenericTestStudyData();
+    data.studyConfig.compulsoryCategory = 'Grundstudium';
+    data.studyConfig.compulsoryStructure = { Grundlagen: 12 };
+    data.modules[0].compulsoryArea = 'Grundlagen';
+    expect(saveStudyData(data)).toBe('saved');
+    expect(loadStudyData(createTestStudyData())).toEqual({ data, persistenceStatus: 'restored' });
+  });
   it.each([undefined, { Grundlagen: 6, Vertiefung: 6 }])(
     'stellt optionale eigene Unterbereiche nach dem Speichern unverändert wieder her',
     (structure) => {

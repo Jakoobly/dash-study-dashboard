@@ -4,6 +4,7 @@ import type { StudyModule } from '../../../src/types/study';
 import { ModulesPage } from '../../../src/pages/ModulesPage';
 import { StudyDataProvider } from '../../../src/context/StudyDataContext';
 import type * as StudyConfigModule from '../../../src/data/studyConfig.example';
+import { createGenericTestStudyData } from '../../fixtures/studyFixtures';
 
 vi.mock('../../../src/data/modules.example', () => ({
   exampleModules: [
@@ -44,6 +45,20 @@ vi.mock('../../../src/data/studyConfig.example', async (importOriginal) => {
 });
 
 describe('ECTS-Anzeige der Modulansicht', () => {
+  it('zeigt ausschließlich die konfigurierten eigenen Kategorien in Filter und Leistungsliste', () => {
+    const data = createGenericTestStudyData();
+    const html = renderToStaticMarkup(
+      <StudyDataProvider initialData={data}>
+        <ModulesPage search="" setSearch={() => {}} />
+      </StudyDataProvider>,
+    );
+    expect(html).toContain('<option value="Grundstudium">Grundstudium</option>');
+    expect(html).toContain('<option value="Labor &amp; Praxis">Labor &amp; Praxis</option>');
+    expect(html).toContain('<option value="Masterarbeit">Masterarbeit</option>');
+    expect(html).not.toContain('Bachelorarbeit');
+    expect(html).not.toContain('Wahlpflicht');
+    expect(html).toContain('<td class="muted">Masterarbeit</td>');
+  });
   it('verweist für eigene Daten auf den Import statt auf öffentliche Vorlagendateien', () => {
     const html = renderToStaticMarkup(
       <StudyDataProvider>

@@ -1,10 +1,6 @@
-import {
-  categoryLabels,
-  type ModuleCategory,
-  type StudyConfig,
-  type StudyModule,
-} from '../types/study';
+import type { StudyConfig, StudyModule } from '../types/study';
 import { calculateCompletedEcts, sumEcts } from './ectsCalculations';
+import { getCategoryLabel } from './studyLabels';
 
 export function calculatePerformanceCounts(modules: StudyModule[]) {
   return {
@@ -17,13 +13,12 @@ export function calculatePerformanceCounts(modules: StudyModule[]) {
 }
 
 export function calculateStudyStructure(modules: StudyModule[], config: StudyConfig) {
-  const categories = (Object.keys(config.ectsStructure) as ModuleCategory[]).map((category) => {
+  const categories = Object.entries(config.ectsStructure).map(([category, targetEcts]) => {
     const performances = modules.filter((module) => module.category === category);
     const recordedEcts = sumEcts(performances);
-    const targetEcts = config.ectsStructure[category];
     return {
       category,
-      name: categoryLabels[category],
+      name: getCategoryLabel(category),
       targetEcts,
       recordedEcts,
       completedEcts: calculateCompletedEcts(performances),
@@ -35,6 +30,9 @@ export function calculateStudyStructure(modules: StudyModule[], config: StudyCon
     categories,
     recordedEcts: sumEcts(modules),
     unrecordedEcts: categories.reduce((sum, category) => sum + category.unrecordedEcts, 0),
-    isComplete: categories.every((category) => category.recordedEcts === category.targetEcts),
+    isComplete:
+      categories.length > 0 &&
+      categories.every((category) => category.recordedEcts === category.targetEcts) &&
+      modules.every((module) => Object.hasOwn(config.ectsStructure, module.category)),
   };
 }

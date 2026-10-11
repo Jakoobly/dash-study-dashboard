@@ -1,5 +1,89 @@
 import { expect, test } from '@playwright/test';
 import { regressionDocument } from '../fixtures/e2eStudyFixtures';
+import { createGenericTestStudyData } from '../fixtures/studyFixtures';
+
+test('eigene Hauptbereiche steuern Import, Filter, Forecast und Datenabdeckung auf Desktop und mobil', async ({
+  page,
+}, testInfo) => {
+  const studyDocument = { version: 1, ...createGenericTestStudyData() };
+  studyDocument.studyConfig.compulsoryCategory = 'Grundstudium';
+  studyDocument.studyConfig.compulsoryStructure = { Grundlagen: 6, Vertiefung: 6 };
+  studyDocument.modules[0].compulsoryArea = 'Grundlagen';
+  await page.goto('/#settings');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await expect(page.getByText('Studyly ist jetzt offline verfügbar.')).toBeVisible();
+  await page.getByRole('button', { name: 'Schließen', exact: true }).click();
+  await page.getByLabel('Studiendaten-Datei auswählen').setInputFiles({
+    name: 'generic-test.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(studyDocument)),
+  });
+  await page.getByRole('button', { name: 'Diese Studiendaten übernehmen' }).click();
+  await page.getByRole('link', { name: 'Module', exact: true }).click();
+  const filter = page.getByLabel('Nach Kategorie filtern');
+  await expect(filter.locator('option')).toHaveText([
+    'Alle Kategorien',
+    'Grundstudium',
+    'Labor & Praxis',
+    'Masterarbeit',
+  ]);
+  await filter.selectOption('Masterarbeit');
+  await expect(page.locator('.module-table tbody tr')).toHaveCount(1);
+  await expect(page.locator('.module-table tbody tr')).toContainText('18');
+  await page.getByRole('button', { name: 'Filter zurücksetzen', exact: true }).click();
+  await expect(page.locator('.module-table tbody tr')).toHaveCount(3);
+  const structure = page
+    .locator('.panel')
+    .filter({ has: page.getByRole('heading', { name: 'Studienstruktur', exact: true }) });
+  await expect(structure).not.toContainText('Bachelorarbeit');
+  await expect(structure.locator('.compulsory-breakdown')).toContainText('Grundstudium');
+  await expect(structure.locator('.compulsory-breakdown')).toContainText('Vertiefung 6 ECTS');
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await structure.scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    await page.screenshot({
+      path: testInfo.outputPath(`generic-${width}.png`),
+      animations: 'disabled',
+    });
+  }
+  await page.getByRole('button', { name: 'Navigation öffnen', exact: true }).click();
+  await page.getByRole('link', { name: 'Forecast', exact: true }).click();
+  await expect(page.locator('.required-value')).toContainText('1,17');
+  const scenario = page
+    .locator('.panel')
+    .filter({ has: page.getByRole('heading', { name: 'What-if-Szenario', exact: true }) });
+  await expect(scenario.locator('select')).toHaveCount(1);
+  await expect(scenario).toContainText('Masterarbeit');
+  await expect(scenario).toContainText('Nur ECTS');
+  await page.goto('/#settings');
+  const pendingDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Studiendaten exportieren', exact: true }).click();
+  const stream = await (await pendingDownload).createReadStream();
+  if (!stream) throw new Error('Backup fehlt');
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+  expect(JSON.parse(Buffer.concat(chunks).toString())).toEqual(studyDocument);
+  studyDocument.modules = studyDocument.modules.filter((module) => module.id !== 'thesis');
+  await page.getByLabel('Studiendaten-Datei auswählen').setInputFiles({
+    name: 'incomplete-generic-test.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(studyDocument)),
+  });
+  await page.getByRole('button', { name: 'Diese Studiendaten übernehmen' }).click();
+  await page.goto('/#overview');
+  await expect(page.getByText('Deine Leistungsliste ist noch nicht vollständig')).toBeVisible();
+  await expect(page.locator('.data-coverage-note')).toContainText('Masterarbeit (18 ECTS)');
+  await page.goto('/#forecast');
+  await expect(page.locator('.required-value')).toContainText('–');
+  await expect(
+    page.getByText('Abschlussrechnung noch unvollständig.', { exact: true }),
+  ).toBeVisible();
+});
 
 for (const withStructure of [false, true]) {
   test(`eigene Studiendaten ${withStructure ? 'mit frei benannten Pflichtunterbereichen' : 'ohne Pflichtunterbereiche'} bleiben nach Import und Reload erhalten`, async ({

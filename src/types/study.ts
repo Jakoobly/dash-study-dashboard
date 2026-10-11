@@ -1,5 +1,5 @@
 export type ModuleStatus = 'planned' | 'current' | 'passed' | 'failed';
-export type ModuleCategory = 'compulsory' | 'elective' | 'freeElective' | 'project' | 'thesis';
+export type ModuleCategory = string;
 export type GradingType = 'graded' | 'ungraded' | 'unknown';
 export type CompulsoryArea = string;
 
@@ -29,6 +29,7 @@ export interface StudyConfig {
   targetGrade: number;
   ectsStructure: Record<ModuleCategory, number>;
   compulsoryStructure?: Record<CompulsoryArea, number>;
+  compulsoryCategory?: ModuleCategory;
 }
 
 export type ForecastGrades = Record<string, number>;
@@ -44,7 +45,7 @@ export const statusLabels: Record<ModuleStatus, string> = {
   passed: 'Abgeschlossen',
   failed: 'Nicht bestanden',
 };
-export const categoryLabels: Record<ModuleCategory, string> = {
+export const legacyCategoryLabels: Record<ModuleCategory, string> = {
   compulsory: 'Pflicht',
   elective: 'Wahlpflicht',
   freeElective: 'Freier Wahlbereich',

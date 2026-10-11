@@ -23,7 +23,19 @@ Die Standarddatenquelle lädt diese Beispiele direkt. Zusätzliche Weiterleitung
 
 ### An den eigenen Studiengang anpassen
 
-Profil, Gesamt-ECTS, Regelstudienzeit, persönliche Semesterplanung und Zielnote sind konfigurierbar. In `ectsStructure` die ECTS-Ziele deines Studiengangs eintragen: Pflicht (`compulsory`), Wahlpflicht (`elective`), freier Wahlbereich (`freeElective`), Abschlussprojekt (`project`) und Abschlussarbeit (`thesis`). Nicht vorhandene Bereiche erhalten `0`; alle fünf Werte müssen zusammen `totalEcts` ergeben. Diese Hauptkategorien und ihre Anzeigenamen sind derzeit fest; zusätzliche Hauptkategorien oder besondere Prüfungsregeln werden noch nicht unterstützt.
+Profil, Gesamt-ECTS, Regelstudienzeit, persönliche Semesterplanung und Zielnote sind konfigurierbar. **Die Hauptbereiche sind frei wählbar:** In `ectsStructure` stehen ihre Namen als Schlüssel und ihre nicht negativen ECTS-Ziele als Werte. Du brauchst weder genau fünf Bereiche noch ein Abschlussprojekt oder eine Bachelorarbeit. Beispielsweise kann ein Studium mit 120 ECTS so gegliedert sein:
+
+```json
+"ectsStructure": {
+  "Fachmodule": 60,
+  "Laborpraktika": 30,
+  "Masterarbeit": 30
+}
+```
+
+Die Summe muss `totalEcts` ergeben. Jede Leistung erhält unter `category` exakt einen der konfigurierten Schlüssel, beispielsweise `"category": "Laborpraktika"`. Filter, Tabellen, Datenabdeckung und Zielrechnung verwenden diese Konfiguration. Nicht benötigte Bereiche können entfallen; ein Ziel von `0` ist ebenfalls erlaubt. Die bisherigen Schlüssel `compulsory`, `elective`, `freeElective`, `project`, `thesis` bleiben gültig und behalten ihre deutschen Anzeigenamen. Eigene Schlüssel werden direkt angezeigt. Zum Umbenennen eines Bereichs auch die `category`-Zuordnungen seiner Leistungen anpassen; deren stabile Modul-IDs bleiben erhalten.
+
+Modulname, Code, ECTS, tatsächliche Note, Prüfungsform, Semester und Bereich sind individuell festlegbar. Status (`planned`, `current`, `passed`, `failed`) und Benotungsart (`graded`, `ungraded`, `unknown`) behalten definierte Zustände, damit Fortschritt und Noten eindeutig berechnet werden. Besondere Prüfungsregeln sind weiterhin separat zu klären. Module werden derzeit über JSON gepflegt; Hinzufügen, Bearbeiten und Entfernen über die Oberfläche ist ein gewünschter späterer Ausbauschritt und noch nicht implementiert.
 
 **`compulsoryStructure` ist optional.** Wenn du keine Unterteilung des Pflichtbereichs benötigst, das Feld ganz weglassen. Die öffentlichen Beispiele verwenden keine Pflichtunterbereiche. Du kannst eigene Unterbereiche mit ihren Namen als Schlüssel ergänzen, beispielsweise bei einem Pflichtziel von 96 ECTS:
 
@@ -35,7 +47,7 @@ Profil, Gesamt-ECTS, Regelstudienzeit, persönliche Semesterplanung und Zielnote
 }
 ```
 
-Die Namen dürfen nicht leer sein; die nicht negativen ECTS-Ziele müssen zusammen `ectsStructure.compulsory` ergeben. Eine Leistung kann optional `"compulsoryArea": "Mathematische Grundlagen"` erhalten. Bei vorhandener Unterstruktur muss dieser Name exakt einem ihrer Schlüssel entsprechen. Ohne Unterstruktur bleibt eine solche Textzuordnung zulässig, es gibt dafür aber keine Bereichsziele. Die Unterteilung verändert weder Notengewichtung noch Forecast oder Abschlussfreigabe; dafür werden weiterhin die Hauptbereiche verwendet.
+Die Namen dürfen nicht leer sein; die nicht negativen ECTS-Ziele müssen zusammen das Ziel des zugeordneten Hauptbereichs ergeben. Bestehende Dateien verwenden dafür weiterhin `ectsStructure.compulsory`. Für einen selbst benannten Hauptbereich optional `"compulsoryCategory": "Fachmodule"` ergänzen; dieser Schlüssel muss in `ectsStructure` vorhanden sein. Die Namen `compulsoryStructure`, `compulsoryCategory` und `compulsoryArea` bleiben aus Kompatibilitätsgründen bestehen, die Zuordnung kann aber auf einen frei benannten Bereich zeigen. Eine Leistung kann optional `"compulsoryArea": "Mathematische Grundlagen"` erhalten. Bei vorhandener Unterstruktur muss dieser Name exakt einem ihrer Schlüssel entsprechen. Ohne Unterstruktur bleibt eine solche Textzuordnung zulässig, es gibt dafür aber keine Bereichsziele. Die Unterteilung verändert weder Notengewichtung noch Forecast oder Abschlussfreigabe; dafür werden weiterhin die Hauptbereiche verwendet.
 
 Bestehende Version-1-Dateien bleiben gültig. Die bisherigen Schlüssel `economics`, `computerScience`, `informationSystems`, `dataScience` und `socialSciences` behalten zur Kompatibilität ihre deutschen Anzeigenamen; eigene Schlüssel werden direkt als Namen angezeigt. Es erfolgt keine automatische Ergänzung oder Umbenennung deiner Daten. Die Personalisierung erfolgt weiterhin über JSON-Import oder die private lokale Standarddatei.
 

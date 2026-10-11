@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createTestStudyData, testModule } from '../../fixtures/studyFixtures';
+import {
+  createGenericTestStudyData,
+  createTestStudyData,
+  testModule,
+} from '../../fixtures/studyFixtures';
 import { createStudyDataDocument } from '../../../src/utils/studyDataDocument';
 import {
   parseStudyDataDocument,
@@ -14,6 +18,62 @@ const invalidErrors = (value: unknown) => {
 };
 
 describe('Validierung von Studiendaten', () => {
+  it('akzeptiert ausschließlich eigene Hauptbereiche ohne die bisherigen fünf Schlüssel', () => {
+    const data = createStudyDataDocument(createGenericTestStudyData());
+    expect(parseStudyDataDocument(JSON.stringify(data))).toEqual({ valid: true, document: data });
+  });
+  it.each([
+    null,
+    [],
+    'Grundstudium',
+    {},
+    { Grundstudium: 12 },
+    { ' ': 36 },
+    { Grundstudium: -36 },
+    { Grundstudium: Infinity },
+  ])('weist ungültige Hauptbereichsstrukturen zurück: %s', (structure) => {
+    const data = createStudyDataDocument(createGenericTestStudyData());
+    Object.assign(data.studyConfig, { ectsStructure: structure });
+    expect(invalidErrors(data).join(' ')).toContain('ectsStructure');
+  });
+  it.each(['Unbekannt', 'constructor', 'toString', '', null, 6])(
+    'verlangt einen ausdrücklich definierten Modulbereich: %s',
+    (category) => {
+      const data = createStudyDataDocument(createGenericTestStudyData());
+      Object.assign(data.modules[0], { category });
+      expect(invalidErrors(data).join(' ')).toContain('.category');
+    },
+  );
+  it('akzeptiert ausdrücklich angelegte Hauptbereiche mit besonderen Namen', () => {
+    const data = createStudyDataDocument(createGenericTestStudyData());
+    data.studyConfig.ectsStructure = { all: 12, constructor: 6, toString: 18 };
+    data.modules.forEach(
+      (module, index) => (module.category = ['all', 'constructor', 'toString'][index]),
+    );
+    expect(validateStudyDataDocument(data).valid).toBe(true);
+  });
+  it('ordnet eigene Unterbereiche einem eigenen Hauptbereich zu', () => {
+    const data = createStudyDataDocument(createGenericTestStudyData());
+    data.studyConfig.compulsoryCategory = 'Grundstudium';
+    data.studyConfig.compulsoryStructure = { Grundlagen: 6, Vertiefung: 6 };
+    data.modules[0].compulsoryArea = 'Grundlagen';
+    expect(validateStudyDataDocument(data)).toEqual({ valid: true, document: data });
+    data.studyConfig.compulsoryStructure.Vertiefung = 3;
+    expect(invalidErrors(data).join(' ')).toContain('Bereichsziel');
+  });
+  it.each(['Unbekannt', 'constructor', '', null, 6])(
+    'weist eine ungültige Elternkategorie zurück: %s',
+    (category) => {
+      const data = createStudyDataDocument(createGenericTestStudyData());
+      Object.assign(data.studyConfig, { compulsoryCategory: category });
+      expect(invalidErrors(data).join(' ')).toContain('compulsoryCategory');
+    },
+  );
+  it('weist eine Unterstruktur ohne zugeordneten Hauptbereich zurück', () => {
+    const data = createStudyDataDocument(createGenericTestStudyData());
+    data.studyConfig.compulsoryStructure = { Grundlagen: 12 };
+    expect(invalidErrors(data).join(' ')).toContain('Unterbereiche benötigen');
+  });
   it('erlaubt fehlende Pflichtunterbereiche ohne Ergänzungen oder Änderungen an Leistungen', () => {
     const data = document();
     delete data.studyConfig.compulsoryStructure;
@@ -51,9 +111,9 @@ describe('Validierung von Studiendaten', () => {
   it('verlangt passende Summen auch für eigene oder leere Unterbereiche', () => {
     const data = document();
     data.studyConfig.compulsoryStructure = { Grundlagen: 6 };
-    expect(invalidErrors(data).join(' ')).toContain('Pflichtbereichsziel');
+    expect(invalidErrors(data).join(' ')).toContain('Bereichsziel');
     data.studyConfig.compulsoryStructure = {};
-    expect(invalidErrors(data).join(' ')).toContain('Pflichtbereichsziel');
+    expect(invalidErrors(data).join(' ')).toContain('Bereichsziel');
     data.studyConfig.ectsStructure.compulsory = 0;
     data.studyConfig.ectsStructure.elective += 12;
     expect(validateStudyDataDocument(data).valid).toBe(true);
@@ -180,7 +240,7 @@ describe('Validierung von Studiendaten', () => {
     expect(errors).toContain('economics');
     const mismatch = document();
     mismatch.studyConfig.compulsoryStructure = { economics: 9, computerScience: 6 };
-    expect(invalidErrors(mismatch).join(' ')).toContain('Pflichtbereichsziel');
+    expect(invalidErrors(mismatch).join(' ')).toContain('Bereichsziel');
   });
   it('akzeptiert eine unvollständige Leistungsliste und Semester jenseits der persönlichen Planung', () => {
     const data = document();
