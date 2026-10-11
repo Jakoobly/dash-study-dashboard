@@ -17,11 +17,4 @@ export const exampleStudyConfig: StudyConfig = {
     project: 18,
     thesis: 12,
   },
-  compulsoryStructure: {
-    economics: 24,
-    computerScience: 24,
-    informationSystems: 24,
-    dataScience: 18,
-    socialSciences: 6,
-  },
 };

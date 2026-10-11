@@ -1,6 +1,78 @@
 import { expect, test } from '@playwright/test';
 import { regressionDocument } from '../fixtures/e2eStudyFixtures';
 
+for (const withStructure of [false, true]) {
+  test(`eigene Studiendaten ${withStructure ? 'mit frei benannten Pflichtunterbereichen' : 'ohne Pflichtunterbereiche'} bleiben nach Import und Reload erhalten`, async ({
+    page,
+  }, testInfo) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    const studyDocument = structuredClone(regressionDocument);
+    if (withStructure)
+      studyDocument.studyConfig.compulsoryStructure = {
+        'Mathematische Grundlagen': 18,
+        'Fachliche Vertiefung': 18,
+      };
+    else delete studyDocument.studyConfig.compulsoryStructure;
+    for (const module of studyDocument.modules) delete module.compulsoryArea;
+    if (withStructure) studyDocument.modules[0].compulsoryArea = 'Mathematische Grundlagen';
+    await page.goto('/#settings');
+    await page.getByLabel('Studiendaten-Datei auswählen').setInputFiles({
+      name: 'personalized-test.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(studyDocument)),
+    });
+    await expect(page.getByText('Vorschau – noch nicht übernommen')).toBeVisible();
+    await page.getByRole('button', { name: 'Diese Studiendaten übernehmen' }).click();
+    await page.reload();
+    expect(
+      await page.evaluate(() => JSON.parse(localStorage.getItem('studyly.study-data.v1')!)),
+    ).toEqual(studyDocument);
+    await page.getByRole('link', { name: 'Module', exact: true }).click();
+    const structure = page
+      .locator('.panel')
+      .filter({ has: page.getByRole('heading', { name: 'Studienstruktur', exact: true }) });
+    await expect(structure).toContainText('90 ECTS insgesamt');
+    await expect(structure.locator('.compulsory-breakdown')).toHaveCount(withStructure ? 1 : 0);
+    if (withStructure) {
+      await expect(structure.locator('.compulsory-breakdown')).toContainText(
+        'Mathematische Grundlagen 18 ECTS',
+      );
+      await expect(structure.locator('.compulsory-breakdown')).toContainText(
+        'Fachliche Vertiefung 18 ECTS',
+      );
+      await expect(structure).not.toContainText('Wirtschaftswissenschaften');
+    }
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await structure.scrollIntoViewIfNeeded();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+      ).toBe(true);
+      await page.screenshot({
+        path: testInfo.outputPath(`structure-${width}.png`),
+        animations: 'disabled',
+      });
+    }
+    await page.getByRole('button', { name: 'Navigation öffnen', exact: true }).click();
+    await page.getByRole('link', { name: 'Forecast', exact: true }).click();
+    await expect(
+      page.locator('.stat-card').filter({ hasText: 'Aktueller Schnitt' }).locator('.stat-value'),
+    ).toHaveText('1,83');
+    await expect(page.locator('.required-value')).toContainText('1,20');
+    await page.getByRole('button', { name: 'Navigation öffnen', exact: true }).click();
+    await page.getByRole('button', { name: 'Einstellungen', exact: true }).click();
+    const pendingDownload = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Studiendaten exportieren', exact: true }).click();
+    const stream = await (await pendingDownload).createReadStream();
+    if (!stream) throw new Error('Backup-Download fehlt');
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+    expect(JSON.parse(Buffer.concat(chunks).toString())).toEqual(studyDocument);
+    expect(errors).toEqual([]);
+  });
+}
+
 test('bestätigter Import aktualisiert alle Ansichten und Forecast-Modelle gemeinsam', async ({
   page,
 }) => {

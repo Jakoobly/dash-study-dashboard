@@ -1,8 +1,7 @@
 export type ModuleStatus = 'planned' | 'current' | 'passed' | 'failed';
 export type ModuleCategory = 'compulsory' | 'elective' | 'freeElective' | 'project' | 'thesis';
 export type GradingType = 'graded' | 'ungraded' | 'unknown';
-export type CompulsoryArea =
-  'economics' | 'computerScience' | 'informationSystems' | 'dataScience' | 'socialSciences';
+export type CompulsoryArea = string;
 
 export interface StudyModule {
   id: string;
@@ -29,7 +28,7 @@ export interface StudyConfig {
   currentSemester: number;
   targetGrade: number;
   ectsStructure: Record<ModuleCategory, number>;
-  compulsoryStructure: Record<CompulsoryArea, number>;
+  compulsoryStructure?: Record<CompulsoryArea, number>;
 }
 
 export type ForecastGrades = Record<string, number>;
@@ -52,7 +51,8 @@ export const categoryLabels: Record<ModuleCategory, string> = {
   project: 'Abschlussprojekt',
   thesis: 'Bachelorarbeit',
 };
-export const compulsoryAreaLabels: Record<CompulsoryArea, string> = {
+// Anzeigenamen früherer Bereichsschlüssel für bestehende Version-1-Dateien.
+export const legacyCompulsoryAreaLabels: Record<string, string> = {
   economics: 'Wirtschaftswissenschaften',
   computerScience: 'Informatik',
   informationSystems: 'Wirtschaftsinformatik',

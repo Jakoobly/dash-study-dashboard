@@ -14,6 +14,71 @@ const invalidErrors = (value: unknown) => {
 };
 
 describe('Validierung von Studiendaten', () => {
+  it('erlaubt fehlende Pflichtunterbereiche ohne Ergänzungen oder Änderungen an Leistungen', () => {
+    const data = document();
+    delete data.studyConfig.compulsoryStructure;
+    data.modules[0].compulsoryArea = 'Grundlagen';
+    expect(validateStudyDataDocument(data)).toEqual({ valid: true, document: data });
+    expect(data.studyConfig).not.toHaveProperty('compulsoryStructure');
+  });
+  it('akzeptiert eigene Bereichsnamen und passende Zuordnungen unverändert', () => {
+    const data = document();
+    data.studyConfig.compulsoryStructure = {
+      Mathematik: 6,
+      'Naturwissenschaftliche Grundlagen': 6,
+    };
+    data.modules[0].compulsoryArea = 'Mathematik';
+    expect(parseStudyDataDocument(JSON.stringify(data))).toEqual({ valid: true, document: data });
+  });
+  it.each([null, [], 'Pflicht'])(
+    'weist eine angegebene ungültige Unterstruktur zurück: %s',
+    (structure) => {
+      const data = document();
+      Object.assign(data.studyConfig, { compulsoryStructure: structure });
+      expect(invalidErrors(data).join(' ')).toContain('compulsoryStructure');
+    },
+  );
+  it.each([-1, NaN, Infinity, '12', null])('prüft die ECTS eigener Bereiche: %s', (ects) => {
+    const data = document();
+    Object.assign(data.studyConfig, { compulsoryStructure: { Grundlagen: ects } });
+    expect(invalidErrors(data).join(' ')).toContain('compulsoryStructure.Grundlagen');
+  });
+  it.each(['', '   '])('weist leere Bereichsnamen zurück: %s', (name) => {
+    const data = document();
+    data.studyConfig.compulsoryStructure = { [name]: 12 };
+    expect(invalidErrors(data).join(' ')).toContain('Bereichsnamen');
+  });
+  it('verlangt passende Summen auch für eigene oder leere Unterbereiche', () => {
+    const data = document();
+    data.studyConfig.compulsoryStructure = { Grundlagen: 6 };
+    expect(invalidErrors(data).join(' ')).toContain('Pflichtbereichsziel');
+    data.studyConfig.compulsoryStructure = {};
+    expect(invalidErrors(data).join(' ')).toContain('Pflichtbereichsziel');
+    data.studyConfig.ectsStructure.compulsory = 0;
+    data.studyConfig.ectsStructure.elective += 12;
+    expect(validateStudyDataDocument(data).valid).toBe(true);
+  });
+  it.each(['', ' ', 12, null])('weist ungültige optionale Zuordnungen zurück: %s', (area) => {
+    const data = document();
+    delete data.studyConfig.compulsoryStructure;
+    Object.assign(data.modules[0], { compulsoryArea: area });
+    expect(invalidErrors(data).join(' ')).toContain('compulsoryArea');
+  });
+  it.each(['Unbekannt', 'toString', 'constructor'])(
+    'verlangt einen eigenen konfigurierten Bereich: %s',
+    (area) => {
+      const data = document();
+      data.studyConfig.compulsoryStructure = { Grundlagen: 12 };
+      data.modules[0].compulsoryArea = area;
+      expect(invalidErrors(data).join(' ')).toContain('nicht in compulsoryStructure definiert');
+    },
+  );
+  it('akzeptiert einen ausdrücklich angelegten Bereich namens constructor', () => {
+    const data = document();
+    data.studyConfig.compulsoryStructure = { constructor: 12 };
+    data.modules[0].compulsoryArea = 'constructor';
+    expect(validateStudyDataDocument(data).valid).toBe(true);
+  });
   it('übernimmt gültiges JSON unverändert als unabhängige Kopie', () => {
     const data = document();
     expect(parseStudyDataDocument(JSON.stringify(data))).toEqual({
@@ -33,7 +98,9 @@ describe('Validierung von Studiendaten', () => {
   );
   it('verlangt Version, Konfiguration, Leistungsliste und sämtliche Pflichtfelder', () => {
     expect(invalidErrors({}).join(' ')).toContain('Version 1');
-    for (const key of Object.keys(document().studyConfig)) {
+    for (const key of Object.keys(document().studyConfig).filter(
+      (key) => key !== 'compulsoryStructure',
+    )) {
       const data = document();
       Reflect.deleteProperty(data.studyConfig, key);
       expect(invalidErrors(data).join(' ')).toContain(key);
@@ -105,14 +172,14 @@ describe('Validierung von Studiendaten', () => {
     data.studyConfig.currentSemester = 1.5;
     data.studyConfig.targetGrade = 5;
     data.studyConfig.ectsStructure.elective = 8;
-    data.studyConfig.compulsoryStructure.economics = -1;
+    data.studyConfig.compulsoryStructure = { economics: -1, computerScience: 6 };
     const errors = invalidErrors(data).join(' ');
     expect(errors).toContain('currentSemester');
     expect(errors).toContain('targetGrade');
     expect(errors).toContain('totalEcts');
     expect(errors).toContain('economics');
     const mismatch = document();
-    mismatch.studyConfig.compulsoryStructure.economics = 9;
+    mismatch.studyConfig.compulsoryStructure = { economics: 9, computerScience: 6 };
     expect(invalidErrors(mismatch).join(' ')).toContain('Pflichtbereichsziel');
   });
   it('akzeptiert eine unvollständige Leistungsliste und Semester jenseits der persönlichen Planung', () => {

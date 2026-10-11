@@ -259,16 +259,7 @@ describe('Studienstruktur', () => {
     expect(Object.values(studyConfig.ectsStructure).reduce((sum, ects) => sum + ects, 0)).toBe(
       studyConfig.totalEcts,
     );
-    expect(
-      Object.values(studyConfig.compulsoryStructure).reduce((sum, ects) => sum + ects, 0),
-    ).toBe(studyConfig.ectsStructure.compulsory);
-    expect(studyConfig.compulsoryStructure).toEqual({
-      economics: 24,
-      computerScience: 24,
-      informationSystems: 24,
-      dataScience: 18,
-      socialSciences: 6,
-    });
+    expect(studyConfig.compulsoryStructure).toBeUndefined();
   });
   it.each([
     ['compulsory', 96],

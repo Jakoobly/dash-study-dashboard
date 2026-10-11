@@ -1,4 +1,4 @@
-import { categoryLabels, compulsoryAreaLabels, gradingLabels, statusLabels } from '../types/study';
+import { categoryLabels, gradingLabels, statusLabels } from '../types/study';
 import { studyDataVersion, type StudyDataDocument } from '../types/studyDataDocument';
 import { isValidGrade } from './gradeCalculations';
 
@@ -37,6 +37,10 @@ function checkStructure(
   let total = 0;
   let valid = true;
   for (const key of keys) {
+    if (!key.trim()) {
+      errors.push(`${path}: Bereichsnamen dürfen nicht leer sein.`);
+      valid = false;
+    }
     const target = value[key];
     if (typeof target !== 'number' || !Number.isFinite(target) || target < 0) {
       errors.push(`${path}.${key}: Nicht negative endliche ECTS-Zahl erforderlich.`);
@@ -98,12 +102,15 @@ export function validateStudyDataDocument(value: unknown): StudyDataValidationRe
       'studyConfig.ectsStructure',
       errors,
     );
-    const compulsoryTotal = checkStructure(
-      config.compulsoryStructure,
-      Object.keys(compulsoryAreaLabels),
-      'studyConfig.compulsoryStructure',
-      errors,
-    );
+    const compulsoryTotal =
+      config.compulsoryStructure === undefined
+        ? null
+        : checkStructure(
+            config.compulsoryStructure,
+            isRecord(config.compulsoryStructure) ? Object.keys(config.compulsoryStructure) : [],
+            'studyConfig.compulsoryStructure',
+            errors,
+          );
     if (
       categoryTotal !== null &&
       isPositive(config.totalEcts) &&
@@ -179,9 +186,18 @@ export function validateStudyDataDocument(value: unknown): StudyDataValidationRe
       }
       if (
         module.compulsoryArea !== undefined &&
-        !isLabelKey(module.compulsoryArea, compulsoryAreaLabels)
+        (typeof module.compulsoryArea !== 'string' || !module.compulsoryArea.trim())
       )
-        errors.push(`${path}.compulsoryArea: Ungültiger Pflichtunterbereich.`);
+        errors.push(`${path}.compulsoryArea: Falls angegeben, nicht leerer Text erforderlich.`);
+      else if (
+        typeof module.compulsoryArea === 'string' &&
+        isRecord(config) &&
+        isRecord(config.compulsoryStructure) &&
+        !Object.hasOwn(config.compulsoryStructure, module.compulsoryArea)
+      )
+        errors.push(
+          `${path}.compulsoryArea: Der Unterbereich ist nicht in compulsoryStructure definiert.`,
+        );
       for (const key of ['code', 'examType'])
         if (module[key] !== undefined && typeof module[key] !== 'string')
           errors.push(`${path}.${key}: Falls angegeben, Text erforderlich.`);

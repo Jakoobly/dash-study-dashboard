@@ -21,6 +21,24 @@ Ein neuer Checkout enthält neutrale, absichtlich unvollständige Beispiele in [
 
 Die Standarddatenquelle lädt diese Beispiele direkt. Zusätzliche Weiterleitungsdateien `modules.ts` und `studyConfig.ts` sind nicht erforderlich. Deine eigenen lokalen Standards gehören in `study-data.local.json`; ein gespeicherter Browserstand hat weiterhin Vorrang.
 
+### An den eigenen Studiengang anpassen
+
+Profil, Gesamt-ECTS, Regelstudienzeit, persönliche Semesterplanung und Zielnote sind konfigurierbar. In `ectsStructure` die ECTS-Ziele deines Studiengangs eintragen: Pflicht (`compulsory`), Wahlpflicht (`elective`), freier Wahlbereich (`freeElective`), Abschlussprojekt (`project`) und Abschlussarbeit (`thesis`). Nicht vorhandene Bereiche erhalten `0`; alle fünf Werte müssen zusammen `totalEcts` ergeben. Diese Hauptkategorien und ihre Anzeigenamen sind derzeit fest; zusätzliche Hauptkategorien oder besondere Prüfungsregeln werden noch nicht unterstützt.
+
+**`compulsoryStructure` ist optional.** Wenn du keine Unterteilung des Pflichtbereichs benötigst, das Feld ganz weglassen. Die öffentlichen Beispiele verwenden keine Pflichtunterbereiche. Du kannst eigene Unterbereiche mit ihren Namen als Schlüssel ergänzen, beispielsweise bei einem Pflichtziel von 96 ECTS:
+
+```json
+"compulsoryStructure": {
+  "Mathematische Grundlagen": 24,
+  "Fachliche Grundlagen": 48,
+  "Vertiefung": 24
+}
+```
+
+Die Namen dürfen nicht leer sein; die nicht negativen ECTS-Ziele müssen zusammen `ectsStructure.compulsory` ergeben. Eine Leistung kann optional `"compulsoryArea": "Mathematische Grundlagen"` erhalten. Bei vorhandener Unterstruktur muss dieser Name exakt einem ihrer Schlüssel entsprechen. Ohne Unterstruktur bleibt eine solche Textzuordnung zulässig, es gibt dafür aber keine Bereichsziele. Die Unterteilung verändert weder Notengewichtung noch Forecast oder Abschlussfreigabe; dafür werden weiterhin die Hauptbereiche verwendet.
+
+Bestehende Version-1-Dateien bleiben gültig. Die bisherigen Schlüssel `economics`, `computerScience`, `informationSystems`, `dataScience` und `socialSciences` behalten zur Kompatibilität ihre deutschen Anzeigenamen; eigene Schlüssel werden direkt als Namen angezeigt. Es erfolgt keine automatische Ergänzung oder Umbenennung deiner Daten. Die Personalisierung erfolgt weiterhin über JSON-Import oder die private lokale Standarddatei.
+
 ### Variante A: JSON importieren
 
 1. Ein JSON-Dokument in Version 1 erstellen oder ein vorhandenes Studyly-Backup verwenden.

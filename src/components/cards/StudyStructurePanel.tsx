@@ -1,9 +1,10 @@
 import type { useStudyAnalytics } from '../../hooks/useStudyAnalytics';
-import { compulsoryAreaLabels, type CompulsoryArea } from '../../types/study';
+import { legacyCompulsoryAreaLabels } from '../../types/study';
 import { Panel } from './Panel';
 import { ProgressBar } from './StatCard';
 
 export function StudyStructurePanel({ study }: { study: ReturnType<typeof useStudyAnalytics> }) {
+  const compulsoryAreas = Object.entries(study.config.compulsoryStructure ?? {});
   return (
     <Panel
       title="Studienstruktur"
@@ -46,14 +47,19 @@ export function StudyStructurePanel({ study }: { study: ReturnType<typeof useStu
           </tbody>
         </table>
       </div>
-      <div className="compulsory-breakdown">
-        <strong>Pflichtbereich</strong>
-        {(Object.keys(study.config.compulsoryStructure) as CompulsoryArea[]).map((area) => (
-          <span key={area}>
-            {compulsoryAreaLabels[area]} <b>{study.config.compulsoryStructure[area]} ECTS</b>
-          </span>
-        ))}
-      </div>
+      {compulsoryAreas.length > 0 && (
+        <div className="compulsory-breakdown">
+          <strong>Pflichtbereich</strong>
+          {compulsoryAreas.map(([area, ects]) => (
+            <span key={area}>
+              {Object.hasOwn(legacyCompulsoryAreaLabels, area)
+                ? legacyCompulsoryAreaLabels[area]
+                : area}{' '}
+              <b>{ects} ECTS</b>
+            </span>
+          ))}
+        </div>
+      )}
       <p className="footnote">
         „Erfasst“ zählt die ECTS aller eingetragenen Leistungen. „Noch nicht erfasst“ zeigt, für wie
         viele ECTS du noch keine Leistung hinterlegt hast.

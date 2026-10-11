@@ -3,6 +3,18 @@ import { createTestStudyData, testModule } from '../../fixtures/studyFixtures';
 import { createStudyDataDocument } from '../../../src/utils/studyDataDocument';
 
 describe('Studiendatenformat Version 1', () => {
+  it.each([undefined, { Grundlagen: 6, Vertiefung: 6 }])(
+    'erhält optionale eigene Bereiche auch im JSON-Backup',
+    (structure) => {
+      const data = createTestStudyData();
+      if (structure === undefined) delete data.studyConfig.compulsoryStructure;
+      else data.studyConfig.compulsoryStructure = structure;
+      expect(JSON.parse(JSON.stringify(createStudyDataDocument(data)))).toEqual({
+        version: 1,
+        ...data,
+      });
+    },
+  );
   it('ergänzt die Pflichtversion und erhält das vollständige bestehende Datenmodell', () => {
     const data = createTestStudyData();
     const document = createStudyDataDocument(data);
@@ -10,7 +22,7 @@ describe('Studiendatenformat Version 1', () => {
     expect(document).toEqual({ version: 1, ...data });
     expect(document.studyConfig.plannedSemesters).toBe(4);
     expect(document.studyConfig.currentSemester).toBe(2);
-    expect(document.studyConfig.compulsoryStructure.economics).toBe(6);
+    expect(document.studyConfig.compulsoryStructure?.economics).toBe(6);
   });
   it('erstellt unabhängige Datenkopien ohne React-/Speicherinternas', () => {
     const data = createTestStudyData();

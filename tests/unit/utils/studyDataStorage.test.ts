@@ -21,6 +21,16 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 describe('Lokaler Studiendatenspeicher', () => {
+  it.each([undefined, { Grundlagen: 6, Vertiefung: 6 }])(
+    'stellt optionale eigene Unterbereiche nach dem Speichern unverändert wieder her',
+    (structure) => {
+      const data = createTestStudyData();
+      if (structure === undefined) delete data.studyConfig.compulsoryStructure;
+      else data.studyConfig.compulsoryStructure = structure;
+      expect(saveStudyData(data)).toBe('saved');
+      expect(loadStudyData(createTestStudyData())).toEqual({ data, persistenceStatus: 'restored' });
+    },
+  );
   it('löscht gezielt die App-Schlüssel und lässt fremde Daten bestehen', () => {
     entries.set(studyDataStorageKey, 'study');
     entries.set(forecastStorageKey, 'forecast');
