@@ -1,5 +1,13 @@
 # Abschließende Regression-Prüfung
 
+## Forecast-Vereinfachung am 11.10.2026
+
+Auf Nutzerwunsch entfallen der historische Trend einschließlich Vergleichszeile und der kumulierte GPA-Chart mit ECTS-Achse. Der vorhandene Notenverlauf in Overview und der ECTS-Verlauf auf der Semesterseite bleiben erhalten. Die gemeinsam benötigte Semesterbasis wurde unverändert nach `semesterGradeCalculations.ts` verschoben; ihre drei Tests bleiben bestehen. Ausschließlich zu entfernten Analysen gehörende Implementierungen und Tests wurden entfernt; vier neue Testfälle prüfen den vereinfachten Forecast und den Modellvergleich.
+
+Erfolgreich: ESLint ohne Fehler/Warnungen, TypeScript, 217 Unit-/Client-Tests in 33 Dateien, Produktionsbuild und sieben Edge-Tests auf einem neu gebauten neutralen Stand. Browser-Assertions bestätigen die fehlenden Panels und vier Vergleichszeilen. Forecast-Screenshots bei 1440 und 390 Pixeln visuell geprüft; keine leeren Chartbereiche oder horizontaler Seitenüberlauf. Auch Import, Export, Persistenz, Reset und Offline-Start bestehen weiterhin. Gemeinsame Berechnungsabhängigkeiten sind in CQ-017 dokumentiert.
+
+## Ursprünglicher Abschluss am 10.10.2026
+
 Geprüft am 10.10.2026. Die Browser-Tests verwenden ausschließlich synthetische Leistungen in eigenen nicht persistenten Edge-Kontexten. Vorhandene Nutzer-Browserdaten werden nicht gelesen oder zurückgesetzt.
 
 ## Erfolgreiche Checks

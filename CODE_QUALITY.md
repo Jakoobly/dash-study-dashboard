@@ -32,6 +32,16 @@ Neue Einträge verwenden dieses Format:
 
 ## Findings
 
+### CQ-017 – Beim Entfernen von Analysen gemeinsame Berechnungsgrundlagen erhalten
+
+- Erfasst / aktualisiert: 2026-10-11 / 2026-10-11
+- Status: Abgesichert
+- Betroffene Stellen: `src/utils/semesterGradeCalculations.ts`, `recentPerformanceCalculations.ts`, `modelComparisonCalculations.ts`, `ForecastPage.tsx`.
+- Beobachtung / Beleg: Recent Performance verwendete `calculateSemesterGradeAverages` aus der bisherigen `regressionCalculations.ts`. Historischer Trend und kumulativer Forecast-Chart wurden auf Nutzerwunsch entfernt; die gemeinsame Semesterbasis wird weiterhin für „Letzte Semester“ benötigt.
+- Auswirkung: Ein vollständiges Löschen der bisherigen Trenddatei ohne Übernahme der gemeinsam verwendeten Funktion würde eine verbleibende Analyse beschädigen. Entfernte Panels könnten außerdem über einen Eintrag im Modellvergleich weiterhin erscheinen.
+- Gegenmaßnahme / nächster Schritt: Gemeinsame Semesterberechnung unverändert in eine passend benannte Datei verschieben, ihre drei fachlichen Tests erhalten und nur die ausschließlich entfernten Analysen samt Tests abbauen. Trendzeile aus dem Vergleich entfernen; Overview-Notenverlauf und Semester-ECTS-Verlauf erhalten.
+- Prüfung: Alle 217 Unit-/Client-Tests, TypeScript, ESLint, Produktionsbuild und sieben Edge-Tests erfolgreich. Vier neue Testfälle prüfen die vereinfachte Forecast-Seite und den Vergleich ohne Trend; Browser-Assertions bestätigen fehlende Panels und vier Vergleichszeilen. Desktop- und Mobil-Screenshots visuell geprüft. Der Importtest prüft weiterhin aktualisierte Recent Performance; die erhaltenen Semesterbasis-Tests sichern ECTS-Gewichtung, fehlende Daten und tatsächliche 5,0 ab.
+
 ### CQ-013 – Service Worker brauchen echte Browser-Tests und getrennte Testläufe
 
 - Erfasst / aktualisiert: 2026-10-10 / 2026-10-10

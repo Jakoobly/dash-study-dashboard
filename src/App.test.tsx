@@ -7,7 +7,7 @@ import { createTestStudyData } from './test/studyFixtures';
 import App from './App';
 
 // Navigation ist hier der Prüfgegenstand; responsive Chartgrößen brauchen einen echten Browser.
-vi.mock('./components/charts/StudyCharts', () => ({ DonutChart: () => null, GradeHistoryChart: () => null, SemesterBarChart: () => null, EctsHistoryChart: () => null, ScenarioChart: () => null, CumulativeGpaChart: () => null }));
+vi.mock('./components/charts/StudyCharts', () => ({ DonutChart: () => null, GradeHistoryChart: () => null, SemesterBarChart: () => null, EctsHistoryChart: () => null, ScenarioChart: () => null }));
 let root: Root;
 let container: HTMLDivElement;
 const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close');

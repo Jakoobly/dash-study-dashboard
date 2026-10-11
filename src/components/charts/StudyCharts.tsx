@@ -1,24 +1,13 @@
 import { useId } from 'react';
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, LabelList, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatGrade, formatNumber, formatPercent } from '../../utils/format';
 import type { calculateSemesterStats } from '../../utils/semesterCalculations';
 import type { calculateScenarioComparison } from '../../utils/forecastCalculations';
-import type { calculateCumulativeGpa } from '../../utils/cumulativeGpaCalculations';
 
 type SemesterStats = ReturnType<typeof calculateSemesterStats>;
 const gridColor = '#e9eef2';
 const axisStyle = { fill: '#7a8da5', fontSize: 11 };
 const tooltipStyle = { border: '1px solid #e5eaf0', borderRadius: 10, fontSize: 12, boxShadow: '0 6px 20px #233c5010' };
-
-export function CumulativeGpaChart({ data }: { data: ReturnType<typeof calculateCumulativeGpa> }) {
-  return <div className="chart-wrap" role="img" aria-label="Kumulierter Notenschnitt nach benoteten ECTS"><ResponsiveContainer width="100%" height="100%"><LineChart data={data} margin={{ top: 15, right: 15, bottom: 18, left: -18 }}>
-    <CartesianGrid stroke={gridColor} />
-    <XAxis type="number" dataKey="gradedEcts" domain={[0, 'dataMax']} tick={axisStyle} tickLine={false} label={{ value: 'Kumulierte benotete ECTS', position: 'insideBottom', offset: -12, fill: '#7a8da5', fontSize: 11 }} />
-    <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} tick={axisStyle} tickFormatter={formatNumber} tickLine={false} />
-    <Tooltip contentStyle={tooltipStyle} labelFormatter={label => `${formatNumber(Number(label))} benotete ECTS`} formatter={value => [formatGrade(value == null ? null : Number(value)), 'Kumulierter Schnitt']} />
-    <Line type="linear" dataKey="gpa" stroke="#6483a0" strokeWidth={2.5} dot={{ r: 4 }} isAnimationActive={false} />
-  </LineChart></ResponsiveContainer></div>;
-}
 
 export function GradeHistoryChart({ data, target }: { data: SemesterStats; target: number }) {
   const id = useId().replace(/:/g, '');

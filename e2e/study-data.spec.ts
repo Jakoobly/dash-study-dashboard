@@ -37,8 +37,10 @@ test('bestätigter Import aktualisiert alle Ansichten und Forecast-Modelle gemei
   await expect(page.locator('.required-value')).toContainText('1,20');
   const comparison = page.locator('.panel').filter({ has: page.getByRole('heading', { name: 'Modelle im Vergleich' }) });
   await expect(comparison.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Letzte Semester', exact: true }) })).toContainText('2,00');
-  await expect(comparison.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Historischer Trend', exact: true }) })).toContainText('4,00');
-  await expect(comparison).toContainText('7. Semester');
+  await expect(comparison.locator('tbody tr')).toHaveCount(4);
+  await expect(page.getByRole('heading', { name: 'Historischer Trend', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Kumulierter Notenschnitt', exact: true })).toHaveCount(0);
+  await expect(comparison.getByRole('cell', { name: 'Historischer Trend', exact: true })).toHaveCount(0);
   await expect(page.locator('.panel').filter({ has: page.getByRole('heading', { name: 'Monte-Carlo-Forecast' }) })).toContainText('10.000 Simulationen');
   await page.getByLabel('Leistung für Notensensitivität').selectOption('test-project');
   const sensitivity = page.locator('.panel').filter({ has: page.getByRole('heading', { name: 'Was bewirkt die nächste Note?' }) });

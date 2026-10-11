@@ -8,7 +8,7 @@ import { createStudyDataDocument } from '../../utils/studyDataDocument';
 import { readStudyDataFile } from '../../utils/readStudyDataFile';
 import { useStudyAnalytics } from '../../hooks/useStudyAnalytics';
 import { useForecast } from '../../hooks/useForecast';
-import { calculateHistoricalTrend } from '../../utils/regressionCalculations';
+import { calculateRecentPerformance } from '../../utils/recentPerformanceCalculations';
 import { calculateGradeSensitivity } from '../../utils/sensitivityCalculations';
 import { StudyDataImport } from './StudyDataImport';
 
@@ -47,7 +47,7 @@ describe('Bestätigter Studiendatenimport', () => {
     expect(source.data.studyConfig.studentName).toBe('Import-Testperson'); expect(analytics.currentGpa).toBe(2); expect(analytics.completedEcts).toBe(36);
     expect(analytics.semesters).toHaveLength(7); expect(analytics.structure.categories.find(area => area.category === 'project')?.recordedEcts).toBe(18);
     expect(forecast.futureGradedEcts).toBe(18); expect(forecast.monteCarlo?.simulations).toBe(10_000);
-    expect(calculateHistoricalTrend(source.data.modules, 7).regression).not.toBeNull();
+    expect(calculateRecentPerformance(source.data.modules, 3)).toEqual({ gpa: 2, semesters: [1, 2] });
     expect(calculateGradeSensitivity(source.data.modules, 'future-project')[0].gpa).toBeCloseTo(5 / 3);
     expect(container.textContent).toContain('Alle Ansichten wurden aktualisiert');
   });

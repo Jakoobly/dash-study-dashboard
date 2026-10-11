@@ -85,12 +85,10 @@ Speicherfehler werden angezeigt; Berechnungen bleiben im Arbeitsspeicher nutzbar
 | Manuelles Szenario | Tatsächliche Noten plus gewählte Annahmen für offene benotete Leistungen |
 | Aktueller GPA | ECTS-gewichtete gültige tatsächliche Noten |
 | Letzte Semester | Gemeinsamer ECTS-gewichteter Schnitt der letzten zwei vergangenen Semester mit Noten |
-| Historischer Trend | Lineare Regression der ECTS-gewichteten Semesternoten; Vergleichswert am geplanten letzten Semester |
 | Monte Carlo | 10.000 unabhängige Ziehungen aus der historischen Modulnotenverteilung, gewichtet mit tatsächlichen ECTS |
 | Notensensitivität | GPA-Änderung durch Hinzufügen genau einer ausgewählten offenen benoteten Leistung |
-| Kumulativer GPA | Entwicklung gegen kumulierte benotete ECTS, mit einem Punkt pro bekanntem benotetem Semester |
 
-Die Modelle haben unterschiedliche Bezugsgrößen und werden nicht zu einem Score vermischt. Der historische Trend ist ein Semestertrend, keine gewichtete Abschlussnote. Monte Carlo zeigt Mittelwert, Median, Quantile und den Modellanteil mit Schnitt höchstens der Profilzielnote; dieser Anteil ist keine zugesicherte Wahrscheinlichkeit deiner tatsächlichen Abschlussnote. Unter sechs vorhandenen Noten findet keine Simulation statt; bei sechs bis neun erscheint ein Hinweis auf die geringe Basis.
+Der Modellvergleich zeigt manuelles Szenario, aktuellen Schnitt, letzte Semester und Monte-Carlo-Median. Die Modelle haben unterschiedliche Bezugsgrößen und werden nicht zu einem Score vermischt. Der Notenverlauf bleibt in Overview, der ECTS-Verlauf auf der Semesterseite. Monte Carlo zeigt Mittelwert, Median, Quantile und den Modellanteil mit Schnitt höchstens der Profilzielnote; dieser Anteil ist keine zugesicherte Wahrscheinlichkeit deiner tatsächlichen Abschlussnote. Unter sechs vorhandenen Noten findet keine Simulation statt; bei sechs bis neun erscheint ein Hinweis auf die geringe Basis.
 
 Die qualitative Datenbasis zählt gültige tatsächliche Noten: unter 6 sehr gering, 6–9 gering, 10–14 brauchbar, 15–20 gut, ab 21 sehr gut. Sie ist kein statistisches Konfidenzniveau. Die anfänglichen 1,3-/1,7-Annahmen sind illustrative Defaults. Best Case verwendet 1,0, Worst Case 4,0, Realistisch die gewählten Annahmen auf derselben Leistungsbasis.
 

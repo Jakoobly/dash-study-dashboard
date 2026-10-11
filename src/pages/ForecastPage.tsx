@@ -8,18 +8,16 @@ import { GradeTrend } from '../components/cards/GradeTrend';
 import { ScenarioChart } from '../components/charts/StudyCharts';
 import { ForecastTable } from '../components/forecast/ForecastTable';
 import { TargetCalculator } from '../components/forecast/TargetCalculator';
-import { HistoricalTrendPanel } from '../components/forecast/HistoricalTrendPanel';
 import { ForecastDataQualityPanel } from '../components/forecast/ForecastDataQualityPanel';
 import { RecentPerformancePanel } from '../components/forecast/RecentPerformancePanel';
 import { MonteCarloPanel } from '../components/forecast/MonteCarloPanel';
 import { GradeSensitivityPanel } from '../components/forecast/GradeSensitivityPanel';
 import { ModelComparisonPanel } from '../components/forecast/ModelComparisonPanel';
-import { CumulativeGpaPanel } from '../components/forecast/CumulativeGpaPanel';
 import { calculateModelComparison } from '../utils/modelComparisonCalculations';
 
 export function ForecastPage({ forecast }: { forecast: ReturnType<typeof useForecast> }) {
   const study = useStudyAnalytics();
-  const models = calculateModelComparison({ modules: study.modules, grades: forecast.grades, currentSemester: study.config.currentSemester, trendSemester: study.config.plannedSemesters, monteCarlo: forecast.monteCarlo });
+  const models = calculateModelComparison({ modules: study.modules, grades: forecast.grades, currentSemester: study.config.currentSemester, monteCarlo: forecast.monteCarlo });
   const goalReached = forecast.canCalculateFinalGrade && forecast.projectedGpa !== null && forecast.projectedGpa <= forecast.target;
   const persistenceMessages = {
     pending: 'Deine Einstellungen werden automatisch in diesem Browser gespeichert.',
@@ -43,11 +41,9 @@ export function ForecastPage({ forecast }: { forecast: ReturnType<typeof useFore
     <p className="footnote">Nach Bestehen aller erfassten offenen Leistungen: {study.completedEcts + forecast.futureEcts} / {study.config.totalEcts} ECTS, einschließlich unbenoteter Leistungen. Deine echten Daten bleiben unverändert.</p>
   </Panel></div>
   <div className="two-column"><Panel title="Szenarien" description="Vergleiche klare Annahmen auf derselben ECTS-Basis."><ScenarioChart data={forecast.scenarios} /><p className="chart-note">Kleinere Noten sind besser.</p></Panel><TargetCalculator forecast={forecast} /></div>
-  <HistoricalTrendPanel modules={study.modules} semesterCount={study.semesters.length} />
   <div className="two-column"><ForecastDataQualityPanel modules={study.modules} /><RecentPerformancePanel modules={study.modules} currentSemester={study.config.currentSemester} /></div>
   <MonteCarloPanel modules={study.modules} result={forecast.monteCarlo} targetGrade={study.config.targetGrade} complete={forecast.canCalculateFinalGrade} />
   <GradeSensitivityPanel modules={study.modules} />
   <ModelComparisonPanel models={models} />
-  <CumulativeGpaPanel modules={study.modules} />
   </div>;
 }

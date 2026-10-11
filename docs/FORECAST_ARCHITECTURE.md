@@ -2,6 +2,8 @@
 
 Analyse für die schrittweise Erweiterung vom 10.10.2026. Dieser Stand beschreibt die vorhandene Architektur vor den neuen Analysemodellen, Import/Export und PWA; geplante Funktionen sind keine bereits implementierten Features.
 
+Änderung vom 11.10.2026: Historischer Trend und kumulativer GPA-Chart mit ECTS-Achse wurden auf Nutzerwunsch wieder aus Forecast entfernt, einschließlich des Trendwerts im Modellvergleich. Die gemeinsame Semesterbasis für Recent Performance liegt jetzt in `src/utils/semesterGradeCalculations.ts`. Die folgenden Erweiterungspunkte dokumentieren den ursprünglichen Plan; aktuelle Funktionen und Prüfkommandos stehen in README und AGENTS.md.
+
 ## Vorhandene Bausteine
 
 | Baustein | Verantwortung und Wiederverwendung |

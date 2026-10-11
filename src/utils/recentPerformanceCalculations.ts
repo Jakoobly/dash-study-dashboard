@@ -1,6 +1,6 @@
 import type { StudyModule } from '../types/study';
 import { calculateWeightedGpa } from './gradeCalculations';
-import { calculateSemesterGradeAverages } from './regressionCalculations';
+import { calculateSemesterGradeAverages } from './semesterGradeCalculations';
 
 export function calculateRecentPerformance(modules: StudyModule[], currentSemester: number) {
   const semesters = Number.isInteger(currentSemester) && currentSemester > 0
