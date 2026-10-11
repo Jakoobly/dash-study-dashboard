@@ -29,11 +29,25 @@ function quantile(sorted: number[], probability: number): number {
   return sorted[lower] + (sorted[upper] - sorted[lower]) * (position - lower);
 }
 
-export function runMonteCarloForecast({ modules, targetGrade, simulations = 10_000, random = Math.random }: MonteCarloOptions): MonteCarloForecastResult | null {
-  if (getForecastDataQuality(modules).gradedModuleCount < 6 || !Number.isInteger(simulations) || simulations < 1
-    || !Number.isFinite(targetGrade) || targetGrade < 1 || targetGrade > 4) return null;
+export function runMonteCarloForecast({
+  modules,
+  targetGrade,
+  simulations = 10_000,
+  random = Math.random,
+}: MonteCarloOptions): MonteCarloForecastResult | null {
+  if (
+    getForecastDataQuality(modules).gradedModuleCount < 6 ||
+    !Number.isInteger(simulations) ||
+    simulations < 1 ||
+    !Number.isFinite(targetGrade) ||
+    targetGrade < 1 ||
+    targetGrade > 4
+  )
+    return null;
   const historical = getGradedModules(modules);
-  const future = getForecastModules(modules).filter(module => Number.isFinite(module.ects) && module.ects > 0);
+  const future = getForecastModules(modules).filter(
+    (module) => Number.isFinite(module.ects) && module.ects > 0,
+  );
   if (future.length === 0) return null;
   const actualPoints = historical.reduce((sum, module) => sum + module.grade! * module.ects, 0);
   const totalEcts = [...historical, ...future].reduce((sum, module) => sum + module.ects, 0);
@@ -44,7 +58,10 @@ export function runMonteCarloForecast({ modules, targetGrade, simulations = 10_0
     let points = actualPoints;
     for (const module of future) {
       const draw = random();
-      if (!Number.isFinite(draw) || draw < 0 || draw >= 1) throw new RangeError('Die Zufallsfunktion muss Werte von 0 einschließlich bis 1 ausschließlich liefern.');
+      if (!Number.isFinite(draw) || draw < 0 || draw >= 1)
+        throw new RangeError(
+          'Die Zufallsfunktion muss Werte von 0 einschließlich bis 1 ausschließlich liefern.',
+        );
       const grade = historical[Math.floor(draw * historical.length)].grade!;
       points += grade * module.ects;
     }
@@ -55,8 +72,13 @@ export function runMonteCarloForecast({ modules, targetGrade, simulations = 10_0
   }
   results.sort((a, b) => a - b);
   return {
-    mean: sum / simulations, median: quantile(results, 0.5),
-    q05: quantile(results, 0.05), q25: quantile(results, 0.25), q75: quantile(results, 0.75), q95: quantile(results, 0.95),
-    targetProbability: successful / simulations, simulations,
+    mean: sum / simulations,
+    median: quantile(results, 0.5),
+    q05: quantile(results, 0.05),
+    q25: quantile(results, 0.25),
+    q75: quantile(results, 0.75),
+    q95: quantile(results, 0.95),
+    targetProbability: successful / simulations,
+    simulations,
   };
 }

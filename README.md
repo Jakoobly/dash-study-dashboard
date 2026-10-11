@@ -19,6 +19,8 @@ Falls PowerShell `npm.ps1` blockiert, verwende `npm.cmd install` und `npm.cmd ru
 
 Ein neuer Checkout enthält neutrale, absichtlich unvollständige Beispiele in [modules.example.ts](src/data/modules.example.ts) und [studyConfig.example.ts](src/data/studyConfig.example.ts). Sie sind keine echte Leistungsliste. Fehlende ECTS werden sichtbar ausgewiesen; die App erfindet dafür keine Leistungen.
 
+Die Standarddatenquelle lädt diese Beispiele direkt. Zusätzliche Weiterleitungsdateien `modules.ts` und `studyConfig.ts` sind nicht erforderlich. Deine eigenen lokalen Standards gehören in `study-data.local.json`; ein gespeicherter Browserstand hat weiterhin Vorrang.
+
 ### Variante A: JSON importieren
 
 1. Ein JSON-Dokument in Version 1 erstellen oder ein vorhandenes Studyly-Backup verwenden.
@@ -45,11 +47,11 @@ Ein bereits gespeicherter Browserstand hat Vorrang vor Dateiänderungen. Zum Üb
 
 Ein Backup enthält ausschließlich:
 
-| Feld | Bedeutung |
-| --- | --- |
-| `version` | Zahl `1` |
+| Feld          | Bedeutung                                                                                                   |
+| ------------- | ----------------------------------------------------------------------------------------------------------- |
+| `version`     | Zahl `1`                                                                                                    |
 | `studyConfig` | Vollständiges Profil, ECTS-Struktur, Regelstudienzeit, persönliche Planung, aktuelles Semester und Zielnote |
-| `modules` | Leistungen mit stabilen eindeutigen IDs |
+| `modules`     | Leistungen mit stabilen eindeutigen IDs                                                                     |
 
 Eine Leistung braucht `id`, `name`, positive `ects`, `category`, `status` und `grading`. Optional sind `code`, `grade`, `semester`, `compulsoryArea` und `examType`. Unbekannte optionale Werte auslassen, nicht als `null` speichern. Unbekannte Felder und nicht unterstützte Versionen werden zurückgewiesen. Eine unvollständige Leistungsliste ist erlaubt.
 
@@ -61,10 +63,10 @@ Die vollständigen Feld- und Validierungsregeln stehen in [STUDY_DATA_FORMAT.md]
 
 Alle Studiendaten werden lokal auf diesem Gerät gespeichert. Die App verwendet zwei getrennte `localStorage`-Schlüssel:
 
-| Schlüssel | Inhalt |
-| --- | --- |
-| `studyly.study-data.v1` | Validiertes Studienprofil und Leistungen |
-| `studyly.forecast.v1` | Aktuelle manuelle Notenannahmen und Szenario-Zielnote |
+| Schlüssel               | Inhalt                                                |
+| ----------------------- | ----------------------------------------------------- |
+| `studyly.study-data.v1` | Validiertes Studienprofil und Leistungen              |
+| `studyly.forecast.v1`   | Aktuelle manuelle Notenannahmen und Szenario-Zielnote |
 
 Änderungen am Szenario werden automatisch gespeichert. Nach einem Datenwechsel bleiben Annahmen für weiterhin offene benotete IDs erhalten; neue IDs erhalten illustrative Defaults, entfernte oder abgeschlossene IDs entfallen. Das Ziel wird aus dem neuen Profil übernommen.
 
@@ -80,13 +82,13 @@ Speicherfehler werden angezeigt; Berechnungen bleiben im Arbeitsspeicher nutzbar
 
 ## Forecast
 
-| Modell / Analyse | Datenbasis und Bedeutung |
-| --- | --- |
-| Manuelles Szenario | Tatsächliche Noten plus gewählte Annahmen für offene benotete Leistungen |
-| Aktueller GPA | ECTS-gewichtete gültige tatsächliche Noten |
-| Letzte Semester | Gemeinsamer ECTS-gewichteter Schnitt der letzten zwei vergangenen Semester mit Noten |
-| Monte Carlo | 10.000 unabhängige Ziehungen aus der historischen Modulnotenverteilung, gewichtet mit tatsächlichen ECTS |
-| Notensensitivität | GPA-Änderung durch Hinzufügen genau einer ausgewählten offenen benoteten Leistung |
+| Modell / Analyse   | Datenbasis und Bedeutung                                                                                 |
+| ------------------ | -------------------------------------------------------------------------------------------------------- |
+| Manuelles Szenario | Tatsächliche Noten plus gewählte Annahmen für offene benotete Leistungen                                 |
+| Aktueller GPA      | ECTS-gewichtete gültige tatsächliche Noten                                                               |
+| Letzte Semester    | Gemeinsamer ECTS-gewichteter Schnitt der letzten zwei vergangenen Semester mit Noten                     |
+| Monte Carlo        | 10.000 unabhängige Ziehungen aus der historischen Modulnotenverteilung, gewichtet mit tatsächlichen ECTS |
+| Notensensitivität  | GPA-Änderung durch Hinzufügen genau einer ausgewählten offenen benoteten Leistung                        |
 
 Der Modellvergleich zeigt manuelles Szenario, aktuellen Schnitt, letzte Semester und Monte-Carlo-Median. Die Modelle haben unterschiedliche Bezugsgrößen und werden nicht zu einem Score vermischt. Der Notenverlauf bleibt in Overview, der ECTS-Verlauf auf der Semesterseite. Monte Carlo zeigt Mittelwert, Median, Quantile und den Modellanteil mit Schnitt höchstens der Profilzielnote; dieser Anteil ist keine zugesicherte Wahrscheinlichkeit deiner tatsächlichen Abschlussnote. Unter sechs vorhandenen Noten findet keine Simulation statt; bei sechs bis neun erscheint ein Hinweis auf die geringe Basis.
 
@@ -133,19 +135,23 @@ Studyly sendet keine Studiendaten an externe Dienste. Es gibt keine Cloud, Analy
 
 React 19, striktes TypeScript, Vite 7, Tailwind CSS 4, Recharts 3 und Lucide React. Daten fließen aus dem gemeinsamen `StudyDataProvider` zu reinen Berechnungen, Hooks und Ansichten. Keine zusätzliche Routing- oder State-Bibliothek ist erforderlich.
 
-| Zweck | Befehl |
-| --- | --- |
-| TypeScript | `npm run typecheck` |
-| ESLint | `npm run lint` |
-| Automatische Lint-Korrekturen | `npm run lint:fix` |
-| Unit-/Client-Tests | `npm test` |
-| Test-Watch-Modus | `npm run test:watch` |
-| Produktionsbuild | `npm run build` |
-| Gebauten Stand ansehen | `npm run preview` |
-| Neutralen Browser-Testbuild erstellen | `npm run build:e2e` |
-| Browser-Tests inklusive Testbuild | `npm run test:e2e` |
+| Zweck                                 | Befehl                 |
+| ------------------------------------- | ---------------------- |
+| TypeScript                            | `npm run typecheck`    |
+| ESLint                                | `npm run lint`         |
+| Automatische Lint-Korrekturen         | `npm run lint:fix`     |
+| Code formatieren                      | `npm run format`       |
+| Formatierung prüfen                   | `npm run format:check` |
+| Unit-/Client-Tests                    | `npm test`             |
+| Test-Watch-Modus                      | `npm run test:watch`   |
+| Produktionsbuild                      | `npm run build`        |
+| Gebauten Stand ansehen                | `npm run preview`      |
+| Neutralen Browser-Testbuild erstellen | `npm run build:e2e`    |
+| Browser-Tests inklusive Testbuild     | `npm run test:e2e`     |
 
 ESLint prüft Quellcode, Tests und Konfigurationen mit empfohlenen JavaScript-/TypeScript-Regeln, Typimporten und React-Hook-Regeln. Die Flat Config in `eslint.config.js` folgt dem [typescript-eslint-Setup](https://typescript-eslint.io/getting-started/). Fehler und Warnungen lassen `npm run lint` fehlschlagen; `lint:fix` wendet verfügbare automatische Korrekturen an. Generierte Dateien und private Daten werden nicht geprüft. TypeScript und Tests bleiben zusätzliche eigenständige Prüfungen.
+
+Prettier formatiert TypeScript, TSX, CSS und Konfigurationen einheitlich mit zwei Leerzeichen und einer Richtbreite von 100 Zeichen. Die Einstellungen stehen in `.prettierrc.json`; bewusst mehrzeilig geschriebene Objekte bleiben durch [`objectWrap: preserve`](https://prettier.io/docs/options#object-wrap) mehrzeilig. Private Daten, Backups, Build-/Testergebnisse und das generierte Lockfile sind in `.prettierignore` ausgeschlossen. Für Formatierung beim Speichern in VS Code die empfohlene Erweiterung **Prettier – Code formatter** (`esbenp.prettier-vscode`) installieren, falls sie fehlt; die Workspace-Einstellungen aktivieren sie bereits.
 
 Vitest prüft Rechenlogik, Validierung und React-Abläufe; jsdom-Tests führen Effects und Speicherinteraktionen aus. Playwright prüft Manifest, Icons, tatsächlichen Offline-Start, alle Ansichten, Forecast-Modelle sowie Import, Export, Persistenz und Reset in isolierten Browser-Kontexten. `npm run test:e2e` benötigt installiertes Microsoft Edge, verwendet exklusiv Port 4175 und beendet seinen Testserver anschließend. Es baut neutrale Standards ohne private Daten nach `dist-e2e/`; Browserprojekte sind in `playwright.config.ts` konfiguriert. Die Ergebnisse der abschließenden Prüfung stehen in [REGRESSION_CHECK.md](docs/REGRESSION_CHECK.md).
 
@@ -161,7 +167,10 @@ src/
 ├── App.tsx       # Hash-Navigation, Suche und gemeinsames Szenario
 ├── main.tsx      # React-Einstieg und PWA-Status
 └── styles.css    # Design-Tokens, Layout und responsive Darstellung
-e2e/             # Tests im echten Browser
+tests/
+├── unit/        # Komponenten, Context, Hooks, Seiten und Utilities
+├── e2e/         # Tests im echten Browser
+└── fixtures/    # Gemeinsame synthetische Testdaten
 public/          # Favicon und PWA-Icons
 ```
 

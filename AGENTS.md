@@ -19,29 +19,31 @@ Nicht Bestandteil des aktuellen Scopes: Backend, Datenbank, Supabase, Anmeldung,
 - `src/App.tsx`: gemeinsamer Forecast-State, globale Suche, Profil-/Menüstatus und URL-Hash-Navigation (`overview`, `modules`, `semesters`, `forecast`, `settings`). Keine Router- oder State-Bibliothek vorhanden.
 - `vite.config.ts`: React-/Tailwind-/PWA-Plugins, Vitest-Dateiauswahl und Aufteilung der Produktionsbundles. Dev-/Preview-Scripts binden an `127.0.0.1`.
 
-| Pfad | Verantwortung |
-| --- | --- |
-| `src/context/StudyDataContext.tsx` | Gemeinsamer StudyData-State, Standarddaten und kontrollierter Datenwechsel |
-| `src/data/modules.ts` | Standard-/Initialdaten der Leistungen |
-| `src/data/studyConfig.ts` | Standardprofil, ECTS-Ziel, Semester und Standardzielnote |
-| `src/types/study.ts` | Datenmodell, Union-Typen, Status-/Kategorielabels, erlaubte Forecast-Noten |
-| `src/utils/` | Reine Berechnungen, Zahlenformatierung und Berechnungstests |
-| `src/utils/studyStructureCalculations.ts` | Dynamische Leistungszahlen, Bereichsumfänge und Datenabdeckung |
-| `src/hooks/useStudyAnalytics.ts` | Gemeinsame abgeleitete Dashboard-Kennzahlen |
-| `src/hooks/useForecast.ts` | Annahmen, Zielnote, automatische Speicherung, Prognose und Szenariovergleich |
-| `src/utils/forecastStorage.ts` | Validierter Browser-Speicher für das aktuelle Szenario |
-| `src/utils/semesterGradeCalculations.ts` | ECTS-gewichtete Semesternoten als gemeinsame Basis für Recent Performance |
-| `src/pages/` | Zusammensetzung der vier Hauptansichten |
-| `src/components/cards/` | `Panel`, `StatCard`, `ProgressBar` |
-| `src/components/charts/StudyCharts.tsx` | Wiederverwendbare Recharts-Diagramme |
-| `src/components/forecast/` | `ForecastTable`, `TargetCalculator` |
-| `src/components/tables/` | `StatusBadge` |
-| `src/components/layout/` | Sidebar, Header, Studienprofil-Dialog |
-| `src/styles.css` | Tailwind-Themetokens, gemeinsame CSS-Klassen und responsive Regeln |
-| `public/` | Favicon und PWA-Icons in `icons/icon-192.png` und `icons/icon-512.png` |
-| `src/components/layout/PwaStatus.tsx` | Offline-Bereitschaft, Update-Auswahl und Fehlerhinweise |
-| `e2e/`, `playwright.config.ts` | Isolierte Edge-Tests des Produktionsstands |
-| `CODE_QUALITY.md` | Konkrete Findings, wiederkehrende Fehlerbilder, Gegenmaßnahmen und offene Prüflücken |
+| Pfad                                      | Verantwortung                                                                                 |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `src/context/StudyDataContext.tsx`        | Gemeinsamer StudyData-State, Standarddaten und kontrollierter Datenwechsel                    |
+| `src/data/modules.example.ts`             | Neutrale Beispiel-Leistungen für die Standarddatenquelle                                      |
+| `src/data/studyConfig.example.ts`         | Neutrales Beispielprofil für die Standarddatenquelle                                          |
+| `src/types/study.ts`                      | Datenmodell, Union-Typen, Status-/Kategorielabels, erlaubte Forecast-Noten                    |
+| `src/utils/`                              | Reine Berechnungen, Zahlenformatierung, Validierung und Speicherung                           |
+| `src/utils/studyStructureCalculations.ts` | Dynamische Leistungszahlen, Bereichsumfänge und Datenabdeckung                                |
+| `src/hooks/useStudyAnalytics.ts`          | Gemeinsame abgeleitete Dashboard-Kennzahlen                                                   |
+| `src/hooks/useForecast.ts`                | Annahmen, Zielnote, automatische Speicherung, Prognose und Szenariovergleich                  |
+| `src/utils/forecastStorage.ts`            | Validierter Browser-Speicher für das aktuelle Szenario                                        |
+| `src/utils/semesterGradeCalculations.ts`  | ECTS-gewichtete Semesternoten als gemeinsame Basis für Recent Performance                     |
+| `src/pages/`                              | Zusammensetzung der vier Hauptansichten                                                       |
+| `src/components/cards/`                   | `Panel`, `StatCard`, `ProgressBar`                                                            |
+| `src/components/charts/StudyCharts.tsx`   | Wiederverwendbare Recharts-Diagramme                                                          |
+| `src/components/forecast/`                | `ForecastTable`, `TargetCalculator`                                                           |
+| `src/components/tables/`                  | `StatusBadge`                                                                                 |
+| `src/components/layout/`                  | Sidebar, Header, Studienprofil-Dialog                                                         |
+| `src/styles.css`                          | Tailwind-Themetokens, gemeinsame CSS-Klassen und responsive Regeln                            |
+| `public/`                                 | Favicon und PWA-Icons in `icons/icon-192.png` und `icons/icon-512.png`                        |
+| `src/components/layout/PwaStatus.tsx`     | Offline-Bereitschaft, Update-Auswahl und Fehlerhinweise                                       |
+| `tests/unit/`                             | Unit-, SSR- und Client-Tests, nach Komponenten, Hooks, Seiten, Context und Utilities geordnet |
+| `tests/fixtures/`                         | Gemeinsame synthetische Testdaten, unabhängig vom Produktionscode                             |
+| `tests/e2e/`, `playwright.config.ts`      | Isolierte Edge-Tests des Produktionsstands                                                    |
+| `CODE_QUALITY.md`                         | Konkrete Findings, wiederkehrende Fehlerbilder, Gegenmaßnahmen und offene Prüflücken          |
 
 ## Datenmodell und Datenpflege
 
@@ -55,13 +57,13 @@ Die vorhandenen Typen aus `src/types/study.ts` wiederverwenden:
 - Semester sind abgeleitete Datensätze aus `calculateSemesterStats`, keine separat gepflegte Datenquelle. Sie enthalten Semester-/kumulierte Note, bestandene/kumulierte ECTS und Modulzahlen. Die Reihe umfasst mindestens die geplante Studiendauer und das aktuelle Semester; spätere tatsächliche Modulsemester bleiben enthalten.
 - `ForecastGrades` ist `Record<string, number>` mit Modul-ID als Schlüssel. `TargetResult` beschreibt die Zustände des Zielrechners.
 
-Echte Leistungen und Profilangaben ausschließlich über validierten JSON-Import oder in der ignorierten `src/data/study-data.local.json` pflegen. Das Dokument verwendet Version 1 gemäß `docs/STUDY_DATA_FORMAT.md`. `modules.ts` und `studyConfig.ts` exportieren die öffentlichen `.example.ts`-Vorlagen. Jede Zeile ist genau eine Leistung; keine festen Gesamtzahlen oder künstlichen 6-ECTS-Zeilen. IDs müssen eindeutig und stabil sein; positive endliche ECTS und, soweit bekannt, positive ganzzahlige Semester verwenden. Unbekannte Semester bleiben leer. `grading` explizit setzen; unbenotete Leistungen erhalten keine Note. Status ist unabhängig von `grade`; abgeschlossene unbenotete Leistungen sind möglich.
+Echte Leistungen und Profilangaben ausschließlich über validierten JSON-Import oder in der ignorierten `src/data/study-data.local.json` pflegen. Das Dokument verwendet Version 1 gemäß `docs/STUDY_DATA_FORMAT.md`. Die Standarddatenquelle importiert die öffentlichen `.example.ts`-Vorlagen direkt; keine zusätzlichen Weiterleitungsdateien `modules.ts` oder `studyConfig.ts` anlegen. Jede Zeile ist genau eine Leistung; keine festen Gesamtzahlen oder künstlichen 6-ECTS-Zeilen. IDs müssen eindeutig und stabil sein; positive endliche ECTS und, soweit bekannt, positive ganzzahlige Semester verwenden. Unbekannte Semester bleiben leer. `grading` explizit setzen; unbenotete Leistungen erhalten keine Note. Status ist unabhängig von `grade`; abgeschlossene unbenotete Leistungen sind möglich.
 
 Unbenotete Praktika und noch ausstehende Noten ausdrücklich unterscheiden. Abschlussprojekt und Bachelorarbeit bleiben getrennte Leistungen mit ihren jeweils konfigurierten ECTS und tatsächlichen Semesterzuordnungen. Fehlende Leistungen und nicht bestätigte Module nicht erfinden.
 
 `currentSemester` ist eine explizite Konfiguration und wird nicht aus dem höchsten Modulsemester geraten. Persönliche Daten niemals in öffentliche Vorlagen, Komponenten, Testfixtures oder Logs kopieren. Vor Commits prüfen, dass `src/data/study-data.local.json` und exportierte Backups ignoriert sind. Ein Build mit lokaler Standarddatei enthält deren Daten: solche Builds nicht öffentlich hosten. Vor einer Veröffentlichung auch die bestehende Git-Historie prüfen; sie wird nur nach ausdrücklicher Freigabe bereinigt.
 
-**Keine Dashboard-Kennzahlen hardcoden:** GPA, ECTS, Fortschritt, Modulzahlen, Semesterdurchschnitte, Trends, Prognosen und Zielrechner-Ergebnisse müssen aus Daten/Konfiguration abgeleitet werden. Beispielwerte aus Designvorlagen sind keine Datenquelle. Eine Änderung an `modules.ts` darf keine manuelle Anpassung derselben Kennzahl auf mehreren Seiten erfordern.
+**Keine Dashboard-Kennzahlen hardcoden:** GPA, ECTS, Fortschritt, Modulzahlen, Semesterdurchschnitte, Trends, Prognosen und Zielrechner-Ergebnisse müssen aus Daten/Konfiguration abgeleitet werden. Beispielwerte aus Designvorlagen sind keine Datenquelle. Eine Änderung an Studiendaten darf keine manuelle Anpassung derselben Kennzahl auf mehreren Seiten erfordern.
 
 ## Berechnungsregeln
 
@@ -96,13 +98,14 @@ Die folgenden Regeln beschreiben die aktuelle Implementierung, keine verbindlich
 
 - Änderungen lokal halten. Vor neuen Komponenten, Hooks oder Utilities prüfen, ob eine passende Abstraktion existiert. Keine großen Refactorings oder zusätzlichen Dependencies ohne konkreten Nutzen für den Auftrag.
 - Fachliche Berechnungen als reine, nicht mutierende Funktionen in passende Dateien unter `src/utils/` legen. Gemeinsame Kennzahlen über `useStudyAnalytics`, Forecast-State über `useForecast` beziehen. Keine parallelen Formeln pro Seite. Suche, Filter, Sortierung und einfache Darstellungsauswahl dürfen in den zugehörigen UI-Komponenten bleiben.
-- Alle Laufzeitdaten über `useStudyData` aus `StudyDataProvider` beziehen. Direkte Imports aus `modules.ts`/`studyConfig.ts` gehören ausschließlich in die Standarddatenquelle und gezielte Datentests. Keine beim Modulimport berechneten Forecast-Arrays. Datenwechsel aktualisieren auch Monte Carlo, Profil und Semester; Annahmen auf aktuelle offene IDs abgleichen und das neue Profilziel übernehmen. Provider muss alle Verbraucher umschließen.
+- Alle Laufzeitdaten über `useStudyData` aus `StudyDataProvider` beziehen. Direkte Imports aus `modules.example.ts`/`studyConfig.example.ts` gehören ausschließlich in die Standarddatenquelle und gezielte Datentests. Keine beim Modulimport berechneten Forecast-Arrays. Datenwechsel aktualisieren auch Monte Carlo, Profil und Semester; Annahmen auf aktuelle offene IDs abgleichen und das neue Profilziel übernehmen. Provider muss alle Verbraucher umschließen.
 - Import-/Speicherdaten an der Eingangsgrenze ausschließlich über `parseStudyDataDocument` oder `validateStudyDataDocument` prüfen. Version 1 benötigt vollständige Konfiguration, eindeutige IDs und bekannte Felder. Keine stillen Korrekturen; unvollständige Leistungserfassung ist erlaubt. Unbenotete/ungeklärte Leistungen mit Note zurückweisen. Schema und Regeln stehen in `docs/STUDY_DATA_FORMAT.md`.
 - Studiendaten zentral im StudyData-Layer unter `studyly.study-data.v1` speichern. Beim Start gültigen Speicherstand vor Standarddaten verwenden. Bei ungültigem Stand Standards anzeigen, den alten Speicher aber nicht automatisch überschreiben. Speicherstatus sichtbar machen; bei Schreibfehler bleiben Änderungen im Arbeitsspeicher nutzbar. Komponenten dürfen keine eigenen Studiendaten-Speicherzugriffe haben.
 - Datenreset verlangt eine ausdrückliche zweite Bestätigung. Nur Studiendaten- und Forecast-Schlüssel löschen, niemals `localStorage.clear()` in Produktionscode. Standards und Szenarioannahmen gemeinsam zurücksetzen, auch wenn Modul-IDs identisch bleiben. Die interne Reset-Revision gehört nicht ins JSON-Backup. Fehlgeschlagenes Löschen sichtbar melden und geladene Daten erhalten.
 - Funktionale React-Komponenten verwenden. Komponenten/Seiten in PascalCase, Hooks mit `use`-Präfix, Utility-/Datendateien in camelCase. Vorhandene benannte Exporte und den Default-Export von `App` respektieren.
 - TypeScript strikt halten: `strict`, ungenutzte Variablen/Parameter und Switch-Fallthrough werden geprüft. `any` vermeiden; vorhandene Interfaces, Union-Typen und gegebenenfalls `ReturnType` wiederverwenden. Typimporte mit `import type`. Fehlende Werte explizit behandeln, keine unbegründeten Assertions.
-- Bestehender Stil: relative Imports, einfache Anführungszeichen in TypeScript, Semikolons; keine Alias-, Formatter- oder Framework-Migration als Nebenänderung.
+- Formatierung über Prettier und `.prettierrc.json`: zwei Leerzeichen, einfache Anführungszeichen in TypeScript, Semikolons und Richtbreite 100 Zeichen. Verschachtelte Daten lesbar mehrzeilig schreiben; `objectWrap: preserve` erhält bewusst gesetzte Objektumbrüche. `npm run format` formatiert, `npm run format:check` prüft. Relative Imports erhalten; keine Alias- oder Framework-Migration als Nebenänderung. Private Dateien und generierte Artefakte gemäß `.prettierignore` nicht durch pauschale Formatierung bearbeiten.
+- Alle automatisierten Tests unter `tests/` ablegen: `unit/` spiegelt die Bereiche des Quellcodes, `e2e/` enthält Browser-Specs, `fixtures/` gemeinsame synthetische Daten. Produktionscode importiert niemals Testfixtures. Bei Dateiumzügen relative Imports, dynamische Imports, Mock-Pfade und deren Exportnamen gemeinsam prüfen; Test-Runner und TypeScript müssen die neuen Pfade einschließen.
 - Wiederverwendbare UI-Bausteine nutzen, insbesondere `Panel`, `StatCard`, `ProgressBar`, `StatusBadge` und `ForecastTable`. Bestehende Such-/Sortier-/Filterfunktionen erhalten; fehlende Noten werden beim Sortieren zuletzt angezeigt.
 
 ## UI, Design und Charts
@@ -122,33 +125,35 @@ Die folgenden Regeln beschreiben die aktuelle Implementierung, keine verbindlich
 
 Im Root ausführen; unter Windows PowerShell bei blockierter `npm.ps1` die entsprechenden `npm.cmd`-Befehle verwenden. Keine Änderung der Ausführungsrichtlinie erforderlich.
 
-| Zweck | Befehl |
-| --- | --- |
-| Installation mit Lockfile | `npm ci` |
-| Installation nach beabsichtigter Dependency-Änderung | `npm install` |
-| Lokale Entwicklung | `npm run dev` |
-| TypeScript | `npm run typecheck` |
-| ESLint | `npm run lint` |
-| Automatische Lint-Korrekturen | `npm run lint:fix` |
-| Unit Tests einmalig | `npm test` |
-| Test-Watch-Modus | `npm run test:watch` |
-| Produktionsbuild einschließlich TypeScript | `npm run build` |
-| Gebauten Stand lokal ansehen | `npm run preview` |
-| PWA-/Browser-Tests inklusive neutralem Testbuild | `npm run test:e2e` |
+| Zweck                                                | Befehl                 |
+| ---------------------------------------------------- | ---------------------- |
+| Installation mit Lockfile                            | `npm ci`               |
+| Installation nach beabsichtigter Dependency-Änderung | `npm install`          |
+| Lokale Entwicklung                                   | `npm run dev`          |
+| TypeScript                                           | `npm run typecheck`    |
+| ESLint                                               | `npm run lint`         |
+| Automatische Lint-Korrekturen                        | `npm run lint:fix`     |
+| Code formatieren                                     | `npm run format`       |
+| Formatierung prüfen                                  | `npm run format:check` |
+| Unit Tests einmalig                                  | `npm test`             |
+| Test-Watch-Modus                                     | `npm run test:watch`   |
+| Produktionsbuild einschließlich TypeScript           | `npm run build`        |
+| Gebauten Stand lokal ansehen                         | `npm run preview`      |
+| PWA-/Browser-Tests inklusive neutralem Testbuild     | `npm run test:e2e`     |
 
 ESLint verwendet `eslint.config.js`: empfohlene JavaScript-/TypeScript-Regeln, Typimporte und die React-Regeln für Hook-Aufrufe und vollständige Abhängigkeiten. Quellcode, Tests und Konfigurationen werden geprüft; generierte Artefakte und private Daten bleiben ausgeschlossen. Compiler-spezifische React-Regeln sind nicht aktiviert. `npm run lint` muss ohne Fehler oder Warnungen durchlaufen. Automatische Korrekturen anschließend prüfen; Regeln nicht pauschal abschalten, um Befunde zu verdecken. `dist/` und `node_modules/` sind generiert und werden nicht manuell bearbeitet.
 
-Vitest-Tests liegen in `src/utils/calculations.test.ts`: Gewichtung, gültige/fehlende Noten, Semester-/Kategorie-GPA, ECTS/Status einschließlich vollständiger Prozentverteilung, Forecast ohne Datenmutation, Szenarien und Zielrechner-Grenzfälle. `src/pages/ModulesPage.test.tsx` prüft die gerenderte ECTS-Verteilung mit synthetischen Daten über React-SSR. Geänderte Fachlogik mit gezielten Normal- und Randfalltests absichern. Bestehende Tests nicht löschen oder deaktivieren, um Fehler zu verdecken.
+Vitest-Tests liegen in `tests/unit/utils/calculations.test.ts`: Gewichtung, gültige/fehlende Noten, Semester-/Kategorie-GPA, ECTS/Status einschließlich vollständiger Prozentverteilung, Forecast ohne Datenmutation, Szenarien und Zielrechner-Grenzfälle. `tests/unit/pages/ModulesPage.test.tsx` prüft die gerenderte ECTS-Verteilung mit synthetischen Daten über React-SSR. Geänderte Fachlogik mit gezielten Normal- und Randfalltests absichern. Bestehende Tests nicht löschen oder deaktivieren, um Fehler zu verdecken.
 
-`src/utils/forecastStorage.test.ts` prüft Speicherung, Validierung, Zurücksetzen, Datenänderungen und Speicherfehler. `src/hooks/useForecast.test.tsx` prüft die Wiederherstellung beim Rendern und den Einfluss gespeicherter Annahmen auf die Prognose. Dafür synthetische Leistungsdaten und einen isolierten Speicher verwenden; keine echten Browserdaten in Tests lesen oder überschreiben.
+`tests/unit/utils/forecastStorage.test.ts` prüft Speicherung, Validierung, Zurücksetzen, Datenänderungen und Speicherfehler. `tests/unit/hooks/useForecast.test.tsx` prüft die Wiederherstellung beim Rendern und den Einfluss gespeicherter Annahmen auf die Prognose. Dafür synthetische Leistungsdaten und einen isolierten Speicher verwenden; keine echten Browserdaten in Tests lesen oder überschreiben.
 
 **Testpflicht für neue Funktionalität:** Jede neue atomare, eigenständig prüfbare Funktion sowie neue oder geänderte Logik in Utilities, Hooks, Komponenten und Nutzerabläufen braucht neue automatisierte Testfälle im selben Änderungsschritt. Das bloße Ausführen bestehender Tests genügt nicht. Tests prüfen das erwartete Verhalten mit aussagekräftigen Eingaben und Ergebnissen sowie relevanten Rand- und Fehlerfällen; sie dürfen nicht nur die Implementierung nachbauen. Für Bugfixes einen Regressionstest ergänzen, der den ursprünglichen Fehler nachweist. Je nach Verantwortung Unit- oder Integrationstests verwenden und die betroffenen Tests vor Abschluss erfolgreich ausführen.
 
 Produktive Daten werden auf eindeutige IDs, Bereichsgrenzen und bestätigte Sonderleistungen geprüft, nicht auf einen festgeschriebenen GPA oder eine feste Gesamtleistungszahl. Eine unvollständige Liste darf weniger als die konfigurierten ECTS enthalten. Synthetische Testfixtures prüfen Rechenfälle ohne persönliche Noten zu duplizieren. SSR-Renderprüfungen brauchen keinen Browser. Client-Tests nutzen gezielt `// @vitest-environment jsdom`, React `act` und `createRoot`; sie prüfen Effects, Eingaben und Speicherabläufe, ersetzen aber keine visuelle Prüfung in einem echten Browser.
 
-PWA nur im Produktionsbuild aktivieren, nicht im Entwicklungsserver. HTML, CSS, JavaScript und lokale Icons gemeinsam precachen; keine externen Laufzeit-Caches hinzufügen. Updates über `PwaStatus` ausdrücklich aktivieren lassen und veraltete Caches bereinigen. Browser-Tests verwenden `dist-e2e/` (Build-Modus `test`, ohne private Standards), installiertes Edge, exklusive Testadresse auf Port 4175 und eigene nicht persistente Kontexte; niemals vorhandene Nutzerprofile oder Browserdaten zurücksetzen. Vitest führt nur `src/**/*.test.{ts,tsx}` aus, Playwright separat `e2e/`.
+PWA nur im Produktionsbuild aktivieren, nicht im Entwicklungsserver. HTML, CSS, JavaScript und lokale Icons gemeinsam precachen; keine externen Laufzeit-Caches hinzufügen. Updates über `PwaStatus` ausdrücklich aktivieren lassen und veraltete Caches bereinigen. Browser-Tests verwenden `dist-e2e/` (Build-Modus `test`, ohne private Standards), installiertes Edge, exklusive Testadresse auf Port 4175 und eigene nicht persistente Kontexte; niemals vorhandene Nutzerprofile oder Browserdaten zurücksetzen. Vitest führt nur `tests/unit/**/*.test.{ts,tsx}` aus, Playwright separat `tests/e2e/`. TypeScript und ESLint prüfen Quellcode und alle Testbereiche.
 
-Nach Codeänderungen ESLint, relevante Tests und TypeScript ausführen, bei größeren bzw. buildrelevanten Änderungen zusätzlich den Build. UI-Änderungen, sofern ein Browser verfügbar ist, auf Desktop und schmalem Viewport prüfen. Fehlgeschlagene Checks beheben oder konkrete verbleibende Probleme nennen; eine nicht ausgeführte Sichtprüfung nicht als erfolgreich melden. Für reine Dokumentationsänderungen genügt ein Inhalts-, Pfad- und Script-Abgleich.
+Nach Codeänderungen Prettier-Check, ESLint, relevante Tests und TypeScript ausführen, bei größeren bzw. buildrelevanten Änderungen zusätzlich den Build. UI-Änderungen, sofern ein Browser verfügbar ist, auf Desktop und schmalem Viewport prüfen. Fehlgeschlagene Checks beheben oder konkrete verbleibende Probleme nennen; eine nicht ausgeführte Sichtprüfung nicht als erfolgreich melden. Für reine Dokumentationsänderungen genügt ein Inhalts-, Pfad- und Script-Abgleich.
 
 ## Qualitätswissen und Findings
 

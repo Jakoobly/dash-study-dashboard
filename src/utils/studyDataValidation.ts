@@ -2,68 +2,189 @@ import { categoryLabels, compulsoryAreaLabels, gradingLabels, statusLabels } fro
 import { studyDataVersion, type StudyDataDocument } from '../types/studyDataDocument';
 import { isValidGrade } from './gradeCalculations';
 
-export type StudyDataValidationResult = { valid: true; document: StudyDataDocument } | { valid: false; errors: string[] };
+export type StudyDataValidationResult =
+  { valid: true; document: StudyDataDocument } | { valid: false; errors: string[] };
 
-const isRecord = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
-const isPositive = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0;
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+const isPositive = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value > 0;
 const isSemester = (value: unknown) => isPositive(value) && Number.isInteger(value);
-const isLabelKey = (value: unknown, labels: object) => typeof value === 'string' && Object.hasOwn(labels, value);
+const isLabelKey = (value: unknown, labels: object) =>
+  typeof value === 'string' && Object.hasOwn(labels, value);
 
-function checkUnknownFields(record: Record<string, unknown>, allowed: string[], path: string, errors: string[]) {
-  for (const key of Object.keys(record)) if (!allowed.includes(key)) errors.push(`${path}.${key}: Unbekanntes Feld in Version 1.`);
+function checkUnknownFields(
+  record: Record<string, unknown>,
+  allowed: string[],
+  path: string,
+  errors: string[],
+) {
+  for (const key of Object.keys(record))
+    if (!allowed.includes(key)) errors.push(`${path}.${key}: Unbekanntes Feld in Version 1.`);
 }
 
-function checkStructure(value: unknown, keys: string[], path: string, errors: string[]): number | null {
-  if (!isRecord(value)) { errors.push(`${path}: Bereichsstruktur fehlt oder ist kein Objekt.`); return null; }
+function checkStructure(
+  value: unknown,
+  keys: string[],
+  path: string,
+  errors: string[],
+): number | null {
+  if (!isRecord(value)) {
+    errors.push(`${path}: Bereichsstruktur fehlt oder ist kein Objekt.`);
+    return null;
+  }
   checkUnknownFields(value, keys, path, errors);
   let total = 0;
   let valid = true;
   for (const key of keys) {
     const target = value[key];
-    if (typeof target !== 'number' || !Number.isFinite(target) || target < 0) { errors.push(`${path}.${key}: Nicht negative endliche ECTS-Zahl erforderlich.`); valid = false; }
-    else total += target;
+    if (typeof target !== 'number' || !Number.isFinite(target) || target < 0) {
+      errors.push(`${path}.${key}: Nicht negative endliche ECTS-Zahl erforderlich.`);
+      valid = false;
+    } else total += target;
   }
   return valid ? total : null;
 }
 
 export function validateStudyDataDocument(value: unknown): StudyDataValidationResult {
   const errors: string[] = [];
-  if (!isRecord(value)) return { valid: false, errors: ['Die Datei muss ein JSON-Objekt mit version, studyConfig und modules enthalten.'] };
+  if (!isRecord(value))
+    return {
+      valid: false,
+      errors: ['Die Datei muss ein JSON-Objekt mit version, studyConfig und modules enthalten.'],
+    };
   checkUnknownFields(value, ['version', 'studyConfig', 'modules'], 'Datei', errors);
-  if (value.version !== studyDataVersion) errors.push('version: Nur Datenformat Version 1 wird unterstützt.');
+  if (value.version !== studyDataVersion)
+    errors.push('version: Nur Datenformat Version 1 wird unterstützt.');
   const config = value.studyConfig;
   if (!isRecord(config)) errors.push('studyConfig: Die vollständige Studienkonfiguration fehlt.');
   else {
-    checkUnknownFields(config, ['studentName', 'degreeName', 'degreeType', 'university', 'totalEcts', 'regularSemesters', 'plannedSemesters', 'currentSemester', 'targetGrade', 'ectsStructure', 'compulsoryStructure'], 'studyConfig', errors);
-    for (const key of ['studentName', 'degreeName', 'degreeType', 'university']) if (typeof config[key] !== 'string' || !config[key].trim()) errors.push(`studyConfig.${key}: Nicht leerer Text erforderlich.`);
-    if (!isPositive(config.totalEcts)) errors.push('studyConfig.totalEcts: Positive endliche ECTS-Zahl erforderlich.');
-    for (const key of ['regularSemesters', 'plannedSemesters', 'currentSemester']) if (!isSemester(config[key])) errors.push(`studyConfig.${key}: Positive ganze Semesterzahl erforderlich.`);
-    if (typeof config.targetGrade !== 'number' || !Number.isFinite(config.targetGrade) || config.targetGrade < 1 || config.targetGrade > 4) errors.push('studyConfig.targetGrade: Zielnote zwischen 1,0 und 4,0 erforderlich.');
-    const categoryTotal = checkStructure(config.ectsStructure, Object.keys(categoryLabels), 'studyConfig.ectsStructure', errors);
-    const compulsoryTotal = checkStructure(config.compulsoryStructure, Object.keys(compulsoryAreaLabels), 'studyConfig.compulsoryStructure', errors);
-    if (categoryTotal !== null && isPositive(config.totalEcts) && Math.abs(categoryTotal - config.totalEcts) > 1e-8) errors.push('studyConfig.ectsStructure: Die Bereichsziele müssen zusammen totalEcts ergeben.');
-    if (compulsoryTotal !== null && isRecord(config.ectsStructure) && typeof config.ectsStructure.compulsory === 'number' && Math.abs(compulsoryTotal - config.ectsStructure.compulsory) > 1e-8) errors.push('studyConfig.compulsoryStructure: Die Unterbereiche müssen zusammen das Pflichtbereichsziel ergeben.');
+    checkUnknownFields(
+      config,
+      [
+        'studentName',
+        'degreeName',
+        'degreeType',
+        'university',
+        'totalEcts',
+        'regularSemesters',
+        'plannedSemesters',
+        'currentSemester',
+        'targetGrade',
+        'ectsStructure',
+        'compulsoryStructure',
+      ],
+      'studyConfig',
+      errors,
+    );
+    for (const key of ['studentName', 'degreeName', 'degreeType', 'university'])
+      if (typeof config[key] !== 'string' || !config[key].trim())
+        errors.push(`studyConfig.${key}: Nicht leerer Text erforderlich.`);
+    if (!isPositive(config.totalEcts))
+      errors.push('studyConfig.totalEcts: Positive endliche ECTS-Zahl erforderlich.');
+    for (const key of ['regularSemesters', 'plannedSemesters', 'currentSemester'])
+      if (!isSemester(config[key]))
+        errors.push(`studyConfig.${key}: Positive ganze Semesterzahl erforderlich.`);
+    if (
+      typeof config.targetGrade !== 'number' ||
+      !Number.isFinite(config.targetGrade) ||
+      config.targetGrade < 1 ||
+      config.targetGrade > 4
+    )
+      errors.push('studyConfig.targetGrade: Zielnote zwischen 1,0 und 4,0 erforderlich.');
+    const categoryTotal = checkStructure(
+      config.ectsStructure,
+      Object.keys(categoryLabels),
+      'studyConfig.ectsStructure',
+      errors,
+    );
+    const compulsoryTotal = checkStructure(
+      config.compulsoryStructure,
+      Object.keys(compulsoryAreaLabels),
+      'studyConfig.compulsoryStructure',
+      errors,
+    );
+    if (
+      categoryTotal !== null &&
+      isPositive(config.totalEcts) &&
+      Math.abs(categoryTotal - config.totalEcts) > 1e-8
+    )
+      errors.push(
+        'studyConfig.ectsStructure: Die Bereichsziele müssen zusammen totalEcts ergeben.',
+      );
+    if (
+      compulsoryTotal !== null &&
+      isRecord(config.ectsStructure) &&
+      typeof config.ectsStructure.compulsory === 'number' &&
+      Math.abs(compulsoryTotal - config.ectsStructure.compulsory) > 1e-8
+    )
+      errors.push(
+        'studyConfig.compulsoryStructure: Die Unterbereiche müssen zusammen das Pflichtbereichsziel ergeben.',
+      );
   }
-  if (!Array.isArray(value.modules)) errors.push('modules: Eine Liste von Leistungen ist erforderlich.');
+  if (!Array.isArray(value.modules))
+    errors.push('modules: Eine Liste von Leistungen ist erforderlich.');
   else {
     const ids = new Set<string>();
     value.modules.forEach((module: unknown, index: number) => {
       const path = `modules[${index + 1}]`;
-      if (!isRecord(module)) { errors.push(`${path}: Leistung muss ein Objekt sein.`); return; }
-      checkUnknownFields(module, ['id', 'name', 'ects', 'category', 'status', 'grading', 'code', 'grade', 'semester', 'compulsoryArea', 'examType'], path, errors);
-      for (const key of ['id', 'name']) if (typeof module[key] !== 'string' || !module[key].trim()) errors.push(`${path}.${key}: Nicht leerer Text erforderlich.`);
-      if (typeof module.id === 'string') { if (ids.has(module.id)) errors.push(`${path}.id: Leistungs-IDs müssen eindeutig sein.`); ids.add(module.id); }
-      if (!isPositive(module.ects)) errors.push(`${path}.ects: Positive endliche ECTS-Zahl erforderlich.`);
-      if (!isLabelKey(module.category, categoryLabels)) errors.push(`${path}.category: Ungültiger Leistungsbereich.`);
-      if (!isLabelKey(module.status, statusLabels)) errors.push(`${path}.status: Ungültiger Leistungsstatus.`);
-      if (!isLabelKey(module.grading, gradingLabels)) errors.push(`${path}.grading: Benotung muss graded, ungraded oder unknown sein.`);
-      if (module.semester !== undefined && !isSemester(module.semester)) errors.push(`${path}.semester: Falls angegeben, positive ganze Semesterzahl erforderlich.`);
-      if (module.grade !== undefined) {
-        if (typeof module.grade !== 'number' || !isValidGrade(module.grade)) errors.push(`${path}.grade: Falls angegeben, gültige Note zwischen 1,0 und 5,0 erforderlich.`);
-        if (module.grading !== 'graded') errors.push(`${path}.grade: Nur ausdrücklich benotete Leistungen dürfen eine Note enthalten.`);
+      if (!isRecord(module)) {
+        errors.push(`${path}: Leistung muss ein Objekt sein.`);
+        return;
       }
-      if (module.compulsoryArea !== undefined && !isLabelKey(module.compulsoryArea, compulsoryAreaLabels)) errors.push(`${path}.compulsoryArea: Ungültiger Pflichtunterbereich.`);
-      for (const key of ['code', 'examType']) if (module[key] !== undefined && typeof module[key] !== 'string') errors.push(`${path}.${key}: Falls angegeben, Text erforderlich.`);
+      checkUnknownFields(
+        module,
+        [
+          'id',
+          'name',
+          'ects',
+          'category',
+          'status',
+          'grading',
+          'code',
+          'grade',
+          'semester',
+          'compulsoryArea',
+          'examType',
+        ],
+        path,
+        errors,
+      );
+      for (const key of ['id', 'name'])
+        if (typeof module[key] !== 'string' || !module[key].trim())
+          errors.push(`${path}.${key}: Nicht leerer Text erforderlich.`);
+      if (typeof module.id === 'string') {
+        if (ids.has(module.id)) errors.push(`${path}.id: Leistungs-IDs müssen eindeutig sein.`);
+        ids.add(module.id);
+      }
+      if (!isPositive(module.ects))
+        errors.push(`${path}.ects: Positive endliche ECTS-Zahl erforderlich.`);
+      if (!isLabelKey(module.category, categoryLabels))
+        errors.push(`${path}.category: Ungültiger Leistungsbereich.`);
+      if (!isLabelKey(module.status, statusLabels))
+        errors.push(`${path}.status: Ungültiger Leistungsstatus.`);
+      if (!isLabelKey(module.grading, gradingLabels))
+        errors.push(`${path}.grading: Benotung muss graded, ungraded oder unknown sein.`);
+      if (module.semester !== undefined && !isSemester(module.semester))
+        errors.push(`${path}.semester: Falls angegeben, positive ganze Semesterzahl erforderlich.`);
+      if (module.grade !== undefined) {
+        if (typeof module.grade !== 'number' || !isValidGrade(module.grade))
+          errors.push(
+            `${path}.grade: Falls angegeben, gültige Note zwischen 1,0 und 5,0 erforderlich.`,
+          );
+        if (module.grading !== 'graded')
+          errors.push(
+            `${path}.grade: Nur ausdrücklich benotete Leistungen dürfen eine Note enthalten.`,
+          );
+      }
+      if (
+        module.compulsoryArea !== undefined &&
+        !isLabelKey(module.compulsoryArea, compulsoryAreaLabels)
+      )
+        errors.push(`${path}.compulsoryArea: Ungültiger Pflichtunterbereich.`);
+      for (const key of ['code', 'examType'])
+        if (module[key] !== undefined && typeof module[key] !== 'string')
+          errors.push(`${path}.${key}: Falls angegeben, Text erforderlich.`);
     });
   }
   if (errors.length) return { valid: false, errors };
@@ -73,7 +194,15 @@ export function validateStudyDataDocument(value: unknown): StudyDataValidationRe
 
 export function parseStudyDataDocument(json: string): StudyDataValidationResult {
   let value: unknown;
-  try { value = JSON.parse(json); }
-  catch { return { valid: false, errors: ['Die Datei enthält kein gültiges JSON. Bitte prüfe Klammern, Kommas und Anführungszeichen.'] }; }
+  try {
+    value = JSON.parse(json);
+  } catch {
+    return {
+      valid: false,
+      errors: [
+        'Die Datei enthält kein gültiges JSON. Bitte prüfe Klammern, Kommas und Anführungszeichen.',
+      ],
+    };
+  }
   return validateStudyDataDocument(value);
 }

@@ -16,6 +16,15 @@ export const dataQualityLabels: Record<ForecastDataQuality['level'], string> = {
 
 export function getForecastDataQuality(modules: StudyModule[]): ForecastDataQuality {
   const gradedModuleCount = getGradedModules(modules).length;
-  const level = gradedModuleCount < 6 ? 'very-low' : gradedModuleCount < 10 ? 'low' : gradedModuleCount < 15 ? 'usable' : gradedModuleCount <= 20 ? 'good' : 'very-good';
+  const level =
+    gradedModuleCount < 6
+      ? 'very-low'
+      : gradedModuleCount < 10
+        ? 'low'
+        : gradedModuleCount < 15
+          ? 'usable'
+          : gradedModuleCount <= 20
+            ? 'good'
+            : 'very-good';
   return { gradedModuleCount, level };
 }

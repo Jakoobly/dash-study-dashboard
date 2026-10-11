@@ -4,9 +4,13 @@ import { parseStudyDataDocument, validateStudyDataDocument } from './studyDataVa
 import { forecastStorageKey } from './forecastStorage';
 
 export const studyDataStorageKey = 'studyly.study-data.v1';
-export type StudyDataPersistenceStatus = 'default' | 'restored' | 'saved' | 'unavailable' | 'invalid';
+export type StudyDataPersistenceStatus =
+  'default' | 'restored' | 'saved' | 'unavailable' | 'invalid';
 
-export function loadStudyData(defaults: StudyData): { data: StudyData; persistenceStatus: StudyDataPersistenceStatus } {
+export function loadStudyData(defaults: StudyData): {
+  data: StudyData;
+  persistenceStatus: StudyDataPersistenceStatus;
+} {
   const fallback = structuredClone(defaults);
   try {
     if (typeof window === 'undefined') return { data: fallback, persistenceStatus: 'default' };
@@ -14,8 +18,13 @@ export function loadStudyData(defaults: StudyData): { data: StudyData; persisten
     if (raw === null) return { data: fallback, persistenceStatus: 'default' };
     const result = parseStudyDataDocument(raw);
     if (!result.valid) return { data: fallback, persistenceStatus: 'invalid' };
-    return { data: { studyConfig: result.document.studyConfig, modules: result.document.modules }, persistenceStatus: 'restored' };
-  } catch { return { data: fallback, persistenceStatus: 'unavailable' }; }
+    return {
+      data: { studyConfig: result.document.studyConfig, modules: result.document.modules },
+      persistenceStatus: 'restored',
+    };
+  } catch {
+    return { data: fallback, persistenceStatus: 'unavailable' };
+  }
 }
 
 export function saveStudyData(data: StudyData): StudyDataPersistenceStatus {
@@ -25,7 +34,9 @@ export function saveStudyData(data: StudyData): StudyDataPersistenceStatus {
     if (typeof window === 'undefined') return 'unavailable';
     window.localStorage.setItem(studyDataStorageKey, JSON.stringify(result.document));
     return 'saved';
-  } catch { return 'unavailable'; }
+  } catch {
+    return 'unavailable';
+  }
 }
 
 export function clearStudyData(): boolean {
@@ -34,5 +45,7 @@ export function clearStudyData(): boolean {
     window.localStorage.removeItem(forecastStorageKey);
     window.localStorage.removeItem(studyDataStorageKey);
     return true;
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 }

@@ -1,5 +1,13 @@
 # Abschließende Regression-Prüfung
 
+## Datenquellen, Teststruktur und Prettier am 11.10.2026
+
+Die Standarddatenquelle importiert `modules.example.ts` und `studyConfig.example.ts` direkt; die beiden reinen Weiterleitungsdateien entfallen. Browserdaten, lokale private Standards und neutrale Beispiele behalten ihre bisherige Reihenfolge. Die private lokale JSON-Datei wurde weder verändert noch in die Formatierung aufgenommen.
+
+Alle 33 bisherigen Unit-/Client-Testdateien liegen nach Bereichen geordnet unter `tests/unit/`. Die beiden Browser-Specs liegen unter `tests/e2e/`, synthetische Testdaten unter `tests/fixtures/`. Relative und dynamische Imports, Mock-Pfade/Exports, Vitest-/Playwright-Konfiguration, TypeScript und ESLint wurden angepasst. Kein bestehender Testfall wurde entfernt; ein zusätzlicher Integrationstest prüft die direkt geladene, vor Mutation geschützte Standarddatenquelle.
+
+Prettier formatiert den Code gemäß `.prettierrc.json`; verschachtelte Beispieldaten, TSX, CSS und Konfigurationen sind nun lesbar eingerückt. Erfolgreich: vollständiger Formatcheck, ESLint, TypeScript, 218 Unit-/Client-Tests in 33 Dateien, Produktionsbuild und sieben Edge-Tests aus dem neuen Browser-Testbereich. Die neue Struktur prüft weiterhin Import, Export, Persistenz, Reset, Offline-Start und alle Ansichten bei 1440 und 390 Pixeln. Das normalisierte generierte JavaScript der 54 ausschließlich formatierten TypeScript-/TSX-Produktionsdateien bleibt gleich; aufgeteilte JSX-Textknoten ergeben denselben Text. Findings: CQ-018 und CQ-019.
+
 ## Forecast-Vereinfachung am 11.10.2026
 
 Auf Nutzerwunsch entfallen der historische Trend einschließlich Vergleichszeile und der kumulierte GPA-Chart mit ECTS-Achse. Der vorhandene Notenverlauf in Overview und der ECTS-Verlauf auf der Semesterseite bleiben erhalten. Die gemeinsam benötigte Semesterbasis wurde unverändert nach `semesterGradeCalculations.ts` verschoben; ihre drei Tests bleiben bestehen. Ausschließlich zu entfernten Analysen gehörende Implementierungen und Tests wurden entfernt; vier neue Testfälle prüfen den vereinfachten Forecast und den Modellvergleich.
@@ -12,17 +20,17 @@ Geprüft am 10.10.2026. Die Browser-Tests verwenden ausschließlich synthetische
 
 ## Erfolgreiche Checks
 
-| Prüfung | Ergebnis |
-| --- | --- |
-| `npm run typecheck` | Erfolgreich, einschließlich Browser-Testquellen und Konfiguration |
-| `npm test` | 35 Dateien, 228 Unit-/Client-Tests bestanden |
-| `npm run build` | Erfolgreicher Produktionsbuild mit Manifest und Service Worker |
-| `npm run test:e2e` | Neu gebauter neutraler Produktionsstand; 7 Edge-Tests bestanden |
-| `npm audit --json` | 0 bekannte Sicherheitslücken, einschließlich Entwicklungsabhängigkeiten |
-| Saubere Arbeitskopie ohne lokale Standarddatei | TypeScript und Produktions-PWA-Build erfolgreich, nur Beispieldaten enthalten |
-| PWA-Artefakte | Manifest, PNG-Dimensionen und alle JS-/CSS-Bundles im Precache geprüft |
-| Desktop / Mobil | Alle fünf Ansichten bei 1440 und 390 px gesichtet; kein horizontales Seitenüberlaufen |
-| Git-Diff | Keine Formatfehler; persönliche lokale Datei und generierte Artefakte nicht getrackt |
+| Prüfung                                        | Ergebnis                                                                              |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `npm run typecheck`                            | Erfolgreich, einschließlich Browser-Testquellen und Konfiguration                     |
+| `npm test`                                     | 35 Dateien, 228 Unit-/Client-Tests bestanden                                          |
+| `npm run build`                                | Erfolgreicher Produktionsbuild mit Manifest und Service Worker                        |
+| `npm run test:e2e`                             | Neu gebauter neutraler Produktionsstand; 7 Edge-Tests bestanden                       |
+| `npm audit --json`                             | 0 bekannte Sicherheitslücken, einschließlich Entwicklungsabhängigkeiten               |
+| Saubere Arbeitskopie ohne lokale Standarddatei | TypeScript und Produktions-PWA-Build erfolgreich, nur Beispieldaten enthalten         |
+| PWA-Artefakte                                  | Manifest, PNG-Dimensionen und alle JS-/CSS-Bundles im Precache geprüft                |
+| Desktop / Mobil                                | Alle fünf Ansichten bei 1440 und 390 px gesichtet; kein horizontales Seitenüberlaufen |
+| Git-Diff                                       | Keine Formatfehler; persönliche lokale Datei und generierte Artefakte nicht getrackt  |
 
 Beim ursprünglichen Abschluss der Feature-Prüfung war noch kein Lint-Script eingerichtet. Anschließend wurde ESLint ergänzt: `npm run lint` läuft ohne Fehler oder Warnungen durch. Vier synthetische Fehlerbeispiele bestätigen die Erkennung von `any`, ungenutzten Variablen, ungültigen Hook-Aufrufen und fehlenden Hook-Abhängigkeiten; generierte und private Pfade bleiben ausgeschlossen. TypeScript, alle 228 Unit-/Client-Tests und der Build bestanden nach Installation; nach Anpassung von drei Typimporten bestanden TypeScript und die neun betroffenen Tests erneut. Browser-Tests wurden für diese reine Werkzeug-/Typimportänderung nicht erneut ausgeführt. Der saubere Arbeitskopie-Build nutzt die bereits installierten Abhängigkeiten; ein zusätzlicher vollständiger Paketdownload auf einem fremden Rechner wurde nicht simuliert.
 

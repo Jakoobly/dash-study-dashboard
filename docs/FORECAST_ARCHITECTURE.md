@@ -6,18 +6,18 @@ Analyse für die schrittweise Erweiterung vom 10.10.2026. Dieser Stand beschreib
 
 ## Vorhandene Bausteine
 
-| Baustein | Verantwortung und Wiederverwendung |
-| --- | --- |
-| `src/utils/gradeCalculations.ts` | Gültige tatsächlich benotete Leistungen, ECTS-gewichteter GPA, Semester- und Kategorie-GPA. Auch echte 5,0 zählt; dauerhaft unbenotete und ungeklärte Leistungen nicht. |
-| `src/utils/ectsCalculations.ts` | ECTS-Summen, erworbene ECTS nach Status, Restumfang, Fortschritt und vollständige Statusverteilung. Unterschiedliche ECTS-Größen werden bereits unterstützt. |
-| `src/utils/semesterCalculations.ts` | Semesterreihen einschließlich geplanter und späterer tatsächlicher Semester; Semester-GPA und kumulierter GPA/ECTS. |
-| `src/utils/studyStructureCalculations.ts` | Dynamische Leistungszahlen und Bereichsabdeckung. Vollständigkeit erfordert passende ECTS in jedem Bereich. |
-| `src/utils/forecastCalculations.ts` | Offene benotete Leistungen, manuelle Prognose, Einzelmodul-Einfluss, Zielrechner und drei Szenarien auf gleicher ECTS-Basis. |
-| `src/utils/forecastStorage.ts` | Versionierte Speicherung von Annahmen und Zielnote; Validierung, Standardwerte und abgefangene Speicherfehler. Noch kein Import oder Speicher für echte Studiendaten. |
-| `src/hooks/useForecast.ts` | Gemeinsamer manueller Forecast-State, Prognose, Zielnote und Speicherung. Einmal in `App.tsx` aufgerufen. |
-| `src/hooks/useStudyAnalytics.ts` | Abgeleitete Kennzahlen für alle Seiten. |
-| `src/components/charts/StudyCharts.tsx` | Recharts für kumulierten Semester-GPA, Semestervergleich, ECTS-Verlauf, Status-Donuts und Szenarien. |
-| `src/pages/ForecastPage.tsx` | Zusammensetzung von Karten, Tabelle, Szenarien und Zielrechner. |
+| Baustein                                  | Verantwortung und Wiederverwendung                                                                                                                                      |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/utils/gradeCalculations.ts`          | Gültige tatsächlich benotete Leistungen, ECTS-gewichteter GPA, Semester- und Kategorie-GPA. Auch echte 5,0 zählt; dauerhaft unbenotete und ungeklärte Leistungen nicht. |
+| `src/utils/ectsCalculations.ts`           | ECTS-Summen, erworbene ECTS nach Status, Restumfang, Fortschritt und vollständige Statusverteilung. Unterschiedliche ECTS-Größen werden bereits unterstützt.            |
+| `src/utils/semesterCalculations.ts`       | Semesterreihen einschließlich geplanter und späterer tatsächlicher Semester; Semester-GPA und kumulierter GPA/ECTS.                                                     |
+| `src/utils/studyStructureCalculations.ts` | Dynamische Leistungszahlen und Bereichsabdeckung. Vollständigkeit erfordert passende ECTS in jedem Bereich.                                                             |
+| `src/utils/forecastCalculations.ts`       | Offene benotete Leistungen, manuelle Prognose, Einzelmodul-Einfluss, Zielrechner und drei Szenarien auf gleicher ECTS-Basis.                                            |
+| `src/utils/forecastStorage.ts`            | Versionierte Speicherung von Annahmen und Zielnote; Validierung, Standardwerte und abgefangene Speicherfehler. Noch kein Import oder Speicher für echte Studiendaten.   |
+| `src/hooks/useForecast.ts`                | Gemeinsamer manueller Forecast-State, Prognose, Zielnote und Speicherung. Einmal in `App.tsx` aufgerufen.                                                               |
+| `src/hooks/useStudyAnalytics.ts`          | Abgeleitete Kennzahlen für alle Seiten.                                                                                                                                 |
+| `src/components/charts/StudyCharts.tsx`   | Recharts für kumulierten Semester-GPA, Semestervergleich, ECTS-Verlauf, Status-Donuts und Szenarien.                                                                    |
+| `src/pages/ForecastPage.tsx`              | Zusammensetzung von Karten, Tabelle, Szenarien und Zielrechner.                                                                                                         |
 
 ## Fachliche Grenzen erhalten
 

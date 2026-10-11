@@ -2,11 +2,11 @@
 
 Der Datei-Umschlag ergänzt das bestehende `StudyData`-Modell um das Pflichtfeld `version: 1`. Die Typen stehen in `src/types/study.ts` und `src/types/studyDataDocument.ts`; `createStudyDataDocument` erstellt eine unabhängige Kopie. Andere Versionen benötigen später eine ausdrücklich implementierte Migration. Aktuell gibt es keine automatische Migration.
 
-| Feld | Inhalt |
-| --- | --- |
-| `version` | Zahl `1` |
-| `studyConfig` | Vollständige Studienkonfiguration |
-| `modules` | Array von Leistungen, auch leer erlaubt |
+| Feld          | Inhalt                                  |
+| ------------- | --------------------------------------- |
+| `version`     | Zahl `1`                                |
+| `studyConfig` | Vollständige Studienkonfiguration       |
+| `modules`     | Array von Leistungen, auch leer erlaubt |
 
 `studyConfig` enthält alle vorhandenen Pflichtfelder: `studentName`, `degreeName`, `degreeType`, `university`, `totalEcts`, `regularSemesters`, `plannedSemesters`, `currentSemester`, `targetGrade`, `ectsStructure` und `compulsoryStructure`. Regelstudienzeit und persönliche Planung bleiben getrennt. `ectsStructure` enthält `compulsory`, `elective`, `freeElective`, `project`, `thesis`; `compulsoryStructure` enthält `economics`, `computerScience`, `informationSystems`, `dataScience`, `socialSciences`.
 

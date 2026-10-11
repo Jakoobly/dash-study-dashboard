@@ -6,9 +6,17 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig(
   globalIgnores([
-    'node_modules/', 'dist/', 'dist-e2e/', '.vite/', 'coverage/',
-    'test-results/', 'playwright-report/', 'public-template/',
-    '**/*.local', 'src/data/study-data.local.json', 'study-dashboard-*.json',
+    'node_modules/',
+    'dist/',
+    'dist-e2e/',
+    '.vite/',
+    'coverage/',
+    'test-results/',
+    'playwright-report/',
+    'public-template/',
+    '**/*.local',
+    'src/data/study-data.local.json',
+    'study-dashboard-*.json',
   ]),
   {
     files: ['**/*.{js,mjs,cjs}'],
@@ -24,7 +32,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
     languageOptions: { globals: globals.browser },
     plugins: { 'react-hooks': reactHooks },
     // Core Hooks checks; this project does not use React Compiler.
@@ -34,7 +42,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['*.config.ts', 'e2e/**/*.ts', 'src/**/*.test.{ts,tsx}'],
+    files: ['*.config.ts', 'tests/**/*.{ts,tsx}'],
     languageOptions: { globals: globals.node },
   },
 );
