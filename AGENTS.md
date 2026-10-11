@@ -2,6 +2,15 @@
 
 Diese Datei gilt für das gesamte Repository. Änderungen am bestehenden lokalen Dashboard gezielt umsetzen; Architektur und Fachregeln nicht nebenbei neu gestalten.
 
+## Dokumentation und Zuständigkeiten
+
+- [README.md](README.md) ist der kurze Einstieg: Projektübersicht, minimaler Schnellstart und Links zur weiterführenden Dokumentation. Keine ausführlichen Einrichtungsanleitungen oder Agentenregeln dort sammeln.
+- [STARTUP.md](STARTUP.md) ist die Anleitung für Menschen: Voraussetzungen, Installation, lokaler Start, Personalisierung, Datenspeicherung, Backups, PWA, Datenschutz und Entwicklungsprüfungen. Agenten lesen sie ebenfalls, wenn sie das Projekt aufsetzen oder diese Abläufe ändern. Vollständige Schrittfolgen dort pflegen, statt sie in dieser Datei zu duplizieren.
+- `AGENTS.md` enthält die verbindlichen Regeln für Agenten: Scope, Architektur, Fachlogik, Codekonventionen, Testpflicht, Qualitätswissen und den Arbeitsablauf einschließlich Commit und Push. Fachliche Invarianten und sicherheitsrelevante Grenzen bleiben hier auch dann erhalten, wenn ihre Bedeutung in der Nutzungsanleitung erklärt wird.
+- [docs/STUDY_DATA_FORMAT.md](docs/STUDY_DATA_FORMAT.md) definiert das JSON-Format; `STARTUP.md` verweist für die vollständigen Feldregeln darauf. [CODE_QUALITY.md](CODE_QUALITY.md) enthält konkrete Findings.
+
+**Prüf- und Pflegepflicht für `STARTUP.md`:** Bei Änderungen an Setup, Abhängigkeiten, npm-Scripts, Datenquellen, Datenformat, Bedienabläufen, Speicherung, Backup, Build oder PWA die betroffenen Anleitungen im selben Änderungsschritt prüfen und aktualisieren. Befehle mit `package.json`, Pfade und Aussagen mit dem aktuellen Code abgleichen. Neue oder geänderte Features mit Auswirkungen auf die Nutzung dort erst nach ihrer Implementierung dokumentieren. README nur bei Änderungen an Übersicht, Schnellstart oder Verweisen anpassen; Agentenregeln weiterhin hier pflegen. Vor Abschluss prüfen, dass Links funktionieren und keine widersprüchlichen Anleitungen zurückbleiben.
+
 Das ergänzende Qualitätswissen liegt in [CODE_QUALITY.md](CODE_QUALITY.md). Diese Datei vor Features, Fixes und Refactorings lesen und während der Arbeit pflegen; die verbindlichen Regeln dazu stehen im Abschnitt „Qualitätswissen und Findings“.
 
 ## Projekt und Scope
@@ -125,25 +134,21 @@ Die folgenden Regeln beschreiben die aktuelle Implementierung, keine verbindlich
 - Achsen, Legenden, Einheiten und Tooltips verständlich und deutsch formatieren. Notencharts bilden auch die gültige Note 5,0 ab. Keine fehlenden Werte als Nullnote darstellen. Alle geplanten Semester auf den Achsen berücksichtigen; der Notenverlauf endet beim letzten benoteten Semester. Semester aus Konfiguration und Daten ableiten; keine feste Anzahl Semesterkarten voraussetzen.
 - Dezente Raster, Ziel-Referenzlinie, vorhandene Farbzuordnung und `isAnimationActive={false}` respektieren. Szenarien immer auf gleicher Modul-/ECTS-Basis vergleichen.
 
-## Tests und Kommandos
+## Tests und Validierung
 
-Im Root ausführen; unter Windows PowerShell bei blockierter `npm.ps1` die entsprechenden `npm.cmd`-Befehle verwenden. Keine Änderung der Ausführungsrichtlinie erforderlich.
+Einrichtung, lokale Entwicklung und die vollständige Befehlsübersicht stehen in [STARTUP.md](STARTUP.md). Die folgenden Prüfkommandos im Root ausführen; unter Windows PowerShell bei blockierter `npm.ps1` die entsprechenden `npm.cmd`-Befehle verwenden. Keine Änderung der Ausführungsrichtlinie erforderlich.
 
-| Zweck                                                | Befehl                 |
-| ---------------------------------------------------- | ---------------------- |
-| Installation mit Lockfile                            | `npm ci`               |
-| Installation nach beabsichtigter Dependency-Änderung | `npm install`          |
-| Lokale Entwicklung                                   | `npm run dev`          |
-| TypeScript                                           | `npm run typecheck`    |
-| ESLint                                               | `npm run lint`         |
-| Automatische Lint-Korrekturen                        | `npm run lint:fix`     |
-| Code formatieren                                     | `npm run format`       |
-| Formatierung prüfen                                  | `npm run format:check` |
-| Unit Tests einmalig                                  | `npm test`             |
-| Test-Watch-Modus                                     | `npm run test:watch`   |
-| Produktionsbuild einschließlich TypeScript           | `npm run build`        |
-| Gebauten Stand lokal ansehen                         | `npm run preview`      |
-| PWA-/Browser-Tests inklusive neutralem Testbuild     | `npm run test:e2e`     |
+| Zweck                                            | Befehl                 |
+| ------------------------------------------------ | ---------------------- |
+| TypeScript                                       | `npm run typecheck`    |
+| ESLint                                           | `npm run lint`         |
+| Automatische Lint-Korrekturen                    | `npm run lint:fix`     |
+| Code formatieren                                 | `npm run format`       |
+| Formatierung prüfen                              | `npm run format:check` |
+| Unit Tests einmalig                              | `npm test`             |
+| Test-Watch-Modus                                 | `npm run test:watch`   |
+| Produktionsbuild einschließlich TypeScript       | `npm run build`        |
+| PWA-/Browser-Tests inklusive neutralem Testbuild | `npm run test:e2e`     |
 
 ESLint verwendet `eslint.config.js`: empfohlene JavaScript-/TypeScript-Regeln, Typimporte und die React-Regeln für Hook-Aufrufe und vollständige Abhängigkeiten. Quellcode, Tests und Konfigurationen werden geprüft; generierte Artefakte und private Daten bleiben ausgeschlossen. Compiler-spezifische React-Regeln sind nicht aktiviert. `npm run lint` muss ohne Fehler oder Warnungen durchlaufen. Automatische Korrekturen anschließend prüfen; Regeln nicht pauschal abschalten, um Befunde zu verdecken. `dist/` und `node_modules/` sind generiert und werden nicht manuell bearbeitet.
 
@@ -176,12 +181,12 @@ Commits verwenden **Conventional Commits** im Format `type(scope): kurze Beschre
 
 Abgeschlossene, geprüfte Änderungen anschließend auf den bestehenden Branch zum konfigurierten GitHub-Remote pushen. Die bestehende Nutzerfreigabe für reguläre Commits und Pushes gilt weiter; dafür nicht erneut nachfragen. Eine ausdrückliche Anweisung wie „nicht pushen“, ein Pausenwunsch oder ein abweichender Zielbranch hat Vorrang. Keine Historie umschreiben und keinen Force-Push ohne gesonderte ausdrückliche Freigabe. Bei fehlgeschlagenen Checks oder blockiertem Push den konkreten offenen Schritt melden und keinen erfolgreichen Abschluss behaupten.
 
-1. Betroffene Dateien, vorhandene Abstraktionen, README und `CODE_QUALITY.md` lesen; relevante Findings prüfen und Nutzeränderungen erhalten.
+1. Betroffene Dateien, vorhandene Abstraktionen, README und `CODE_QUALITY.md` lesen; bei Einrichtung oder betroffenen Nutzungsabläufen auch die relevanten Abschnitte in `STARTUP.md` und gegebenenfalls die Datenformat-Dokumentation lesen. Relevante Findings prüfen und Nutzeränderungen erhalten.
 2. Bei mindestens zwei klar getrennten Arbeitsschritten **vor Beginn der Implementierung eine kurze sichtbare To-do-Liste im Chat** erstellen. Für eine triviale Einzeländerung keine Liste.
 3. Normalerweise nur einen Punkt aktiv bearbeiten. Vor einem größeren Arbeitsschritt dessen Namen sichtbar nennen, beispielsweise `Aktuell: Forecast-Berechnung anpassen`.
 4. Sobald ein Punkt tatsächlich vollständig erledigt ist, die Liste sofort mit `[x]` aktualisieren. Keine vorzeitigen Abschlussmarkierungen. Bei Scope-Änderungen die Liste sichtbar anpassen.
 5. Änderungen gezielt umsetzen, passende Checks durchführen und Fehler behandeln. Task-Updates an sinnvollen Arbeitsschritten ausrichten, nicht an jedem Terminalbefehl oder jeder Dateiänderung.
-6. Neue Erkenntnisse und betroffene Findings in `CODE_QUALITY.md` nach den Pflegepflichten aktualisieren. Bei Änderungen an Nutzung, Setup, Datenstruktur oder Berechnungsregeln `README.md` und gegebenenfalls diese Datei aktualisieren.
+6. Neue Erkenntnisse und betroffene Findings in `CODE_QUALITY.md` nach den Pflegepflichten aktualisieren. `STARTUP.md` gemäß Prüf- und Pflegepflicht abgleichen; bei Datenformatänderungen zusätzlich `docs/STUDY_DATA_FORMAT.md`, bei geänderten Arbeits- oder Fachregeln diese Datei aktualisieren. README als kurzen Einstieg erhalten und nur Übersicht, Schnellstart oder Verweise anpassen.
 7. Nach erfolgreicher Validierung den Diff und die aufzunehmenden Dateien prüfen, mit Conventional Commits committen und regulär nach GitHub pushen, sofern keine abweichende Nutzeranweisung vorliegt. Push-Ergebnis und Synchronisation mit dem Remote prüfen.
 8. Abschließend kurz Änderungen, Validierung sowie Commit- und Push-Stand bestätigen; bei mehrstufigen Aufgaben erledigte Tasks und ausdrücklich noch offene Punkte nennen.
 

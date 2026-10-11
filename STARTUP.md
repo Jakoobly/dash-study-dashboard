@@ -1,0 +1,230 @@
+# Studyly einrichten und nutzen
+
+Diese Anleitung richtet sich an Menschen, die Studyly einrichten, personalisieren, nutzen oder weiterentwickeln möchten. Sie dient auch als Anleitung, wenn du das Projekt mit KI-Unterstützung aufsetzt. Die kurze Projektübersicht steht in [README.md](README.md); verbindliche Arbeitsregeln für KI-Agenten stehen in [AGENTS.md](AGENTS.md).
+
+Studyly läuft lokal ohne Backend, Datenbank oder Anmeldung. Die vier Analyseansichten heißen Overview, Module, Semester und Forecast; Einstellungen bündelt Import, Backup und Reset.
+
+- [Projekt herunterladen und starten](#projekt-herunterladen-und-starten)
+- [Eigene Daten und Studienstruktur](#eigene-daten)
+- [Datenformat](#datenformat-version-1)
+- [Lokale Speicherung](#lokale-speicherung)
+- [Backup und Zurücksetzen](#backup-und-zurücksetzen)
+- [Forecast](#forecast)
+- [Berechnungsregeln](#berechnungsregeln)
+- [PWA und Offline-Nutzung](#pwa-installieren-und-offline-nutzen)
+- [Datenschutz und Veröffentlichung](#github-vorlage-und-datenschutz)
+- [Entwicklung und Prüfungen](#entwicklung-und-prüfungen)
+
+## Projekt herunterladen und starten
+
+Voraussetzungen: Git sowie Node.js 22.22.2+ oder 24.15+ mit npm. Diese Node-Mindestversionen werden von den Client-Tests mit jsdom benötigt. Das bestehende Repository ist privat; zum Klonen benötigst du Zugriff darauf.
+
+1. Repository klonen oder eine vorhandene Kopie öffnen:
+
+   ```sh
+   git clone https://github.com/Jakoobly/uni-dashboard.git
+   cd uni-dashboard
+   ```
+
+2. Den Projektordner in VS Code öffnen, beispielsweise über **Datei → Ordner öffnen**. Alle folgenden Befehle im Terminal dieses Ordners ausführen.
+3. Abhängigkeiten anhand des eingecheckten Lockfiles installieren und den Entwicklungsserver starten:
+
+   ```sh
+   npm ci
+   npm run dev
+   ```
+
+Öffne die ausgegebene Adresse, normalerweise `http://127.0.0.1:5173`. In VS Code lässt sich die Adresse über „Simple Browser: Show“ öffnen. Den Server mit `Strg+C` im Terminal beenden; später genügt erneut `npm run dev`. Nach Änderungen am Lockfile, etwa durch `git pull`, die Abhängigkeiten erneut mit `npm ci` installieren. `npm install` ist für beabsichtigte Dependency-Änderungen vorgesehen. Für PWA-Installation und Offline-Prüfung verwende einen unterstützten externen Browser.
+
+Falls PowerShell `npm.ps1` blockiert, verwende `npm.cmd ci` und `npm.cmd run dev`; entsprechend gilt das für die weiteren npm-Befehle. Eine Änderung der Ausführungsrichtlinie ist nicht nötig.
+
+## Eigene Daten
+
+Ein neuer Checkout enthält neutrale, absichtlich unvollständige Beispiele in [modules.example.ts](src/data/modules.example.ts) und [studyConfig.example.ts](src/data/studyConfig.example.ts). Sie sind keine echte Leistungsliste. Fehlende ECTS werden sichtbar ausgewiesen; die App erfindet dafür keine Leistungen.
+
+Die Standarddatenquelle lädt diese Beispiele direkt. Zusätzliche Weiterleitungsdateien `modules.ts` und `studyConfig.ts` sind nicht erforderlich. Deine eigenen lokalen Standards gehören in `study-data.local.json`; ein gespeicherter Browserstand hat weiterhin Vorrang.
+
+### An den eigenen Studiengang anpassen
+
+Profil, Gesamt-ECTS, Regelstudienzeit, persönliche Semesterplanung und Zielnote sind konfigurierbar. **Die Hauptbereiche sind frei wählbar:** In `ectsStructure` stehen ihre Namen als Schlüssel und ihre nicht negativen ECTS-Ziele als Werte. Du brauchst weder genau fünf Bereiche noch ein Abschlussprojekt oder eine Bachelorarbeit. Beispielsweise kann ein Studium mit 120 ECTS so gegliedert sein:
+
+```json
+"ectsStructure": {
+  "Fachmodule": 60,
+  "Laborpraktika": 30,
+  "Masterarbeit": 30
+}
+```
+
+Die Summe muss `totalEcts` ergeben. Jede Leistung erhält unter `category` exakt einen der konfigurierten Schlüssel, beispielsweise `"category": "Laborpraktika"`. Filter, Tabellen, Datenabdeckung und Zielrechnung verwenden diese Konfiguration. Nicht benötigte Bereiche können entfallen; ein Ziel von `0` ist ebenfalls erlaubt. Die bisherigen Schlüssel `compulsory`, `elective`, `freeElective`, `project`, `thesis` bleiben gültig und behalten ihre deutschen Anzeigenamen. Eigene Schlüssel werden direkt angezeigt. Zum Umbenennen eines Bereichs auch die `category`-Zuordnungen seiner Leistungen anpassen; deren stabile Modul-IDs bleiben erhalten.
+
+Modulname, Code, ECTS, tatsächliche Note, Prüfungsform, Semester und Bereich sind individuell festlegbar. Status (`planned`, `current`, `passed`, `failed`) und Benotungsart (`graded`, `ungraded`, `unknown`) behalten definierte Zustände, damit Fortschritt und Noten eindeutig berechnet werden. Besondere Prüfungsregeln sind weiterhin separat zu klären. Module werden derzeit über JSON gepflegt; Hinzufügen, Bearbeiten und Entfernen über die Oberfläche ist ein gewünschter späterer Ausbauschritt und noch nicht implementiert.
+
+**`compulsoryStructure` ist optional.** Wenn du keine Unterteilung des Pflichtbereichs benötigst, das Feld ganz weglassen. Die öffentlichen Beispiele verwenden keine Pflichtunterbereiche. Du kannst eigene Unterbereiche mit ihren Namen als Schlüssel ergänzen, beispielsweise bei einem Pflichtziel von 96 ECTS:
+
+```json
+"compulsoryStructure": {
+  "Mathematische Grundlagen": 24,
+  "Fachliche Grundlagen": 48,
+  "Vertiefung": 24
+}
+```
+
+Die Namen dürfen nicht leer sein; die nicht negativen ECTS-Ziele müssen zusammen das Ziel des zugeordneten Hauptbereichs ergeben. Bestehende Dateien verwenden dafür weiterhin `ectsStructure.compulsory`. Für einen selbst benannten Hauptbereich optional `"compulsoryCategory": "Fachmodule"` ergänzen; dieser Schlüssel muss in `ectsStructure` vorhanden sein. Die Namen `compulsoryStructure`, `compulsoryCategory` und `compulsoryArea` bleiben aus Kompatibilitätsgründen bestehen, die Zuordnung kann aber auf einen frei benannten Bereich zeigen. Eine Leistung kann optional `"compulsoryArea": "Mathematische Grundlagen"` erhalten. Bei vorhandener Unterstruktur muss dieser Name exakt einem ihrer Schlüssel entsprechen. Ohne Unterstruktur bleibt eine solche Textzuordnung zulässig, es gibt dafür aber keine Bereichsziele. Die Unterteilung verändert weder Notengewichtung noch Forecast oder Abschlussfreigabe; dafür werden weiterhin die Hauptbereiche verwendet.
+
+Bestehende Version-1-Dateien bleiben gültig. Die bisherigen Schlüssel `economics`, `computerScience`, `informationSystems`, `dataScience` und `socialSciences` behalten zur Kompatibilität ihre deutschen Anzeigenamen; eigene Schlüssel werden direkt als Namen angezeigt. Es erfolgt keine automatische Ergänzung oder Umbenennung deiner Daten. Die Personalisierung erfolgt weiterhin über JSON-Import oder die private lokale Standarddatei.
+
+### Variante A: JSON importieren
+
+1. Ein JSON-Dokument in Version 1 erstellen oder ein vorhandenes Studyly-Backup verwenden.
+2. Unter **Einstellungen → Studiendaten importieren** die Datei auswählen.
+3. Validierung und Vorschau prüfen. Erst **Diese Studiendaten übernehmen** ersetzt den aktuellen Stand.
+
+Abbrechen, Lesefehler und ungültige Dateien verändern keine Daten. Nach Übernahme aktualisieren sich Profil, GPA, ECTS, Semester und alle Forecast-Modelle gemeinsam. Der neue Stand wird im Browser gespeichert.
+
+### Variante B: Eigene Kopie der Vorlagen anpassen
+
+Die beiden `.example.ts`-Dateien zeigen Profil- und Leistungsfelder. Für eigene lokale Standards dieselbe Struktur in **`src/data/study-data.local.json`** mit den drei Wurzelfeldern `version`, `studyConfig` und `modules` übernehmen. Einen passenden Ausgangspunkt erhältst du auch, indem du die Beispieldaten im Dashboard exportierst und diese JSON-Datei unter dem genannten lokalen Pfad ablegst. Anschließend Name, Studienziele und Leistungen dort anpassen; JSON-Zahlen verwenden einen Dezimalpunkt.
+
+Die lokale Datei wird beim nächsten Start beziehungsweise Build validiert geladen. Fehlerhafte lokale Standards werden ausdrücklich gemeldet und nicht still korrigiert. Öffentliche Beispiele nur mit neutralen Werten pflegen; persönliche Leistungen gehören in die ignorierte Datei oder in einen Import.
+
+Die Startreihenfolge ist:
+
+1. Gültige Studiendaten aus dem Browser-Speicher.
+2. Eigene lokale Standarddatei, falls vorhanden.
+3. Öffentliche Beispieldaten.
+
+Ein bereits gespeicherter Browserstand hat Vorrang vor Dateiänderungen. Zum Übernehmen eines neuen Standes die Datei importieren. Nach einem bestätigten Reset werden die aktuellen Standards geladen.
+
+## Datenformat Version 1
+
+Ein Backup enthält ausschließlich:
+
+| Feld          | Bedeutung                                                                                                   |
+| ------------- | ----------------------------------------------------------------------------------------------------------- |
+| `version`     | Zahl `1`                                                                                                    |
+| `studyConfig` | Vollständiges Profil, ECTS-Struktur, Regelstudienzeit, persönliche Planung, aktuelles Semester und Zielnote |
+| `modules`     | Leistungen mit stabilen eindeutigen IDs                                                                     |
+
+Eine Leistung braucht `id`, `name`, positive `ects`, `category`, `status` und `grading`. Optional sind `code`, `grade`, `semester`, `compulsoryArea` und `examType`. Unbekannte optionale Werte auslassen, nicht als `null` speichern. Unbekannte Felder und nicht unterstützte Versionen werden zurückgewiesen. Eine unvollständige Leistungsliste ist erlaubt.
+
+**Fehlende Note ist nicht gleich unbenotet.** `graded` bezeichnet eine benotete Leistung, auch solange die Note fehlt; `ungraded` eine dauerhaft unbenotete Leistung; `unknown` eine noch ungeklärte Benotung. Unbenotete und ungeklärte Leistungen dürfen kein `grade`-Feld haben. Bekannte Semester sind positive ganze Zahlen und können über die geplante Studiendauer hinausgehen.
+
+Die vollständigen Feld- und Validierungsregeln stehen in [STUDY_DATA_FORMAT.md](docs/STUDY_DATA_FORMAT.md); die TypeScript-Typen in [study.ts](src/types/study.ts).
+
+## Lokale Speicherung
+
+Alle Studiendaten werden lokal auf diesem Gerät gespeichert. Die App verwendet zwei getrennte `localStorage`-Schlüssel:
+
+| Schlüssel               | Inhalt                                                |
+| ----------------------- | ----------------------------------------------------- |
+| `studyly.study-data.v1` | Validiertes Studienprofil und Leistungen              |
+| `studyly.forecast.v1`   | Aktuelle manuelle Notenannahmen und Szenario-Zielnote |
+
+Änderungen am Szenario werden automatisch gespeichert. Nach einem Datenwechsel bleiben Annahmen für weiterhin offene benotete IDs erhalten; neue IDs erhalten illustrative Defaults, entfernte oder abgeschlossene IDs entfallen. Das Ziel wird aus dem neuen Profil übernommen.
+
+Speicher gilt je Browser und Adresse einschließlich Port. `localhost`, `127.0.0.1`, Entwicklungs- und Preview-Port sowie die VS-Code-Vorschau können getrennte Speicher haben. Das Löschen von Browserdaten entfernt gespeicherte Stände; private Sitzungen können sie beim Schließen verwerfen. Es gibt keine Synchronisation zwischen Geräten.
+
+Speicherfehler werden angezeigt; Berechnungen bleiben im Arbeitsspeicher nutzbar. Ungültige gespeicherte Studiendaten führen zu einem Standard-Fallback, ohne den alten Speicher automatisch zu überschreiben. Eine ungültige manuelle Zielnote überschreibt kein gültiges gespeichertes Szenario.
+
+## Backup und Zurücksetzen
+
+**Einstellungen → Studiendaten exportieren** startet den Download einer JSON-Datei mit Datum im Namen, beispielsweise `study-dashboard-2026-10-10.json`. Export und erneuter Import erhalten semantisch denselben Studienstand. Backups enthalten keine manuellen Forecast-Annahmen, Filter oder Simulationsergebnisse; das Szenario bleibt separat im Browser gespeichert. Backups regelmäßig außerhalb des Repositorys aufbewahren.
+
+**Daten zurücksetzen** verlangt eine zweite Bestätigung und entfernt nur die beiden Studyly-Speicherstände. Anschließend werden Standarddaten und Standardannahmen geladen. Andere Browserdaten bleiben erhalten. Der Studiendatenspeicher bleibt bis zur nächsten Übernahme leer; das Standard-Szenario wird wieder automatisch gespeichert. Die lokale Standarddatei wird nicht gelöscht. Bei einem Speicherfehler bleibt der geladene Stand erhalten und die App meldet, dass der Reset nicht vollständig gelungen ist.
+
+## Forecast
+
+| Modell / Analyse   | Datenbasis und Bedeutung                                                                                 |
+| ------------------ | -------------------------------------------------------------------------------------------------------- |
+| Manuelles Szenario | Tatsächliche Noten plus gewählte Annahmen für offene benotete Leistungen                                 |
+| Aktueller GPA      | ECTS-gewichtete gültige tatsächliche Noten                                                               |
+| Letzte Semester    | Gemeinsamer ECTS-gewichteter Schnitt der letzten zwei vergangenen Semester mit Noten                     |
+| Monte Carlo        | 10.000 unabhängige Ziehungen aus der historischen Modulnotenverteilung, gewichtet mit tatsächlichen ECTS |
+| Notensensitivität  | GPA-Änderung durch Hinzufügen genau einer ausgewählten offenen benoteten Leistung                        |
+
+Der Modellvergleich zeigt manuelles Szenario, aktuellen Schnitt, letzte Semester und Monte-Carlo-Median. Die Modelle haben unterschiedliche Bezugsgrößen und werden nicht zu einem Score vermischt. Der Notenverlauf bleibt in Overview, der ECTS-Verlauf auf der Semesterseite. Monte Carlo zeigt Mittelwert, Median, Quantile und den Modellanteil mit Schnitt höchstens der Profilzielnote; dieser Anteil ist keine zugesicherte Wahrscheinlichkeit deiner tatsächlichen Abschlussnote. Unter sechs vorhandenen Noten findet keine Simulation statt; bei sechs bis neun erscheint ein Hinweis auf die geringe Basis.
+
+Die qualitative Datenbasis zählt gültige tatsächliche Noten: unter 6 sehr gering, 6–9 gering, 10–14 brauchbar, 15–20 gut, ab 21 sehr gut. Sie ist kein statistisches Konfidenzniveau. Die anfänglichen 1,3-/1,7-Annahmen sind illustrative Defaults. Best Case verwendet 1,0, Worst Case 4,0, Realistisch die gewählten Annahmen auf derselben Leistungsbasis.
+
+## Berechnungsregeln
+
+- GPA: `Summe(Note × ECTS) / Summe(benotete ECTS)`. Gültige tatsächliche Noten liegen zwischen 1,0 und 5,0 und zählen unabhängig vom Status. Ohne Noten bleibt der GPA leer; intern wird nicht gerundet.
+- Benotung und Status sind getrennt: Unbenotete bestandene Leistungen liefern ECTS, aber keinen GPA-Einfluss. Nur Status `passed` zählt als abgeschlossener ECTS-Fortschritt.
+- Forecast simuliert ausschließlich offene `current`-/`planned`-Leistungen mit `grading: 'graded'` ohne gültige tatsächliche Note. Annahmen stammen aus den erlaubten Optionen 1,0–4,0; echte Noten bleiben unverändert.
+- Zielrechner: `(Zielnote × (benotete ECTS + offene benotete ECTS) − GPA × benotete ECTS) / offene benotete ECTS`. Unbenotete Rest-ECTS gehören nicht in diesen Nenner.
+- Eine vollständige Abschluss-/Zielrechnung braucht vollständige Bereichsabdeckung und geklärte Benotungen. Sonst zeigt die App eine Prognose der erfassten Noten und benennt fehlende Daten.
+- ECTS nach Status verwendet den gesamten Studienumfang; fehlende Erfassung erscheint separat. Ganze Anzeigeprozente werden gemeinsam auf 100 % abgestimmt. Übererfassung wird ausdrücklich ausgewiesen.
+- `plannedSemesters` steuert persönliche Planung, Fortschritt und Planwerte; `regularSemesters` bleibt eine getrennte Profilangabe. Spätere tatsächliche Semester werden nicht abgeschnitten.
+- Semester-GPA ist ECTS-gewichtet; „Ø Semesterschnitt“ ist der arithmetische Mittelwert der benoteten Semesterschnitte. Der ECTS-Verlauf zählt bestandene Leistungen. Unbekannte Semester werden für zeitliche Notenanalysen nicht geraten.
+- Einzelmodul-Einflüsse sind nicht addierbar. Abschlussprojekt und Bachelorarbeit behalten ihre tatsächlichen ECTS; es gibt keine Annahme, dass jede Leistung sechs ECTS umfasst.
+
+Diese allgemeinen Berechnungen ersetzen keine offizielle Prüfungsordnung. Besondere Regeln für Fehlversuche, Wiederholungen, Ausschlüsse und abweichende Gewichtung werden nicht automatisch angenommen.
+
+## PWA installieren und offline nutzen
+
+```sh
+npm run build
+npm run preview
+```
+
+Öffne die Preview-Adresse, normalerweise `http://127.0.0.1:4173`, in einem unterstützten Browser wie Edge oder Chrome. Über dessen Installationsmenü lässt sich Studyly als App mit eigenem Fenster installieren. Verknüpfungen hängen vom Browser und Betriebssystem ab. Die PWA ist im Produktionsstand aktiv; der Entwicklungsserver registriert keinen Service Worker. Für andere Rechner ist HTTPS erforderlich.
+
+Nach dem ersten vollständigen Online-Aufruf erscheint **Studyly ist jetzt offline verfügbar**. Danach startet die gecachte Kernanwendung auch ohne Verbindung. Ein Erstaufruf ohne zuvor aufgebauten Cache funktioniert nicht. Der lokale Server wird für den ersten Aufruf und zum Laden neuer Builds benötigt; Preview ist kein dauerhaft betriebener Hosting-Dienst.
+
+Neue Builds erhalten einen Hinweis mit **Jetzt aktualisieren** und **Später**. Die App prüft auch stündlich und nach Rückkehr der Verbindung auf Updates. Bei Aktivierung werden veraltete Caches bereinigt; Studiendaten bleiben im separaten Browser-Speicher. Öffentliche Server sollten `sw.js` und `index.html` mit Revalidierung statt dauerhaftem Cache ausliefern.
+
+Manifest und Service Worker entstehen beim Build. Icons liegen in `public/icons/icon-192.png` und `public/icons/icon-512.png`, abgeleitet vom Blattmotiv in `public/favicon.svg`. Theme-Farbe: `#5A738E`, Hintergrund: `#F4F5F6`. Es gibt keine Electron-/Tauri-Runtime.
+
+## GitHub-Vorlage und Datenschutz
+
+Das bestehende Repository bleibt derzeit **privat**. Ein neuer Checkout startet mit Beispieldaten; persönliche lokale Standards und `study-dashboard-*.json`-Backups sind Git-ignoriert. Frühere Commits enthalten weiterhin persönliche Daten. **Vor einer Veröffentlichung muss die Historie separat geprüft und nach ausdrücklicher Freigabe bereinigt werden.** `.gitignore` entfernt keine alten Commits.
+
+**Ein Build mit `src/data/study-data.local.json` enthält deren Daten. Solche Builds nicht öffentlich hochladen.** Öffentliche Builds in einem sauberen Checkout ohne private Datei erstellen; eigene Daten anschließend über die lokale Importfunktion laden.
+
+Studyly sendet keine Studiendaten an externe Dienste. Es gibt keine Cloud, Analyse-Uploads, Anmeldung, AI oder Hochschul-API. Schrift, Icons und Anwendungscode werden lokal ausgeliefert. Installation der Entwicklungsabhängigkeiten benötigt einen Paketdownload; ein gehosteter App-Aufruf und Updates laden Code vom jeweiligen Server. Browser-Speicher ist keine verschlüsselte Datensicherung; JSON-Backups entsprechend privat aufbewahren.
+
+## Entwicklung und Prüfungen
+
+React 19, striktes TypeScript, Vite 7, Tailwind CSS 4, Recharts 3 und Lucide React. Daten fließen aus dem gemeinsamen `StudyDataProvider` zu reinen Berechnungen, Hooks und Ansichten. Keine zusätzliche Routing- oder State-Bibliothek ist erforderlich.
+
+| Zweck                                 | Befehl                 |
+| ------------------------------------- | ---------------------- |
+| TypeScript                            | `npm run typecheck`    |
+| ESLint                                | `npm run lint`         |
+| Automatische Lint-Korrekturen         | `npm run lint:fix`     |
+| Code formatieren                      | `npm run format`       |
+| Formatierung prüfen                   | `npm run format:check` |
+| Unit-/Client-Tests                    | `npm test`             |
+| Test-Watch-Modus                      | `npm run test:watch`   |
+| Produktionsbuild                      | `npm run build`        |
+| Gebauten Stand ansehen                | `npm run preview`      |
+| Neutralen Browser-Testbuild erstellen | `npm run build:e2e`    |
+| Browser-Tests inklusive Testbuild     | `npm run test:e2e`     |
+
+ESLint prüft Quellcode, Tests und Konfigurationen mit empfohlenen JavaScript-/TypeScript-Regeln, Typimporten und React-Hook-Regeln. Die Flat Config in `eslint.config.js` folgt dem [typescript-eslint-Setup](https://typescript-eslint.io/getting-started/). Fehler und Warnungen lassen `npm run lint` fehlschlagen; `lint:fix` wendet verfügbare automatische Korrekturen an. Generierte Dateien und private Daten werden nicht geprüft. TypeScript und Tests bleiben zusätzliche eigenständige Prüfungen.
+
+Prettier formatiert TypeScript, TSX, CSS und Konfigurationen einheitlich mit zwei Leerzeichen und einer Richtbreite von 100 Zeichen. Die Einstellungen stehen in `.prettierrc.json`; bewusst mehrzeilig geschriebene Objekte bleiben durch [`objectWrap: preserve`](https://prettier.io/docs/options#object-wrap) mehrzeilig. Private Daten, Backups, Build-/Testergebnisse und das generierte Lockfile sind in `.prettierignore` ausgeschlossen. Für Formatierung beim Speichern in VS Code die empfohlene Erweiterung **Prettier – Code formatter** (`esbenp.prettier-vscode`) installieren, falls sie fehlt; die Workspace-Einstellungen aktivieren sie bereits.
+
+Vitest prüft Rechenlogik, Validierung und React-Abläufe; jsdom-Tests führen Effects und Speicherinteraktionen aus. Playwright prüft Manifest, Icons, tatsächlichen Offline-Start, alle Ansichten, Forecast-Modelle sowie Import, Export, Persistenz und Reset in isolierten Browser-Kontexten. `npm run test:e2e` benötigt installiertes Microsoft Edge, verwendet exklusiv Port 4175 und beendet seinen Testserver anschließend. Es baut neutrale Standards ohne private Daten nach `dist-e2e/`; Browserprojekte sind in `playwright.config.ts` konfiguriert. Die Ergebnisse der abschließenden Prüfung stehen in [REGRESSION_CHECK.md](docs/REGRESSION_CHECK.md).
+
+```text
+src/
+├── components/   # Karten, Charts, Layout, Forecast und Datenverwaltung
+├── context/      # Gemeinsame reaktive StudyData-Quelle
+├── data/         # Öffentliche Vorlagen; private lokale JSON-Datei ignoriert
+├── hooks/        # Abgeleitete Kennzahlen und Szenario-State
+├── pages/        # Overview, Module, Semester, Forecast und Einstellungen
+├── types/        # Studienmodell und versioniertes Datenformat
+├── utils/        # Reine Berechnungen, Validierung und Speicherung
+├── App.tsx       # Hash-Navigation, Suche und gemeinsames Szenario
+├── main.tsx      # React-Einstieg und PWA-Status
+└── styles.css    # Design-Tokens, Layout und responsive Darstellung
+tests/
+├── unit/        # Komponenten, Context, Hooks, Seiten und Utilities
+├── e2e/         # Tests im echten Browser
+└── fixtures/    # Gemeinsame synthetische Testdaten
+public/          # Favicon und PWA-Icons
+```
+
+Wenn du mit einem KI-Agenten arbeitest, verweise für Einrichtung und Nutzung auf diese Anleitung und für dessen Arbeitsablauf auf [AGENTS.md](AGENTS.md). Technische Befunde und Gegenmaßnahmen stehen in [CODE_QUALITY.md](CODE_QUALITY.md). Die ursprüngliche Architekturanalyse und Erweiterungsplanung liegt in [FORECAST_ARCHITECTURE.md](docs/FORECAST_ARCHITECTURE.md); die dortigen Planungs- und Prüfergebnisse sind historische Dokumentation.
