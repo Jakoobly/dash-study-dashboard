@@ -166,13 +166,20 @@ Nach Codeänderungen Prettier-Check, ESLint, relevante Tests und TypeScript ausf
 
 ## Arbeitsablauf und sichtbares Task-Tracking
 
+**Verbindliche Reihenfolge für Änderungen und Features: Planung → Implementierung → Tests/Validierung → Commit → GitHub-Push.** Den Umfang und die passenden Prüfungen vor der Umsetzung festlegen. Neue Tests gehören gemäß Testpflicht zur Implementierung; vor dem Commit müssen die erforderlichen Checks erfolgreich sein. Für reine Dokumentationsänderungen genügt der oben beschriebene Inhalts-, Pfad- und Script-Abgleich.
+
+Commits verwenden **Conventional Commits** im Format `type(scope): kurze Beschreibung`; der Scope ist optional. Passende Typen sind beispielsweise `feat`, `fix`, `refactor`, `test`, `docs` und `chore`, etwa `feat(forecast): persist grade assumptions` oder `docs: clarify contribution workflow`. Zusammengehörige Änderungen gezielt committen; fremde Nutzeränderungen, private Daten und generierte Dateien nicht aufnehmen.
+
+Abgeschlossene, geprüfte Änderungen anschließend auf den bestehenden Branch zum konfigurierten GitHub-Remote pushen. Die bestehende Nutzerfreigabe für reguläre Commits und Pushes gilt weiter; dafür nicht erneut nachfragen. Eine ausdrückliche Anweisung wie „nicht pushen“, ein Pausenwunsch oder ein abweichender Zielbranch hat Vorrang. Keine Historie umschreiben und keinen Force-Push ohne gesonderte ausdrückliche Freigabe. Bei fehlgeschlagenen Checks oder blockiertem Push den konkreten offenen Schritt melden und keinen erfolgreichen Abschluss behaupten.
+
 1. Betroffene Dateien, vorhandene Abstraktionen, README und `CODE_QUALITY.md` lesen; relevante Findings prüfen und Nutzeränderungen erhalten.
 2. Bei mindestens zwei klar getrennten Arbeitsschritten **vor Beginn der Implementierung eine kurze sichtbare To-do-Liste im Chat** erstellen. Für eine triviale Einzeländerung keine Liste.
 3. Normalerweise nur einen Punkt aktiv bearbeiten. Vor einem größeren Arbeitsschritt dessen Namen sichtbar nennen, beispielsweise `Aktuell: Forecast-Berechnung anpassen`.
 4. Sobald ein Punkt tatsächlich vollständig erledigt ist, die Liste sofort mit `[x]` aktualisieren. Keine vorzeitigen Abschlussmarkierungen. Bei Scope-Änderungen die Liste sichtbar anpassen.
 5. Änderungen gezielt umsetzen, passende Checks durchführen und Fehler behandeln. Task-Updates an sinnvollen Arbeitsschritten ausrichten, nicht an jedem Terminalbefehl oder jeder Dateiänderung.
 6. Neue Erkenntnisse und betroffene Findings in `CODE_QUALITY.md` nach den Pflegepflichten aktualisieren. Bei Änderungen an Nutzung, Setup, Datenstruktur oder Berechnungsregeln `README.md` und gegebenenfalls diese Datei aktualisieren.
-7. Abschließend kurz Änderungen und Validierung bestätigen; bei mehrstufigen Aufgaben erledigte Tasks und ausdrücklich noch offene Punkte nennen.
+7. Nach erfolgreicher Validierung den Diff und die aufzunehmenden Dateien prüfen, mit Conventional Commits committen und regulär nach GitHub pushen, sofern keine abweichende Nutzeranweisung vorliegt. Push-Ergebnis und Synchronisation mit dem Remote prüfen.
+8. Abschließend kurz Änderungen, Validierung sowie Commit- und Push-Stand bestätigen; bei mehrstufigen Aufgaben erledigte Tasks und ausdrücklich noch offene Punkte nennen.
 
 Beispiel für die sichtbare Liste:
 
