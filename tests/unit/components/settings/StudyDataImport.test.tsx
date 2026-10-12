@@ -62,6 +62,31 @@ async function click(text: string) {
 }
 
 describe('Bestätigter Studiendatenimport', () => {
+  it('öffnet die verborgene Dateiauswahl über einen echten Aktionsbutton', async () => {
+    const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const openPicker = vi.spyOn(input, 'click');
+    const button = container.querySelector<HTMLButtonElement>('button')!;
+    expect(input.hidden).toBe(true);
+    expect(button.type).toBe('button');
+    await click('JSON-Datei auswählen');
+    expect(openPicker).toHaveBeenCalledOnce();
+    expect(source.data.studyConfig.studentName).toBe('Testperson');
+    expect(readStudyDataFile).not.toHaveBeenCalled();
+    openPicker.mockRestore();
+  });
+  it('zeigt den Dateinamen separat und entfernt ihn nach Abbrechen oder Übernahme', async () => {
+    vi.mocked(readStudyDataFile).mockResolvedValue(
+      JSON.stringify(createStudyDataDocument(createTestStudyData())),
+    );
+    await selectFile();
+    expect(container.textContent).toContain('Ausgewählte Datei: test.json');
+    await click('Abbrechen');
+    expect(container.textContent).not.toContain('Ausgewählte Datei:');
+    await selectFile();
+    await click('Diese Studiendaten übernehmen');
+    expect(container.textContent).not.toContain('Ausgewählte Datei:');
+    expect(container.textContent).toContain('Studiendaten übernommen');
+  });
   it('zeigt eine Vorschau und aktualisiert Berechnungen erst nach ausdrücklicher Übernahme', async () => {
     const next = createTestStudyData();
     next.studyConfig.studentName = 'Import-Testperson';

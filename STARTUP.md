@@ -104,7 +104,7 @@ Offene Forecast-Annahmen bleiben bei unveränderten IDs erhalten. Neue offene be
 ### Variante A: JSON importieren
 
 1. Ein JSON-Dokument in Version 1 erstellen oder ein vorhandenes Studyly-Backup verwenden.
-2. Unter **Einstellungen → Studiendaten importieren** die Datei auswählen.
+2. Unter **Einstellungen → Studiendaten importieren → JSON-Datei auswählen** die Datei auswählen. Der Dateiname erscheint unter dem Button; die Auswahl übernimmt noch keine Daten.
 3. Validierung und Vorschau prüfen. Erst **Diese Studiendaten übernehmen** ersetzt den aktuellen Stand.
 
 Abbrechen, Lesefehler und ungültige Dateien verändern keine Daten. Nach Übernahme aktualisieren sich Profil, GPA, ECTS, Semester und alle Forecast-Modelle gemeinsam. Der neue Stand wird im Browser gespeichert.

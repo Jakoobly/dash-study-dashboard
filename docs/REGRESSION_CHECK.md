@@ -1,5 +1,11 @@
 # Abschließende Regression-Prüfung
 
+## Einheitliche Import-Buttons am 13.10.2026
+
+„Daten übernehmen“ verwendet für die Dateiauswahl jetzt einen echten Button mit denselben `secondary-button`-/`data-actions`-Klassen wie „Backup und Neustart“. Der native Dateiinput ist verborgen; der gewählte Dateiname wird separat mit Umbruch angezeigt. Übernehmen und Abbrechen sind ausdrücklich `type="button"`; beide leeren die Dateinamenanzeige. Validierung und ausdrückliche Datenübernahme bleiben erhalten.
+
+Erfolgreich: alle sechs Import-Client-Tests einschließlich zweier neuer Fälle sowie die 15 bestehenden Edge-Tests. Der neue Edge-Test bestand nach Korrektur seiner Ereignisabfrage zweimal: Dateiauswahl per Enter und Leertaste, gleiche berechnete Button-Stile wie beim Export, Vorschau/Abbruch und langer Dateiname ohne Überlauf bei 1440 und 390 Pixeln. Der erste Lauf wartete vergeblich auf das Filechooser-Ereignis; die Abfrage wird nun vor Fokussierung und Fokusprüfung eingerichtet. Initiale Desktopansicht sowie Vorschau auf Desktop und schmalem Viewport visuell geprüft. TypeScript, ESLint, Formatcheck und neutraler Produktions-/PWA-Build erfolgreich. Private lokale Daten und Backups bleiben unverändert und ignoriert; neues Finding CQ-029 dokumentiert die native Dateiauswahl.
+
 ## Bearbeitbares Studienprofil und Semesterplanung am 12.10.2026
 
 Das Profil bietet ein Formular für Anzeigename, Studiengang, Abschluss, Hochschule, Regelstudienzeit, geplante Studiendauer, aktuelles Semester und Zielnote. Die acht Felder verwenden die bestehende StudyData-Validierung und gemeinsame Zahlenprüfung. Semester sind positive ganze Zahlen; die Profilzielnote liegt zwischen 1,0 und 4,0. Ein aktuelles Semester oberhalb der Planung bleibt zulässig. Leistungen, Modul-IDs, Semesterzuordnungen, Gesamt-ECTS und Bereichsstrukturen bleiben erhalten. Ein zwischenzeitlicher Datenwechsel sperrt den alten Entwurf. Speichern aktualisiert Analysen, Header, Browser-Persistenz und Profilziel im Forecast; offene Annahmen bleiben erhalten. JSON-Dateischreiben bleibt eine separate ausdrückliche Aktion.

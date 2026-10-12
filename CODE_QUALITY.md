@@ -32,6 +32,16 @@ Neue Einträge verwenden dieses Format:
 
 ## Findings
 
+### CQ-029 – Native Dateiauswahl passt nicht automatisch zum Button-Stil
+
+- Erfasst / aktualisiert: 2026-10-13 / 2026-10-13
+- Status: Behoben
+- Betroffene Stellen: `src/components/settings/StudyDataImport.tsx`, `src/styles.css`.
+- Beobachtung / Beleg: „Daten übernehmen“ verwendete ein Textlabel mit sichtbarem `input[type="file"]`; „Backup und Neustart“ verwendet echte Buttons mit `secondary-button` und `data-actions`. Die native Dateiauswahl hatte dadurch eine andere Darstellung und einen zweiten browserabhängigen Auswahltext.
+- Auswirkung: Die Aktionen wirken uneinheitlich; das Dateifeld wird vom Browser anders als die übrigen Buttons dargestellt.
+- Gegenmaßnahme / nächster Schritt: Einen echten `type="button"` mit denselben bestehenden Klassen verwenden und darüber das verborgene Dateifeld öffnen. Gewählten Dateinamen separat anzeigen und lange Namen umbrechen. Dateiauswahl und validierte Übernahme weiterhin trennen; bei Abbrechen oder Übernahme die Dateinamenanzeige leeren. Das Dateifeld selbst zurücksetzen, damit dieselbe Datei erneut gewählt werden kann.
+- Prüfung: Alle sechs Import-Client-Tests erfolgreich, darunter zwei neue Fälle für Button-Auslösung, ausbleibende Datenänderung vor Auswahl und Dateinamenanzeige einschließlich Abbrechen/Übernahme. Die 15 bestehenden Edge-Tests bestanden; der neue Edge-Test bestand nach Korrektur seiner Ereignisabfrage zweimal. Er prüft reale Filechooser-Ereignisse durch Enter/Leertaste, gleiche Button-Darstellung wie beim Export und lange Dateinamen ohne Seitenüberlauf bei 1440 und 390 Pixeln. Desktop- und schmale Aufnahmen visuell geprüft. Beim ersten Lauf wartete der neue Test vergeblich auf das Filechooser-Ereignis; die Abfrage wird jetzt vor Fokussierung und Fokusprüfung eingerichtet. Ergebnisse stehen in [REGRESSION_CHECK.md](docs/REGRESSION_CHECK.md).
+
 ### CQ-028 – Synonyme vor dem Zusammenführen von Prüfungsform-Vorschlägen vereinheitlichen
 
 - Erfasst / aktualisiert: 2026-10-12 / 2026-10-12

@@ -1917,15 +1917,8 @@ button:disabled {
 .data-management-section h3 {
   font-size: 16px;
 }
-.file-label {
-  display: grid;
-  gap: 8px;
-  margin-top: 15px;
-  color: #5a738e;
-}
-.file-label input {
-  max-width: 100%;
-  font-size: 12px;
+.import-file-name {
+  overflow-wrap: anywhere;
 }
 .import-preview {
   margin-top: 15px;

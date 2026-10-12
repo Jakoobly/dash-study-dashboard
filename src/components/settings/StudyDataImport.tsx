@@ -12,6 +12,8 @@ export function StudyDataImport() {
   const [errors, setErrors] = useState<string[]>([]);
   const [reading, setReading] = useState(false);
   const [message, setMessage] = useState('');
+  const [fileName, setFileName] = useState('');
+  const fileInput = useRef<HTMLInputElement>(null);
   const requestId = useRef(0);
   useEffect(
     () => () => {
@@ -27,6 +29,7 @@ export function StudyDataImport() {
     setCandidate(null);
     setErrors([]);
     setMessage('');
+    setFileName(file?.name ?? '');
     setReading(!!file);
     if (!file) return;
     try {
@@ -47,6 +50,7 @@ export function StudyDataImport() {
     if (!candidate) return;
     replaceData({ studyConfig: candidate.studyConfig, modules: candidate.modules });
     setCandidate(null);
+    setFileName('');
     setMessage('Studiendaten übernommen. Alle Ansichten wurden aktualisiert.');
   }
 
@@ -57,15 +61,24 @@ export function StudyDataImport() {
         Wähle eine JSON-Datei im Datenformat Version 1. Deine bisherigen Daten werden erst nach
         deiner Bestätigung ersetzt.
       </p>
-      <label className="file-label">
-        JSON-Datei auswählen
-        <input
-          type="file"
-          accept=".json,application/json"
-          aria-label="Studiendaten-Datei auswählen"
-          onChange={selectFile}
-        />
-      </label>
+      <div className="data-actions">
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={() => fileInput.current?.click()}
+        >
+          JSON-Datei auswählen
+        </button>
+      </div>
+      <input
+        ref={fileInput}
+        type="file"
+        accept=".json,application/json"
+        aria-label="Studiendaten-Datei auswählen"
+        hidden
+        onChange={selectFile}
+      />
+      {fileName && <p className="footnote import-file-name">Ausgewählte Datei: {fileName}</p>}
       {reading && (
         <p role="status" className="footnote">
           Datei wird gelesen und geprüft …
@@ -98,10 +111,17 @@ export function StudyDataImport() {
             Die Übernahme ersetzt dein aktuelles Studienprofil und deine gesamte Leistungsliste.
           </p>
           <div className="data-actions">
-            <button className="secondary-button" onClick={acceptImport}>
+            <button type="button" className="secondary-button" onClick={acceptImport}>
               Diese Studiendaten übernehmen
             </button>
-            <button className="secondary-button" onClick={() => setCandidate(null)}>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => {
+                setCandidate(null);
+                setFileName('');
+              }}
+            >
               Abbrechen
             </button>
           </div>
