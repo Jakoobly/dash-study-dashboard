@@ -32,6 +32,16 @@ Neue Einträge verwenden dieses Format:
 
 ## Findings
 
+### CQ-028 – Synonyme vor dem Zusammenführen von Prüfungsform-Vorschlägen vereinheitlichen
+
+- Erfasst / aktualisiert: 2026-10-12 / 2026-10-12
+- Status: Behoben
+- Betroffene Stellen: `src/utils/studyLabels.ts`, `src/utils/moduleEditor.ts`, `src/pages/ModulesPage.tsx`.
+- Beobachtung / Beleg: Die Vorschlagsliste kombiniert Standardwerte und vorhandene Leistungsdaten. Das bloße Ergänzen von „Schriftliche Prüfung“ ließ „Klausur“ als weiteren Standard stehen; auch bereits geladene Werte „Prüfung“ oder „Klausur“ könnten wieder als zusätzliche Vorschläge erscheinen. Nutzerentscheidung: Beide Bezeichnungen unter „Schriftliche Prüfung“ zusammenfassen.
+- Auswirkung: Eine reine Groß-/Kleinschreibungs-Deduplizierung entfernt keine synonymen Bezeichnungen. Tabelle, Formular und Vorschläge können sonst unterschiedliche Namen verwenden.
+- Gegenmaßnahme / nächster Schritt: Nur die vollständigen Werte „Prüfung“/„Klausur“ einschließlich Schreibungsvarianten zentral abbilden. Vorschläge vor Deduplizierung vereinheitlichen; spezifische Formen wie „Mündliche Prüfung“ und freie zusammengesetzte Texte erhalten. Alte JSON-Daten weiterhin unverändert importieren/exportieren; die einheitliche Bezeichnung erst beim ausdrücklichen Speichern über den Editor übernehmen.
+- Prüfung: 80 gezielte Label-, Formular-, SSR- und Client-Tests erfolgreich, einschließlich 13 neuer Fälle. Sie prüfen Synonyme, eigene Formen, deduplizierte Vorschläge, Tabellen-/Editoranzeige und unveränderte Quelldaten bis zum Speichern. Alle 13 Edge-Tests erfolgreich, einschließlich Anzeigename, unverändert importiertem Originalwert und Abwesenheit beider alten Vorschläge. Desktop-/Mobilaufnahmen visuell geprüft; TypeScript, ESLint, Formatcheck und neutraler Produktionsbuild erfolgreich.
+
 ### CQ-027 – Formularfelder im Grid dürfen durch Hilfetexte nicht gestreckt werden
 
 - Erfasst / aktualisiert: 2026-10-12 / 2026-10-12

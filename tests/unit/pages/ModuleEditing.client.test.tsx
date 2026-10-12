@@ -95,6 +95,16 @@ async function fill(label: string, value: string) {
 }
 
 describe('Leistungen im UI verwalten', () => {
+  it('übernimmt die schriftliche Bezeichnung für einen bisherigen Prüfungswert erst beim Speichern', async () => {
+    const next = createGenericTestStudyData();
+    next.modules[0].examType = 'Prüfung';
+    await act(async () => source.replaceData(next));
+    await click('„Testleistung“ bearbeiten');
+    expect(field('Prüfungsform').value).toBe('Schriftliche Prüfung');
+    expect(source.data.modules[0].examType).toBe('Prüfung');
+    await click('Leistung speichern');
+    expect(source.data.modules[0].examType).toBe('Schriftliche Prüfung');
+  });
   it('blockiert Buchstaben, Dezimalzahlen und Exponenten im Semesterfeld ohne Umdeutung', async () => {
     await click('Leistung hinzufügen');
     await fill('Semester', '3');
@@ -156,7 +166,8 @@ describe('Leistungen im UI verwalten', () => {
     const values = [...container.querySelectorAll<HTMLOptionElement>('datalist option')].map(
       (option) => option.getAttribute('value'),
     );
-    expect(values).toContain('Klausur');
+    expect(values).toContain('Schriftliche Prüfung');
+    expect(values).not.toContain('Klausur');
     expect(values).toContain('Laborprüfung');
     await fill('Name *', 'Eigene Prüfungsform');
     await fill('ECTS *', '6');
@@ -203,7 +214,7 @@ describe('Leistungen im UI verwalten', () => {
       name: 'Neue Testklausur',
       ects: 4.5,
       code: 'UI-1',
-      examType: 'Klausur',
+      examType: 'Schriftliche Prüfung',
       semester: 8,
       category: 'Labor & Praxis',
       compulsoryArea: 'Freie Zuordnung',

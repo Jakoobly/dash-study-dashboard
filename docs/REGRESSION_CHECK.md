@@ -1,5 +1,11 @@
 # Abschließende Regression-Prüfung
 
+## Einheitliche schriftliche Prüfungsform am 12.10.2026
+
+„Prüfung“ und „Klausur“ erscheinen in Tabelle, Editor und Vorschlägen einheitlich als „Schriftliche Prüfung“. Die Zuordnung erfolgt vor der Vorschlags-Deduplizierung und berücksichtigt Schreibungsvarianten, damit geladene alte Werte keine zusätzlichen Synonyme erzeugen. Mündliche Prüfungen und freie spezifische Texte bleiben erhalten. Importierte Daten werden nicht automatisch verändert; erst ein ausdrückliches Speichern im Editor übernimmt die aktuelle Bezeichnung.
+
+Erfolgreich: 80 gezielte Label-, Utility-, SSR- und Client-Tests einschließlich 13 neuer Fälle, alle 13 Edge-Tests, TypeScript, ESLint, Formatcheck und neutraler Produktionsbuild. Der Browser prüft die sichtbare Bezeichnung, den unveränderten importierten Originalwert und die Vorschlagsliste ohne „Prüfung“ oder „Klausur“. Desktop-/Mobilaufnahmen visuell geprüft. Private lokale Daten bleiben unverändert; Finding CQ-028 dokumentiert den Abgleich von Standards und vorhandenen Werten.
+
 ## Formularvalidierung und einheitliches Desktop-Layout am 12.10.2026
 
 Semesterfelder lassen nur Ziffern zu; ECTS und tatsächliche Noten erlauben Dezimalpunkt/-komma. Ungültige Zeichen werden beim Tippen und Einfügen ohne Umdeutung zurückgewiesen. Feldfehler stammen aus derselben StudyData-Validierung wie beim Import, erscheinen nach Verlassen oder Speicherversuch und sind über ARIA verbunden. Der erste ungültige Eingabewert wird beim Speichern fokussiert. Stabile Hinweisbereiche verhindern, dass der Speichern-Button während eines Blur-Ereignisses verschoben wird und der erste Klick verloren geht. Prüfungsformvorschläge kombinieren übliche Formen und aktuelle Leistungsdaten; freie Werte bleiben erlaubt.

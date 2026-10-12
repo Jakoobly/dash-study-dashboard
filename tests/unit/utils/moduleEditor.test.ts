@@ -10,6 +10,20 @@ import { validateStudyDataDocument } from '../../../src/utils/studyDataValidatio
 import { createTestStudyData, createGenericTestStudyData } from '../../fixtures/studyFixtures';
 
 describe('Leistungsformular', () => {
+  it('vereinheitlicht nur die bisherige Prüfung in Vorschlägen und Editor, ohne Quelldaten umzuschreiben', () => {
+    const data = createTestStudyData();
+    data.modules[0].examType = 'Prüfung';
+    data.modules[1].examType = 'Klausur';
+    const suggestions = getExamTypeSuggestions(data.modules);
+    expect(suggestions).not.toContain('Prüfung');
+    expect(suggestions).not.toContain('Klausur');
+    expect(suggestions.filter((value) => value === 'Schriftliche Prüfung')).toHaveLength(1);
+    expect(suggestions).toContain('Mündliche Prüfung');
+    expect(createModuleDraft(data.studyConfig, data.modules[0]).examType).toBe(
+      'Schriftliche Prüfung',
+    );
+    expect(data.modules[0].examType).toBe('Prüfung');
+  });
   it.each(['', '0', '3', '12', '001'])('erlaubt nur Ziffern im Semesterfeld: %j', (value) => {
     expect(isModuleNumberInput('semester', value)).toBe(true);
   });
@@ -88,7 +102,7 @@ describe('Leistungsformular', () => {
     data.modules[1].examType = 'Laborprüfung';
     const before = structuredClone(data.modules);
     const suggestions = getExamTypeSuggestions(data.modules);
-    expect(suggestions).toContain('Klausur');
+    expect(suggestions).toContain('Schriftliche Prüfung');
     expect(suggestions).toContain('Mündliche Prüfung');
     expect(suggestions).toContain('Laborprüfung');
     expect(suggestions).not.toContain('klausur');
@@ -101,7 +115,7 @@ describe('Leistungsformular', () => {
     const module = {
       ...data.modules[0],
       code: 'TEST-1',
-      examType: 'Klausur',
+      examType: 'Schriftliche Prüfung',
       compulsoryArea: 'economics',
       grade: 1.7,
     };

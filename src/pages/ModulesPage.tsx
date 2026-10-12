@@ -16,7 +16,7 @@ import {
 import { useStudyAnalytics } from '../hooks/useStudyAnalytics';
 import { gradingLabels, statusLabels, type ModuleStatus, type StudyModule } from '../types/study';
 import { formatGrade, formatPercent, formatSemester } from '../utils/format';
-import { getCategoryLabel } from '../utils/studyLabels';
+import { getCategoryLabel, getExamTypeLabel } from '../utils/studyLabels';
 import { Panel } from '../components/cards/Panel';
 import { ProgressBar, StatCard } from '../components/cards/StatCard';
 import { DonutChart } from '../components/charts/StudyCharts';
@@ -236,7 +236,7 @@ export function ModulesPage({
                   <td>{formatSemester(module.semester)}</td>
                   <td>{module.ects}</td>
                   <td className="muted">{getCategoryLabel(module.category)}</td>
-                  <td className="muted">{module.examType ?? '–'}</td>
+                  <td className="muted">{getExamTypeLabel(module.examType ?? '–')}</td>
                   <td>
                     {module.grading === 'graded'
                       ? formatGrade(module.grade)

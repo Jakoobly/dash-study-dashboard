@@ -5,7 +5,8 @@ test('Zahlenfelder blockieren falsche Zeichen, zeigen Feldfehler und Prüfungsfo
   page,
 }, testInfo) => {
   const studyDocument = { version: 1, ...createGenericTestStudyData() };
-  studyDocument.modules[0].examType = 'Laborprüfung';
+  studyDocument.modules[0].examType = 'Prüfung';
+  studyDocument.modules[1].examType = 'Laborprüfung';
   await page.goto('/#settings');
   await page.getByLabel('Studiendaten-Datei auswählen').setInputFiles({
     name: 'synthetic-inputs.json',
@@ -14,6 +15,12 @@ test('Zahlenfelder blockieren falsche Zeichen, zeigen Feldfehler und Prüfungsfo
   });
   await page.getByRole('button', { name: 'Diese Studiendaten übernehmen' }).click();
   await page.getByRole('link', { name: 'Module', exact: true }).click();
+  await expect(page.locator('.module-table tbody')).toContainText('Schriftliche Prüfung');
+  expect(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem('studyly.study-data.v1')!).modules[0].examType,
+    ),
+  ).toBe('Prüfung');
   await page.getByRole('button', { name: 'Leistung hinzufügen', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Leistung speichern' }).click();
@@ -81,17 +88,20 @@ test('Zahlenfelder blockieren falsche Zeichen, zeigen Feldfehler und Prüfungsfo
     await dialog
       .locator('datalist option')
       .evaluateAll((options) => options.map((option) => option.getAttribute('value'))),
-  ).toEqual(expect.arrayContaining(['Klausur', 'Mündliche Prüfung', 'Laborprüfung']));
+  ).toEqual(expect.arrayContaining(['Schriftliche Prüfung', 'Mündliche Prüfung', 'Laborprüfung']));
+  await expect(dialog.locator('datalist option[value="Prüfung"]')).toHaveCount(0);
+  await expect(dialog.locator('datalist option[value="Klausur"]')).toHaveCount(0);
   // Die native Popup-Auswahl wird vom Browser dargestellt. Hier werden ihre tatsächliche
   // Bindung an das Eingabefeld sowie vorgeschlagene und freie Werte geprüft.
   const suggested = await examType.evaluate((element) =>
     element instanceof HTMLInputElement
-      ? [...(element.list?.options ?? [])].find((option) => option.value === 'Klausur')?.value
+      ? [...(element.list?.options ?? [])].find((option) => option.value === 'Schriftliche Prüfung')
+          ?.value
       : undefined,
   );
-  expect(suggested).toBe('Klausur');
+  expect(suggested).toBe('Schriftliche Prüfung');
   await examType.fill(suggested ?? '');
-  await expect(examType).toHaveValue('Klausur');
+  await expect(examType).toHaveValue('Schriftliche Prüfung');
   await examType.fill('Experiment mit Fachgespräch');
   await dialog.getByRole('button', { name: 'Leistung speichern' }).click();
   await expect(dialog).not.toBeVisible();

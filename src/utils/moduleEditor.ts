@@ -1,6 +1,7 @@
 import type { StudyModule, StudyConfig } from '../types/study';
 import { studyDataVersion } from '../types/studyDataDocument';
 import { validateStudyDataDocument } from './studyDataValidation';
+import { getExamTypeLabel } from './studyLabels';
 
 export interface ModuleDraft {
   name: string;
@@ -50,7 +51,7 @@ export function getModuleDraftErrors(config: StudyConfig, draft: ModuleDraft): M
 
 export function getExamTypeSuggestions(modules: StudyModule[]): string[] {
   const suggestions = [
-    'Klausur',
+    'Schriftliche Prüfung',
     'Mündliche Prüfung',
     'Hausarbeit',
     'Projektarbeit',
@@ -62,7 +63,7 @@ export function getExamTypeSuggestions(modules: StudyModule[]): string[] {
   ];
   const unique = new Map<string, string>();
   for (const value of suggestions) {
-    const label = value.trim();
+    const label = getExamTypeLabel(value.trim());
     const key = label.toLocaleLowerCase('de');
     if (label && !unique.has(key)) unique.set(key, label);
   }
@@ -77,7 +78,7 @@ export function createModuleDraft(config: StudyConfig, module?: StudyModule): Mo
     semester: module?.semester === undefined ? '' : String(module.semester),
     category: module?.category ?? Object.keys(config.ectsStructure)[0] ?? '',
     compulsoryArea: module?.compulsoryArea ?? '',
-    examType: module?.examType ?? '',
+    examType: getExamTypeLabel(module?.examType ?? ''),
     status: module?.status ?? 'planned',
     grading: module?.grading ?? 'unknown',
     grade: module?.grade === undefined ? '' : String(module.grade).replace('.', ','),
@@ -96,7 +97,7 @@ export function moduleFromDraft(draft: ModuleDraft, id: string): StudyModule {
     status: draft.status,
     grading: draft.grading,
     ...(draft.code.trim() ? { code: draft.code.trim() } : {}),
-    ...(draft.examType.trim() ? { examType: draft.examType.trim() } : {}),
+    ...(draft.examType.trim() ? { examType: getExamTypeLabel(draft.examType.trim()) } : {}),
     ...(draft.compulsoryArea.trim() ? { compulsoryArea: draft.compulsoryArea } : {}),
     ...(draft.semester.trim() ? { semester: parseNumber(draft.semester) } : {}),
     ...(draft.grade.trim() ? { grade: parseNumber(draft.grade) } : {}),

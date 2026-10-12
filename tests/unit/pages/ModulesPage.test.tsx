@@ -45,6 +45,19 @@ vi.mock('../../../src/data/studyConfig.example', async (importOriginal) => {
 });
 
 describe('ECTS-Anzeige der Modulansicht', () => {
+  it('zeigt Prüfung als Schriftliche Prüfung und lässt andere Prüfungsformen bestehen', () => {
+    const data = createGenericTestStudyData();
+    data.modules[0].examType = 'Prüfung';
+    data.modules[1].examType = 'Mündliche Prüfung';
+    const html = renderToStaticMarkup(
+      <StudyDataProvider initialData={data}>
+        <ModulesPage search="" setSearch={() => {}} />
+      </StudyDataProvider>,
+    );
+    expect(html).toContain('<td class="muted">Schriftliche Prüfung</td>');
+    expect(html).toContain('<td class="muted">Mündliche Prüfung</td>');
+    expect(data.modules[0].examType).toBe('Prüfung');
+  });
   it('zeigt ausschließlich die konfigurierten eigenen Kategorien in Filter und Leistungsliste', () => {
     const data = createGenericTestStudyData();
     const html = renderToStaticMarkup(
