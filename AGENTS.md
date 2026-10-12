@@ -175,6 +175,13 @@ Nach Codeänderungen Prettier-Check, ESLint, relevante Tests und TypeScript ausf
 - **Abschlussprüfung:** Vor Abschluss einer Änderung prüfen, ob neue Erkenntnisse fehlen und ob betroffene Findings samt Status, Gegenmaßnahmen und Prüfnachweisen noch aktuell sind. Bei neuen oder weiterhin relevanten offenen Findings deren IDs im Abschluss nennen. Ohne neue Erkenntnis keine künstlichen Einträge erzeugen.
 - Findings außerhalb des aktuellen Auftrags dokumentieren und als offen führen. Das Qualitätsprotokoll ist kein Auftrag für zusätzliche Umbauten; Änderungen bleiben im autorisierten Scope. `AGENTS.md` enthält Arbeitsregeln, `CODE_QUALITY.md` die konkreten Befunde und Erfahrungen.
 
+## Versionierung
+
+- `package.json` ist die maßgebliche Quelle der App-Version. Bei Versionsänderungen `package-lock.json` im selben Commit synchron aktualisieren, einschließlich der Version an der Wurzel und des eigenen Paketeintrags. Sichtbare Versionsanzeigen aus `package.json` beziehen; keine unabhängig gepflegten Versionsstrings ergänzen.
+- Semantic Versioning verwenden: `patch` für kompatible Fehlerkorrekturen, `minor` für kompatible neue Funktionen und `major` für inkompatible Änderungen. Mehrere Commits dürfen einen gemeinsamen Release bilden; nicht jeden Commit einzeln versionieren.
+- Bei einem Release-Auftrag oder ausdrücklichen Versionsauftrag die passende App-Version aktualisieren. Bei sonstigen funktionalen Änderungen prüfen, ob für den nächsten Release eine Versionsanhebung sinnvoll ist, und die Empfehlung im Abschluss nennen. Reine Dokumentations- oder Formatierungsänderungen erfordern keine neue Version.
+- Die JSON-Datenformatversion separat von der App-Version behandeln. Sie nur bei einer entsprechenden Schemaänderung mit geregelter Kompatibilität beziehungsweise ausdrücklich implementierter Migration ändern; neue UI-Funktionen allein erfordern keine neue Datenformatversion. Bestehende lokale Daten und Backups erhalten.
+
 ## Arbeitsablauf und sichtbares Task-Tracking
 
 **Verbindliche Reihenfolge für Änderungen und Features: Planung → Implementierung → Tests/Validierung → Commit → GitHub-Push.** Den Umfang und die passenden Prüfungen vor der Umsetzung festlegen. Neue Tests gehören gemäß Testpflicht zur Implementierung; vor dem Commit müssen die erforderlichen Checks erfolgreich sein. Für reine Dokumentationsänderungen genügt der oben beschriebene Inhalts-, Pfad- und Script-Abgleich.
