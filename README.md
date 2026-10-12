@@ -21,6 +21,7 @@ Der erste Start zeigt neutrale Beispiele. Eigene Daten unter **Einstellungen →
 
 - [STARTUP.md](STARTUP.md): Anleitung für Menschen und Projektaufbau mit KI-Unterstützung.
 - [STUDY_DATA_FORMAT.md](docs/STUDY_DATA_FORMAT.md): JSON-Format und Validierungsregeln.
+- [TODO.md](docs/TODO.md): vorgemerkte Weiterentwicklung.
 - [AGENTS.md](AGENTS.md): verbindliche Arbeitsanweisungen für KI-Agenten.
 - [CODE_QUALITY.md](CODE_QUALITY.md): technische Findings und Gegenmaßnahmen.
 
