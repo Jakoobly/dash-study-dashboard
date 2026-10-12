@@ -59,13 +59,15 @@ describe('ECTS-Anzeige der Modulansicht', () => {
     expect(html).not.toContain('Wahlpflicht');
     expect(html).toContain('<td class="muted">Masterarbeit</td>');
   });
-  it('verweist für eigene Daten auf den Import statt auf öffentliche Vorlagendateien', () => {
+  it('bietet den UI-Editor und verweist für JSON-Dateien auf Einstellungen', () => {
     const html = renderToStaticMarkup(
       <StudyDataProvider>
         <ModulesPage search="" setSearch={() => {}} />
       </StudyDataProvider>,
     );
-    expect(html).toContain('Studiendaten unter Einstellungen importieren');
+    expect(html).toContain('JSON-Datei unter Einstellungen speichern oder importieren');
+    expect(html).toContain('Leistung hinzufügen');
+    expect(html).toContain('bearbeiten');
     expect(html).not.toContain('modules.ts');
   });
   it('zeigt den fehlenden Anteil und insgesamt 100 Prozent ohne künstliche Leistungen', () => {

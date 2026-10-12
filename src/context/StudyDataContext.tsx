@@ -11,6 +11,7 @@ import {
 import { createStudyDataDocument } from '../utils/studyDataDocument';
 import { validateStudyDataDocument } from '../utils/studyDataValidation';
 import { resolveDefaultStudyData } from '../utils/defaultStudyData';
+import { useStudyDataFile } from '../hooks/useStudyDataFile';
 
 const localDefaults = import.meta.glob('../data/study-data.local.json', {
   eager: true,
@@ -28,6 +29,7 @@ interface StudyDataContextValue {
   persistenceStatus: StudyDataPersistenceStatus;
   resetRevision: number;
   resetData: () => boolean;
+  file: ReturnType<typeof useStudyDataFile>;
 }
 
 const StudyDataContext = createContext<StudyDataContextValue | null>(null);
@@ -65,9 +67,10 @@ export function StudyDataProvider({
     }));
     return true;
   }, []);
+  const file = useStudyDataFile(state.data);
   const value = useMemo(
-    () => ({ ...state, replaceData, resetData }),
-    [state, replaceData, resetData],
+    () => ({ ...state, replaceData, resetData, file }),
+    [state, replaceData, resetData, file],
   );
   return <StudyDataContext.Provider value={value}>{children}</StudyDataContext.Provider>;
 }

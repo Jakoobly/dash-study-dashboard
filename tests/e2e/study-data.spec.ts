@@ -190,7 +190,9 @@ test('bestätigter Import aktualisiert alle Ansichten und Forecast-Modelle gemei
   await expect(page.getByText('Deine Leistungsliste ist noch nicht vollständig')).toHaveCount(0);
   await page.getByRole('link', { name: 'Module', exact: true }).click();
   await expect(page.locator('.module-table tbody tr')).toHaveCount(12);
-  await expect(page.getByText('Studiendaten unter Einstellungen importieren')).toBeVisible();
+  await expect(
+    page.getByText('JSON-Datei unter Einstellungen speichern oder importieren'),
+  ).toBeVisible();
   await page.getByLabel('Nach Kategorie filtern').selectOption('freeElective');
   await expect(page.locator('.module-table tbody tr')).toHaveCount(2);
   await expect(page.locator('.module-table tbody')).toContainText('Unbenotet');

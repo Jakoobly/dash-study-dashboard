@@ -1,5 +1,13 @@
 # Abschließende Regression-Prüfung
 
+## Leistungseditor und manuelles JSON-Dateispeichern am 12.10.2026
+
+Die Modulseite bietet Hinzufügen, Bearbeiten und bestätigtes Löschen aller vorhandenen Leistungsfelder. Neue IDs werden automatisch erzeugt und bleiben beim Bearbeiten erhalten. Gemeinsame Validierung, Analysen, Browser-Persistenz und Forecast-Abgleich bleiben die bestehenden Grundlagen. Unter Einstellungen kann der aktuelle Stand per Klick in eine explizit ausgewählte JSON-Datei geschrieben werden. Ein Sitzungshandle erlaubt weitere manuelle Schreibvorgänge; externe Dateiänderungen werden zurückgewiesen. Es wurden keine Abhängigkeiten oder Server ergänzt. Private lokale Daten wurden nicht bearbeitet und bleiben ignoriert.
+
+Erfolgreich: 336 Unit-/Client-Tests in 41 Dateien, davon 43 neue Fälle; nach den Fokuskorrekturen zusätzlich die 18 betroffenen Modulansichts-Tests. TypeScript, ESLint ohne Fehler/Warnungen, Formatcheck, Produktionsbuild und neutraler PWA-Testbuild erfolgreich. Alle zwölf Edge-Tests einschließlich zweier neuer Abläufe erfolgreich: CRUD, Eingabefehler, stabile IDs, Forecast, Reload und tatsächlicher Download-Export sowie manuelles Dateischreiben mit Konfliktschutz. Der native Dialogfokus, Fokusrückgabe, Lösch-Fallback und Escape wurden im Browser geprüft. Editor, scrollbare Dialogaktionen und Modulansicht bei 1440 und 390 Pixeln visuell geprüft; kein horizontaler Seitenüberlauf. Findings: CQ-024 und CQ-025; CQ-014 aktualisiert.
+
+Der Datei-Browsertest ersetzt ausschließlich den OS-Dateiauswahldialog durch einen Handle auf eine echte isolierte OPFS-Datei. Lesen, Schreiben und Stream-Abschluss erfolgen mit den nativen Browsermethoden. Die Auswahl einer echten Nutzerdatei und die Betriebssystem-Berechtigungsdialoge wurden nicht manuell bedient. Die Inhaltsprüfung vor Folgeschreiben ist keine Sperre gegen exakt gleichzeitige externe Änderungen. Nach Neuladen ist die Dateiauswahl erneut nötig; Browser-Persistenz bleibt unabhängig davon.
+
 ## Datenquellen, Teststruktur und Prettier am 11.10.2026
 
 Die Standarddatenquelle importiert `modules.example.ts` und `studyConfig.example.ts` direkt; die beiden reinen Weiterleitungsdateien entfallen. Browserdaten, lokale private Standards und neutrale Beispiele behalten ihre bisherige Reihenfolge. Die private lokale JSON-Datei wurde weder verändert noch in die Formatierung aufgenommen.

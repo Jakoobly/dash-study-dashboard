@@ -32,6 +32,26 @@ Neue Einträge verwenden dieses Format:
 
 ## Findings
 
+### CQ-025 – Dialogfokus erst nach showModal setzen
+
+- Erfasst / aktualisiert: 2026-10-12 / 2026-10-12
+- Status: Behoben
+- Betroffene Stellen: `src/components/modules/ModuleEditorDialog.tsx`, `tests/e2e/module-editor.spec.ts`.
+- Beobachtung / Beleg: Im ersten Edge-Lauf war das mit React-`autoFocus` markierte Namensfeld nach Öffnen des zunächst verdeckten Dialogs nicht fokussiert. React setzt den Fokus beim Mounten; das spätere native `showModal()` kann stattdessen das erste fokussierbare Element, hier den Schließen-Button, auswählen.
+- Auswirkung: Tastatureingaben beginnen an einer unerwarteten Stelle; ein Löschdialog könnte ohne ausdrücklichen Fokus ein ungünstiges erstes Ziel erhalten.
+- Gegenmaßnahme / nächster Schritt: Den gewünschten Anfangsfokus ausdrücklich nach `showModal()` setzen: Namensfeld beim Hinzufügen/Bearbeiten, „Abbrechen“ beim Löschen. Beim Unmount das vorherige verbundene Fokuselement wieder fokussieren; nach Löschen auf „Leistung hinzufügen“ zurückfallen. Fallback-Element beim Effect-Setup erfassen, statt einen potenziell geänderten Ref in der Bereinigung zu lesen. Native Modalität beibehalten; keine eigene Focus-Trap hinzufügen.
+- Prüfung: Neuer Edge-Test nach der Korrektur erfolgreich: Anfangsfokus, Fokusrückgabe nach Speichern, „Abbrechen“ beim Löschen, Fallback nach tatsächlichem Löschen und natives Escape. Desktop- und Mobilaufnahmen einschließlich gescrollter Dialogaktionen visuell geprüft. Alle zwölf Browser-Tests erfolgreich; jsdom-Mocks allein weisen den nativen Fokusablauf nicht nach.
+
+### CQ-024 – Dateispeichern braucht eigenen Status und Schutz vor externen Änderungen
+
+- Erfasst / aktualisiert: 2026-10-12 / 2026-10-12
+- Status: Abgesichert
+- Betroffene Stellen: `src/hooks/useStudyDataFile.ts`, `src/utils/studyDataFile.ts`, `src/components/settings/StudyDataFileSave.tsx`, `src/components/modules/ModuleEditorDialog.tsx`.
+- Beobachtung / Beleg: Ein gespeicherter Browserstand sagt nichts über den aktuellen JSON-Dateistand aus. Nach erfolgreichem Dateischreiben kann dieselbe Datei extern verändert werden; auch ein erneuter Schreibabbruch bei unveränderten Studiendaten darf keine aktuelle Datei behaupten. Ein `AbortError` beim Schreiben ist außerdem kein abgebrochener Dateidialog. Parallel gestartete Speichervorgänge oder zwischen Dateiauswahl und Schreibabschluss geänderte Daten benötigen einen eindeutigen Stand.
+- Auswirkung: Ohne eigenen Dateistatus könnten ungespeicherte Änderungen als gesichert erscheinen oder externe Bearbeitungen überschrieben werden. Ein Formular, das nach einem Datenwechsel speichert, könnte ebenfalls neuere Daten verlieren.
+- Gegenmaßnahme / nächster Schritt: Sitzungshandle zentral halten, Dateischreiben nur auf Klick durchführen, letzten Dateiinhalt vor Folgeschreiben vergleichen und externe Änderungen zurückweisen. Parallele Schreibvorgänge blockieren, den tatsächlich geschriebenen Datenstand markieren, Stream bei Fehler abbrechen und Schreibfehler von Picker-Abbruch unterscheiden. Neuere Browseränderungen weiterhin als ungespeichert anzeigen; Editor bei zwischenzeitlichem Datenwechsel sperren. Keine dauerhaften Handles und keine Dateisperre gegen exakt gleichzeitige externe Änderungen behaupten.
+- Prüfung: Neue Unit-/Client-Tests in `tests/unit/utils/studyDataFile.test.ts`, `tests/unit/components/settings/StudyDataFileSave.test.tsx` und `tests/unit/pages/ModuleEditing.client.test.tsx` erfolgreich. Sie prüfen Konflikte, Lesefehler, verweigerte Freigaben, Stream-Abbruch, Seitenwechsel, paralleles Speichern, Änderungen während des Schreibens, native Fehlerübersetzung und Editor-Datenwechsel. Gesamter Lauf mit 336 Tests, TypeScript und ESLint erfolgreich. Alle zwölf Edge-Tests erfolgreich; der Dateitest ersetzt nur den OS-Picker und schreibt mit echten getFile/createWritable-Operationen in eine isolierte Browserdatei (OPFS). Der native OS-Dateidialog wurde nicht automatisiert bedient. Modulansicht und Editor auf Desktop/Mobil visuell geprüft.
+
 ### CQ-022 – Frei benannte Hauptbereiche müssen in Datenformat, Anzeige und Berechnung zusammenpassen
 
 - Erfasst / aktualisiert: 2026-10-11 / 2026-10-11
@@ -234,13 +254,13 @@ Neue Einträge verwenden dieses Format:
 
 ### CQ-014 – Datenpflegehinweise müssen dem aktuellen Datenmodell folgen
 
-- Erfasst / aktualisiert: 2026-10-10 / 2026-10-10
+- Erfasst / aktualisiert: 2026-10-10 / 2026-10-12
 - Status: Behoben
 - Betroffene Stellen: `src/pages/ModulesPage.tsx`, `tests/unit/pages/ModulesPage.test.tsx`.
 - Beobachtung / Beleg: Nach Umstellung auf öffentliche Vorlagen und JSON-Import verwies der Tabellenfooter noch auf direkte Pflege in `modules.ts`.
 - Auswirkung: Nutzer könnten persönliche Daten in eingecheckte Vorlagen schreiben oder ihre Änderungen wegen eines bestehenden Browserstands nicht sehen.
-- Gegenmaßnahme / nächster Schritt: Auf Studiendatenimport unter Einstellungen verweisen. Bei Änderungen der Datenquelle auch sichtbare Pflegehinweise prüfen.
-- Prüfung: Neuer Regressionstest verlangt den Importhinweis und schließt die alte Dateianweisung aus; gesamter Unit-/Client-Testlauf erfolgreich.
+- Gegenmaßnahme / nächster Schritt: UI-Editor für Leistungen anbieten; für JSON-Dateien auf Speichern oder Import unter Einstellungen verweisen. Bei Änderungen der Datenquelle auch sichtbare Pflegehinweise und `STARTUP.md` prüfen. Profil-/Bereichsdefinitionen weiterhin über JSON pflegen.
+- Prüfung: Aktualisierter Regressionstest in `tests/unit/pages/ModulesPage.test.tsx` verlangt den Editor und den JSON-Einstellungshinweis und schließt die alte Dateianweisung aus. Neue Client-Tests sichern die tatsächlichen Bearbeitungsabläufe; gesamter Lauf mit 336 Unit-/Client-Tests erfolgreich.
 
 ### CQ-015 – Fortschrittsbalken müssen ihren ARIA-Wert genauso begrenzen wie ihre Breite
 

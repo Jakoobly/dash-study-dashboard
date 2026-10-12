@@ -5,6 +5,7 @@ import { StudyDataExport } from '../components/settings/StudyDataExport';
 import { StudyDataReset } from '../components/settings/StudyDataReset';
 import { StudyDataStorageNotice } from '../components/settings/StudyDataStorageNotice';
 import { studyDataVersion } from '../types/studyDataDocument';
+import { StudyDataFileSave } from '../components/settings/StudyDataFileSave';
 
 export function SettingsPage() {
   return (
@@ -28,6 +29,7 @@ export function SettingsPage() {
           <StudyDataImport />
         </Panel>
         <Panel title="Backup und Neustart">
+          <StudyDataFileSave />
           <StudyDataExport />
           <StudyDataReset />
         </Panel>

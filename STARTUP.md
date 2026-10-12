@@ -58,7 +58,7 @@ Profil, Gesamt-ECTS, Regelstudienzeit, persönliche Semesterplanung und Zielnote
 
 Die Summe muss `totalEcts` ergeben. Jede Leistung erhält unter `category` exakt einen der konfigurierten Schlüssel, beispielsweise `"category": "Laborpraktika"`. Filter, Tabellen, Datenabdeckung und Zielrechnung verwenden diese Konfiguration. Nicht benötigte Bereiche können entfallen; ein Ziel von `0` ist ebenfalls erlaubt. Die bisherigen Schlüssel `compulsory`, `elective`, `freeElective`, `project`, `thesis` bleiben gültig und behalten ihre deutschen Anzeigenamen. Eigene Schlüssel werden direkt angezeigt. Zum Umbenennen eines Bereichs auch die `category`-Zuordnungen seiner Leistungen anpassen; deren stabile Modul-IDs bleiben erhalten.
 
-Modulname, Code, ECTS, tatsächliche Note, Prüfungsform, Semester und Bereich sind individuell festlegbar. Status (`planned`, `current`, `passed`, `failed`) und Benotungsart (`graded`, `ungraded`, `unknown`) behalten definierte Zustände, damit Fortschritt und Noten eindeutig berechnet werden. Besondere Prüfungsregeln sind weiterhin separat zu klären. Module werden derzeit über JSON gepflegt; Hinzufügen, Bearbeiten und Entfernen über die Oberfläche ist ein gewünschter späterer Ausbauschritt und noch nicht implementiert.
+Modulname, Code, ECTS, tatsächliche Note, Prüfungsform, Semester und Bereich sind individuell festlegbar. Status (`planned`, `current`, `passed`, `failed`) und Benotungsart (`graded`, `ungraded`, `unknown`) behalten definierte Zustände, damit Fortschritt und Noten eindeutig berechnet werden. Besondere Prüfungsregeln sind weiterhin separat zu klären. Leistungen lassen sich auf der Seite **Module** hinzufügen, bearbeiten und löschen. Das Studienprofil und die Definition der Haupt-/Unterbereiche werden weiterhin über JSON gepflegt.
 
 **`compulsoryStructure` ist optional.** Wenn du keine Unterteilung des Pflichtbereichs benötigst, das Feld ganz weglassen. Die öffentlichen Beispiele verwenden keine Pflichtunterbereiche. Du kannst eigene Unterbereiche mit ihren Namen als Schlüssel ergänzen, beispielsweise bei einem Pflichtziel von 96 ECTS:
 
@@ -72,7 +72,19 @@ Modulname, Code, ECTS, tatsächliche Note, Prüfungsform, Semester und Bereich s
 
 Die Namen dürfen nicht leer sein; die nicht negativen ECTS-Ziele müssen zusammen das Ziel des zugeordneten Hauptbereichs ergeben. Bestehende Dateien verwenden dafür weiterhin `ectsStructure.compulsory`. Für einen selbst benannten Hauptbereich optional `"compulsoryCategory": "Fachmodule"` ergänzen; dieser Schlüssel muss in `ectsStructure` vorhanden sein. Die Namen `compulsoryStructure`, `compulsoryCategory` und `compulsoryArea` bleiben aus Kompatibilitätsgründen bestehen, die Zuordnung kann aber auf einen frei benannten Bereich zeigen. Eine Leistung kann optional `"compulsoryArea": "Mathematische Grundlagen"` erhalten. Bei vorhandener Unterstruktur muss dieser Name exakt einem ihrer Schlüssel entsprechen. Ohne Unterstruktur bleibt eine solche Textzuordnung zulässig, es gibt dafür aber keine Bereichsziele. Die Unterteilung verändert weder Notengewichtung noch Forecast oder Abschlussfreigabe; dafür werden weiterhin die Hauptbereiche verwendet.
 
-Bestehende Version-1-Dateien bleiben gültig. Die bisherigen Schlüssel `economics`, `computerScience`, `informationSystems`, `dataScience` und `socialSciences` behalten zur Kompatibilität ihre deutschen Anzeigenamen; eigene Schlüssel werden direkt als Namen angezeigt. Es erfolgt keine automatische Ergänzung oder Umbenennung deiner Daten. Die Personalisierung erfolgt weiterhin über JSON-Import oder die private lokale Standarddatei.
+Bestehende Version-1-Dateien bleiben gültig. Die bisherigen Schlüssel `economics`, `computerScience`, `informationSystems`, `dataScience` und `socialSciences` behalten zur Kompatibilität ihre deutschen Anzeigenamen; eigene Schlüssel werden direkt als Namen angezeigt. Es erfolgt keine automatische Ergänzung oder Umbenennung deiner Daten. Profil und Bereichsdefinitionen werden über JSON-Import oder die private lokale Standarddatei personalisiert; einzelne Leistungen können zusätzlich im UI gepflegt werden.
+
+### Leistungen im Dashboard pflegen
+
+1. **Module → Leistung hinzufügen** öffnet das Formular. Zum Bearbeiten das Stiftsymbol in der jeweiligen Tabellenzeile wählen.
+2. Name, positive ECTS, Hauptbereich, Status und Benotung angeben. Neue Leistungen starten mit **Benotung offen**. Code, Prüfungsform, Semester, Unterbereich und tatsächliche Note sind optional. ECTS und Noten akzeptieren Dezimalpunkt oder -komma; Semester müssen positive ganze Zahlen sein.
+3. Hauptbereiche stammen aus deiner Konfiguration. Bei vorhandener Unterstruktur einen konfigurierten Unterbereich auswählen; ohne Struktur ist eine freie optionale Textzuordnung möglich. Die Definition der Bereiche bleibt im JSON.
+4. **Leistung speichern** prüft dieselben Datenregeln wie der JSON-Import. Fehler verändern den bisherigen Stand nicht. Erfolgreiche Änderungen aktualisieren Analysen und Forecast sofort und werden im Browser gespeichert. IDs entstehen automatisch und bleiben beim Bearbeiten erhalten.
+5. Zum Löschen das Papierkorbsymbol wählen und **Endgültig löschen** bestätigen. **Abbrechen**, Schließen oder Escape verwerfen die Formularänderungen. Gelöschte Leistungen lassen sich über ein vorher exportiertes Backup wiederherstellen; ein Import ersetzt den gesamten Studienstand.
+
+Nur **Benotet** erlaubt eine tatsächliche Note von 1,0 bis 5,0. Beim Wechsel auf **Unbenotet** oder **Benotung offen** wird die bisherige Note entfernt; der Status bleibt unabhängig davon. Eine abgeschlossene unbenotete Leistung liefert ECTS, ohne in den Notenschnitt einzugehen. Unbekannte Semester und ausstehende Noten leer lassen. Zusätzliche Leistungen dürfen Bereichsziele überschreiten; die bestehende Abdeckungsanzeige meldet Übererfassung.
+
+Offene Forecast-Annahmen bleiben bei unveränderten IDs erhalten. Neue offene benotete Leistungen erhalten Standardannahmen; gelöschte, abgeschlossene oder nicht mehr benotete Leistungen entfallen aus den Annahmen. Bei einer Datenänderung wird die Szenario-Zielnote wie bei einem Import aus dem Studienprofil übernommen. Speicherfehler werden direkt auf der Modulseite angezeigt; Änderungen bleiben dann im Arbeitsspeicher nutzbar und können als JSON gesichert werden.
 
 ### Variante A: JSON importieren
 
@@ -128,6 +140,19 @@ Speicher gilt je Browser und Adresse einschließlich Port. `localhost`, `127.0.0
 Speicherfehler werden angezeigt; Berechnungen bleiben im Arbeitsspeicher nutzbar. Ungültige gespeicherte Studiendaten führen zu einem Standard-Fallback, ohne den alten Speicher automatisch zu überschreiben. Eine ungültige manuelle Zielnote überschreibt kein gültiges gespeichertes Szenario.
 
 ## Backup und Zurücksetzen
+
+### Direkt in eine JSON-Datei speichern
+
+1. **Einstellungen → JSON-Datei speichern** wählen. In einem unterstützten Browser wie Edge oder Chrome erscheint der Speicherdialog. Die VS-Code-Vorschau unterstützt diese Funktion möglicherweise nicht; dort den bisherigen Download-Export verwenden oder die App im externen Browser öffnen.
+2. Eine neue oder vorhandene Zieldatei auswählen und die Schreibfreigabe erteilen. Für deine Projektstandards kannst du ausdrücklich **`src/data/study-data.local.json`** auswählen. Beim ersten Speichern kann die ausgewählte Datei durch den aktuellen Dashboard-Stand ersetzt werden; die Dateiauswahl importiert ihren bisherigen Inhalt nicht. Falls du deren Stand übernehmen möchtest, sie **vorher importieren**.
+3. Nach weiteren Änderungen erneut **JSON-Datei speichern** klicken. Die Zieldatei bleibt während der App-Sitzung auch bei Seitenwechseln ausgewählt. Die Anzeige nennt den Dateinamen und weist auf noch nicht gespeicherten Stand hin. Es gibt kein automatisches Dateischreiben.
+4. Über **Andere JSON-Datei wählen** eine andere Zieldatei festlegen. Nach Neuladen oder erneutem Öffnen muss die Datei wieder ausgewählt werden; Datei-Handles und Schreibrechte werden nicht dauerhaft in der App gespeichert.
+
+Vor einem weiteren Schreibvorgang vergleicht die App den Dateiinhalt mit dem zuletzt von ihr gespeicherten Stand. Zwischenzeitliche Änderungen etwa in VS Code führen zu einer Fehlermeldung statt einer Überschreibung. Zuerst den extern geänderten Stand importieren und die Zieldatei bewusst erneut auswählen, oder die Dashboard-Änderungen in einer anderen Datei sichern. Diese Prüfung ist keine Dateisperre gegen exakt gleichzeitige Änderungen durch andere Programme.
+
+Ein Schreibfehler verändert die geladenen Studiendaten nicht. Browser-Persistenz und Dateispeichern sind getrennt: Nur ein erfolgreicher Klick aktualisiert die JSON-Datei, und ein gespeicherter Browserstand hat beim nächsten Start weiterhin Vorrang. Änderungen an der lokalen Standarddatei können im Entwicklungsserver ein Neuladen auslösen. Die Datei enthält dasselbe Version-1-Dokument wie der Download-Export, ohne manuelle Forecast-Annahmen. In Browsern ohne direkten Dateizugriff bleibt der Download verfügbar. Es gibt keinen zusätzlichen Server und keine Cloud-Synchronisation.
+
+### Backup herunterladen und Daten zurücksetzen
 
 **Einstellungen → Studiendaten exportieren** startet den Download einer JSON-Datei mit Datum im Namen, beispielsweise `study-dashboard-2026-10-10.json`. Export und erneuter Import erhalten semantisch denselben Studienstand. Backups enthalten keine manuellen Forecast-Annahmen, Filter oder Simulationsergebnisse; das Szenario bleibt separat im Browser gespeichert. Backups regelmäßig außerhalb des Repositorys aufbewahren.
 

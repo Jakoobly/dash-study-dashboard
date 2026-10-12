@@ -1,6 +1,6 @@
 # Studyly · Study Dashboard
 
-Ein lokales Dashboard für Studienfortschritt, Leistungen, Semester und Notenprognosen. Studyly bietet Overview, Module, Semester und Forecast sowie Einstellungen für JSON-Import, Backup und Reset. Eigene Studienbereiche und Leistungen sind konfigurierbar; Studiendaten und das aktuelle Notenszenario werden im Browser gespeichert. Die App ist als PWA offline nutzbar und benötigt kein Backend, keine Datenbank und keine Anmeldung.
+Ein lokales Dashboard für Studienfortschritt, Leistungen, Semester und Notenprognosen. Studyly bietet Overview, Module, Semester und Forecast sowie Einstellungen für JSON-Import, Backup und Reset. Leistungen lassen sich direkt hinzufügen, bearbeiten und löschen; eigene Studienbereiche sind konfigurierbar. Studiendaten und das aktuelle Notenszenario werden im Browser gespeichert; Studiendaten lassen sich außerdem manuell in eine ausgewählte JSON-Datei schreiben. Die App ist als PWA offline nutzbar und benötigt kein Backend, keine Datenbank und keine Anmeldung.
 
 ## Schnellstart
 

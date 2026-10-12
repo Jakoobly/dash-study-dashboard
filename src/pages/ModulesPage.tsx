@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -9,6 +9,9 @@ import {
   CircleDashed,
   Search,
   X,
+  Plus,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import { useStudyAnalytics } from '../hooks/useStudyAnalytics';
 import { gradingLabels, statusLabels, type ModuleStatus, type StudyModule } from '../types/study';
@@ -19,6 +22,12 @@ import { ProgressBar, StatCard } from '../components/cards/StatCard';
 import { DonutChart } from '../components/charts/StudyCharts';
 import { StatusBadge } from '../components/tables/StatusBadge';
 import { StudyStructurePanel } from '../components/cards/StudyStructurePanel';
+import { useStudyData } from '../context/StudyDataContext';
+import {
+  ModuleEditorDialog,
+  type ModuleEditorAction,
+} from '../components/modules/ModuleEditorDialog';
+import { StudyDataStorageNotice } from '../components/settings/StudyDataStorageNotice';
 
 type SortKey = 'name' | 'semester' | 'ects' | 'grade';
 export function ModulesPage({
@@ -29,6 +38,17 @@ export function ModulesPage({
   setSearch: (search: string) => void;
 }) {
   const study = useStudyAnalytics();
+  const { data } = useStudyData();
+  const addButton = useRef<HTMLButtonElement>(null);
+  const [editor, setEditor] = useState<{
+    action: ModuleEditorAction;
+    originalData: typeof data;
+  } | null>(null);
+  const [message, setMessage] = useState('');
+  const openEditor = (action: ModuleEditorAction) => {
+    setMessage('');
+    setEditor({ action, originalData: data });
+  };
   const [semester, setSemester] = useState('all');
   const [status, setStatus] = useState('all');
   const [category, setCategory] = useState('');
@@ -90,6 +110,15 @@ export function ModulesPage({
     study.statusStats.find((stat) => stat.status === status)?.count ?? 0;
   return (
     <div className="page-content">
+      {editor && (
+        <ModuleEditorDialog
+          action={editor.action}
+          originalData={editor.originalData}
+          close={() => setEditor(null)}
+          onSaved={setMessage}
+          fallbackFocus={addButton}
+        />
+      )}
       <div className="stats-grid">
         <StatCard label="Erfasste Leistungen" value={study.counts.total} icon={BookOpen}>
           <p className="stat-note">ECTS sind die Fortschrittsmetrik</p>
@@ -115,61 +144,77 @@ export function ModulesPage({
       </div>
       <Panel
         title="Leistungsliste"
-        description="Module, Praktikum und Abschlussleistungen. Passe die Ansicht mit den Filtern an."
+        description="Module, Praktikum und Abschlussleistungen. Pflege deine Leistungen direkt hier."
         className="module-list-panel"
         action={
-          <div className="table-filters">
-            <label className="search-field">
-              <Search size={17} />
-              <input
-                aria-label="Leistung suchen"
-                placeholder="Leistung suchen …"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
-            </label>
-            <select
-              aria-label="Nach Semester filtern"
-              value={semester}
-              onChange={(event) => setSemester(event.target.value)}
+          <div className="module-list-actions">
+            <button
+              className="secondary-button primary-button"
+              ref={addButton}
+              onClick={() => openEditor({ type: 'add' })}
             >
-              <option value="all">Alle Semester</option>
-              {study.semesters.map((semester) => (
-                <option key={semester.semester} value={semester.semester}>
-                  {semester.semester}. Semester
-                </option>
-              ))}
-              {study.unassignedModules.length > 0 && (
-                <option value="unassigned">Nicht zugeordnet</option>
-              )}
-            </select>
-            <select
-              aria-label="Nach Status filtern"
-              value={status}
-              onChange={(event) => setStatus(event.target.value)}
-            >
-              <option value="all">Alle Status</option>
-              {(Object.keys(statusLabels) as ModuleStatus[]).map((status) => (
-                <option key={status} value={status}>
-                  {statusLabels[status]}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Nach Kategorie filtern"
-              value={selectedCategory}
-              onChange={(event) => setCategory(event.target.value)}
-            >
-              <option value="">Alle Kategorien</option>
-              {study.structure.categories.map((category) => (
-                <option key={category.category} value={category.category}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
+              <Plus size={16} />
+              Leistung hinzufügen
+            </button>
+            <div className="table-filters">
+              <label className="search-field">
+                <Search size={17} />
+                <input
+                  aria-label="Leistung suchen"
+                  placeholder="Leistung suchen …"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+              </label>
+              <select
+                aria-label="Nach Semester filtern"
+                value={semester}
+                onChange={(event) => setSemester(event.target.value)}
+              >
+                <option value="all">Alle Semester</option>
+                {study.semesters.map((semester) => (
+                  <option key={semester.semester} value={semester.semester}>
+                    {semester.semester}. Semester
+                  </option>
+                ))}
+                {study.unassignedModules.length > 0 && (
+                  <option value="unassigned">Nicht zugeordnet</option>
+                )}
+              </select>
+              <select
+                aria-label="Nach Status filtern"
+                value={status}
+                onChange={(event) => setStatus(event.target.value)}
+              >
+                <option value="all">Alle Status</option>
+                {(Object.keys(statusLabels) as ModuleStatus[]).map((status) => (
+                  <option key={status} value={status}>
+                    {statusLabels[status]}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Nach Kategorie filtern"
+                value={selectedCategory}
+                onChange={(event) => setCategory(event.target.value)}
+              >
+                <option value="">Alle Kategorien</option>
+                {study.structure.categories.map((category) => (
+                  <option key={category.category} value={category.category}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         }
       >
+        <StudyDataStorageNotice onlyProblems />
+        {message && (
+          <p className="footnote" role="status">
+            {message}
+          </p>
+        )}
         <div className="table-scroll module-table-scroll">
           <table className="module-table">
             <thead>
@@ -181,6 +226,7 @@ export function ModulesPage({
                 <th>Prüfungsform</th>
                 {sortHeader('grade', 'Note')}
                 <th>Status</th>
+                <th>Aktionen</th>
               </tr>
             </thead>
             <tbody>
@@ -199,11 +245,29 @@ export function ModulesPage({
                   <td>
                     <StatusBadge status={module.status} />
                   </td>
+                  <td>
+                    <div className="module-row-actions">
+                      <button
+                        className="icon-button"
+                        aria-label={`„${module.name}“ bearbeiten`}
+                        onClick={() => openEditor({ type: 'edit', module })}
+                      >
+                        <Pencil size={16} />
+                      </button>
+                      <button
+                        className="icon-button"
+                        aria-label={`„${module.name}“ löschen`}
+                        onClick={() => openEditor({ type: 'delete', module })}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))}
               {!filtered.length && (
                 <tr>
-                  <td colSpan={7} className="empty-state">
+                  <td colSpan={8} className="empty-state">
                     <Search size={24} />
                     <strong>Keine passenden Leistungen</strong>
                     <span>Versuche einen anderen Suchbegriff oder setze die Filter zurück.</span>
@@ -231,7 +295,7 @@ export function ModulesPage({
               Filter zurücksetzen
             </button>
           )}
-          <span>Studiendaten unter Einstellungen importieren</span>
+          <span>JSON-Datei unter Einstellungen speichern oder importieren</span>
         </div>
       </Panel>
       <div className="two-column">
