@@ -2,6 +2,7 @@ import type { StudyModule, StudyConfig } from '../types/study';
 import { studyDataVersion } from '../types/studyDataDocument';
 import { validateStudyDataDocument } from './studyDataValidation';
 import { getExamTypeLabel } from './studyLabels';
+import { isNumericInput, parseFormNumber } from './formNumbers';
 
 export interface ModuleDraft {
   name: string;
@@ -21,8 +22,7 @@ export type ModuleDraftErrors = Partial<Record<keyof ModuleDraft, string>>;
 
 // Prüft Eingabezeichen, ohne beim Einfügen z. B. aus „3a4“ still „34“ zu machen.
 export function isModuleNumberInput(field: ModuleNumberField, value: string): boolean {
-  const pattern = field === 'semester' ? /^\d*$/ : /^\d*(?:[.,]\d*)?$/;
-  return pattern.exec(value)?.[0] === value;
+  return isNumericInput(field === 'semester' ? 'integer' : 'decimal', value);
 }
 
 export function getModuleDraftErrors(config: StudyConfig, draft: ModuleDraft): ModuleDraftErrors {
@@ -85,21 +85,18 @@ export function createModuleDraft(config: StudyConfig, module?: StudyModule): Mo
   };
 }
 
-// Leere Pflichtzahlen bleiben ungültig; deutsche Dezimalkommas sind im Formular erlaubt.
-const parseNumber = (value: string) => (value.trim() ? Number(value.replace(',', '.')) : NaN);
-
 export function moduleFromDraft(draft: ModuleDraft, id: string): StudyModule {
   return {
     id,
     name: draft.name.trim(),
-    ects: parseNumber(draft.ects),
+    ects: parseFormNumber(draft.ects),
     category: draft.category,
     status: draft.status,
     grading: draft.grading,
     ...(draft.code.trim() ? { code: draft.code.trim() } : {}),
     ...(draft.examType.trim() ? { examType: getExamTypeLabel(draft.examType.trim()) } : {}),
     ...(draft.compulsoryArea.trim() ? { compulsoryArea: draft.compulsoryArea } : {}),
-    ...(draft.semester.trim() ? { semester: parseNumber(draft.semester) } : {}),
-    ...(draft.grade.trim() ? { grade: parseNumber(draft.grade) } : {}),
+    ...(draft.semester.trim() ? { semester: parseFormNumber(draft.semester) } : {}),
+    ...(draft.grade.trim() ? { grade: parseFormNumber(draft.grade) } : {}),
   };
 }

@@ -1,5 +1,11 @@
 # Abschließende Regression-Prüfung
 
+## Bearbeitbares Studienprofil und Semesterplanung am 12.10.2026
+
+Das Profil bietet ein Formular für Anzeigename, Studiengang, Abschluss, Hochschule, Regelstudienzeit, geplante Studiendauer, aktuelles Semester und Zielnote. Die acht Felder verwenden die bestehende StudyData-Validierung und gemeinsame Zahlenprüfung. Semester sind positive ganze Zahlen; die Profilzielnote liegt zwischen 1,0 und 4,0. Ein aktuelles Semester oberhalb der Planung bleibt zulässig. Leistungen, Modul-IDs, Semesterzuordnungen, Gesamt-ECTS und Bereichsstrukturen bleiben erhalten. Ein zwischenzeitlicher Datenwechsel sperrt den alten Entwurf. Speichern aktualisiert Analysen, Header, Browser-Persistenz und Profilziel im Forecast; offene Annahmen bleiben erhalten. JSON-Dateischreiben bleibt eine separate ausdrückliche Aktion.
+
+Erfolgreich: 405 Unit-/Client-Tests in 44 Dateien, einschließlich 30 neuer Fälle für Entwürfe, Eingabezeichen, Feldfehler, Fokus, Abbrechen, Datenwechsel, aktualisierte Analysen, Forecast, Wiederherstellung und Speicherfehler. Alle 15 Edge-Tests erfolgreich, darunter zwei neue Profilabläufe mit nativem Dialog/Escape, erster Speichern-Aktion, Reload und tatsächlichem Download-Export. Der Browser misst alle acht Felder bei 1440 und 390 Pixeln: identische Breite und 40 px Höhe, Desktop-Paare auf gemeinsamer Y-Position, kein horizontaler Dialogüberlauf. Beide Profilaufnahmen visuell geprüft; TypeScript, ESLint, Formatcheck, Produktionsbuild und neutraler PWA-Testbuild erfolgreich. Private lokale Daten bleiben unverändert und ignoriert. Qualitätswissen CQ-002, CQ-024 und CQ-026 um die Profilfälle ergänzt; keine zusätzlichen Abhängigkeiten oder Änderung am JSON-Format.
+
 ## Einheitliche schriftliche Prüfungsform am 12.10.2026
 
 „Prüfung“ und „Klausur“ erscheinen in Tabelle, Editor und Vorschlägen einheitlich als „Schriftliche Prüfung“. Die Zuordnung erfolgt vor der Vorschlags-Deduplizierung und berücksichtigt Schreibungsvarianten, damit geladene alte Werte keine zusätzlichen Synonyme erzeugen. Mündliche Prüfungen und freie spezifische Texte bleiben erhalten. Importierte Daten werden nicht automatisch verändert; erst ein ausdrückliches Speichern im Editor übernimmt die aktuelle Bezeichnung.
