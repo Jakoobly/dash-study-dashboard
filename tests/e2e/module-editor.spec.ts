@@ -1,6 +1,111 @@
 import { expect, test } from '@playwright/test';
 import { createGenericTestStudyData } from '../fixtures/studyFixtures';
 
+test('Zahlenfelder blockieren falsche Zeichen, zeigen Feldfehler und Prüfungsformen bleiben frei', async ({
+  page,
+}, testInfo) => {
+  const studyDocument = { version: 1, ...createGenericTestStudyData() };
+  studyDocument.modules[0].examType = 'Laborprüfung';
+  await page.goto('/#settings');
+  await page.getByLabel('Studiendaten-Datei auswählen').setInputFiles({
+    name: 'synthetic-inputs.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(studyDocument)),
+  });
+  await page.getByRole('button', { name: 'Diese Studiendaten übernehmen' }).click();
+  await page.getByRole('link', { name: 'Module', exact: true }).click();
+  await page.getByRole('button', { name: 'Leistung hinzufügen', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Leistung speichern' }).click();
+  await expect(dialog.getByLabel('Name *', { exact: true })).toBeFocused();
+  await expect(dialog.locator('#module-name-error')).toBeVisible();
+  await dialog.getByLabel('Name *', { exact: true }).fill('Validierte Testleistung');
+  const semester = dialog.getByLabel('Semester', { exact: true });
+  await semester.fill('3');
+  await semester.pressSequentially('abc');
+  await expect(semester).toHaveValue('3');
+  await expect(dialog.locator('#module-semester-error')).toContainText('nur Ziffern');
+  for (const value of ['1,5', '1.5', '1e2', '-1', '3a4']) {
+    await semester.fill(value);
+    await expect(semester).toHaveValue('3');
+  }
+  await semester.fill('0');
+  const ects = dialog.getByLabel('ECTS *', { exact: true });
+  await ects.fill('0');
+  await expect(dialog.locator('#module-semester-error')).toContainText('positive ganze');
+  await dialog.getByRole('combobox', { name: 'Benotung *', exact: true }).selectOption('graded');
+  await expect(dialog.locator('#module-ects-error')).toContainText('größer als 0');
+  const grade = dialog.getByLabel('Tatsächliche Note', { exact: true });
+  await grade.fill('5,1');
+  await grade.press('Tab');
+  await expect(grade).toHaveAttribute('aria-invalid', 'true');
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await ects.scrollIntoViewIfNeeded();
+    expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+      true,
+    );
+    const fields = await dialog
+      .locator('.module-form-grid input, .module-form-grid select')
+      .evaluateAll((elements) =>
+        elements.map((element) => {
+          const { x, y, width, height } = element.getBoundingClientRect();
+          return { x, y, width, height };
+        }),
+      );
+    expect(fields).toHaveLength(10);
+    for (const field of fields) {
+      expect(field.height).toBe(40);
+      expect(Math.abs(field.width - fields[0].width)).toBeLessThan(1);
+    }
+    if (width === 1440) {
+      for (let index = 0; index < fields.length; index += 2) {
+        expect(Math.abs(fields[index].y - fields[index + 1].y)).toBeLessThan(1);
+        expect(fields[index + 1].x).toBeGreaterThan(fields[index].x);
+      }
+    }
+    await page.screenshot({
+      path: testInfo.outputPath(`input-validation-${width}.png`),
+      animations: 'disabled',
+    });
+  }
+  await semester.fill('12');
+  await ects.fill('4,5');
+  await ects.fill('4,5a');
+  await expect(ects).toHaveValue('4,5');
+  await ects.fill('4.5');
+  await grade.fill('5,0');
+  const examType = dialog.getByRole('combobox', { name: 'Prüfungsform', exact: true });
+  await expect(examType).toHaveAttribute('list', 'module-exam-types');
+  expect(
+    await dialog
+      .locator('datalist option')
+      .evaluateAll((options) => options.map((option) => option.getAttribute('value'))),
+  ).toEqual(expect.arrayContaining(['Klausur', 'Mündliche Prüfung', 'Laborprüfung']));
+  // Die native Popup-Auswahl wird vom Browser dargestellt. Hier werden ihre tatsächliche
+  // Bindung an das Eingabefeld sowie vorgeschlagene und freie Werte geprüft.
+  const suggested = await examType.evaluate((element) =>
+    element instanceof HTMLInputElement
+      ? [...(element.list?.options ?? [])].find((option) => option.value === 'Klausur')?.value
+      : undefined,
+  );
+  expect(suggested).toBe('Klausur');
+  await examType.fill(suggested ?? '');
+  await expect(examType).toHaveValue('Klausur');
+  await examType.fill('Experiment mit Fachgespräch');
+  await dialog.getByRole('button', { name: 'Leistung speichern' }).click();
+  await expect(dialog).not.toBeVisible();
+  const added = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('studyly.study-data.v1')!).modules.at(-1),
+  );
+  expect(added).toMatchObject({
+    semester: 12,
+    ects: 4.5,
+    grade: 5,
+    examType: 'Experiment mit Fachgespräch',
+  });
+});
+
 test('Leistungen hinzufügen, bearbeiten und löschen aktualisiert Forecast, Reload und Backup', async ({
   page,
 }, testInfo) => {

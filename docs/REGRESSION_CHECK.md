@@ -1,5 +1,13 @@
 # Abschließende Regression-Prüfung
 
+## Formularvalidierung und einheitliches Desktop-Layout am 12.10.2026
+
+Semesterfelder lassen nur Ziffern zu; ECTS und tatsächliche Noten erlauben Dezimalpunkt/-komma. Ungültige Zeichen werden beim Tippen und Einfügen ohne Umdeutung zurückgewiesen. Feldfehler stammen aus derselben StudyData-Validierung wie beim Import, erscheinen nach Verlassen oder Speicherversuch und sind über ARIA verbunden. Der erste ungültige Eingabewert wird beim Speichern fokussiert. Stabile Hinweisbereiche verhindern, dass der Speichern-Button während eines Blur-Ereignisses verschoben wird und der erste Klick verloren geht. Prüfungsformvorschläge kombinieren übliche Formen und aktuelle Leistungsdaten; freie Werte bleiben erlaubt.
+
+Desktop hat Priorität: Name/Code, ECTS/Semester, Haupt-/Unterbereich, Prüfungsform/Status und Benotung/Note stehen paarweise in zwei gleich breiten Spalten. Alle zehn Eingaben/Dropdowns sind 40 px hoch. Ein eigener Browser-Test misst die Maße und die gemeinsame Y-Position der Desktop-Paare. Schmale Viewports behalten eine Spalte. Erfolgreich: 362 Unit-/Client-Tests, davon 26 neue Fälle; nach den UI-Korrekturen die 53 betroffenen Tests nochmals geprüft. Alle 13 Edge-Tests, TypeScript, ESLint und Produktionsbuild erfolgreich. Desktop-Ansichten mit und ohne Fehlerhinweise sowie der schmale Viewport visuell geprüft. Neue Findings: CQ-026 und CQ-027.
+
+Die native Vorschlagsliste wird über ihre tatsächliche `input.list`-Bindung und die enthaltenen Vorschläge geprüft; vorgeschlagene und freie Texte werden über das reale Eingabefeld übernommen. Die Browser-/OS-Popup-Auswahl selbst wird nicht automatisiert. Bestehende Berechnungsregeln, JSON-Format, private lokale Daten und Dateispeichern bleiben erhalten; keine zusätzlichen Abhängigkeiten.
+
 ## Leistungseditor und manuelles JSON-Dateispeichern am 12.10.2026
 
 Die Modulseite bietet Hinzufügen, Bearbeiten und bestätigtes Löschen aller vorhandenen Leistungsfelder. Neue IDs werden automatisch erzeugt und bleiben beim Bearbeiten erhalten. Gemeinsame Validierung, Analysen, Browser-Persistenz und Forecast-Abgleich bleiben die bestehenden Grundlagen. Unter Einstellungen kann der aktuelle Stand per Klick in eine explizit ausgewählte JSON-Datei geschrieben werden. Ein Sitzungshandle erlaubt weitere manuelle Schreibvorgänge; externe Dateiänderungen werden zurückgewiesen. Es wurden keine Abhängigkeiten oder Server ergänzt. Private lokale Daten wurden nicht bearbeitet und bleiben ignoriert.

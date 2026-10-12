@@ -1231,6 +1231,7 @@ button:disabled {
 .module-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 16px;
   margin-top: 22px;
 }
@@ -1242,6 +1243,7 @@ button:disabled {
 .module-form-grid input,
 .module-form-grid select {
   width: 100%;
+  height: 40px;
   min-width: 0;
   padding: 9px 11px;
   border: 1px solid #dce3e9;
@@ -1251,6 +1253,33 @@ button:disabled {
 }
 .module-form-grid input:disabled {
   background: #f4f5f6;
+}
+.module-form-grid [aria-invalid='true'] {
+  border-color: #ad6e5a;
+}
+.module-field-hint,
+.module-field-error {
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 6px;
+}
+.module-field-hint {
+  color: #70839b;
+}
+.module-field-message {
+  font-size: 11px;
+  line-height: 1.5;
+  min-height: 3em;
+  margin-top: 6px;
+}
+.module-field-message.compact {
+  min-height: 1.5em;
+}
+.module-field-message > p {
+  margin: 0;
+}
+.module-field-error {
+  color: #8d4e3d;
 }
 .module-form-wide {
   grid-column: 1 / -1;

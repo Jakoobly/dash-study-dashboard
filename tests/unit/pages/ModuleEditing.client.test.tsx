@@ -95,6 +95,75 @@ async function fill(label: string, value: string) {
 }
 
 describe('Leistungen im UI verwalten', () => {
+  it('blockiert Buchstaben, Dezimalzahlen und Exponenten im Semesterfeld ohne Umdeutung', async () => {
+    await click('Leistung hinzufügen');
+    await fill('Semester', '3');
+    for (const value of ['3a4', '1,5', '1.5', '1e2', '-1', '0x10']) {
+      await fill('Semester', value);
+      expect(field('Semester').value).toBe('3');
+      expect(field('Semester').getAttribute('aria-invalid')).toBe('true');
+      expect(container.querySelector('#module-semester-error')?.textContent).toContain(
+        'nur Ziffern',
+      );
+    }
+    await fill('Semester', '12');
+    expect(field('Semester').getAttribute('aria-invalid')).toBe('false');
+    await fill('Semester', '');
+    expect(field('Semester').value).toBe('');
+  });
+  it('zeigt Feldfehler beim Verlassen, behebt sie beim Korrigieren und fokussiert das erste ungültige Feld', async () => {
+    await click('Leistung hinzufügen');
+    await fill('ECTS *', '0');
+    await act(async () =>
+      field('ECTS *').dispatchEvent(new FocusEvent('focusout', { bubbles: true })),
+    );
+    expect(container.querySelector('#module-ects-error')?.textContent).toContain('größer als 0');
+    await click('Leistung speichern');
+    expect(document.activeElement).toBe(field('Name *'));
+    expect(field('Name *').getAttribute('aria-describedby')).toBe('module-name-error');
+    await fill('Name *', 'Validierte neue Leistung');
+    await fill('ECTS *', '4,5');
+    expect(field('ECTS *').getAttribute('aria-invalid')).toBe('false');
+    expect(container.querySelector('#module-ects-error')?.hasAttribute('hidden')).toBe(true);
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+    await click('Leistung speichern');
+    expect(source.data.modules.at(-1)?.ects).toBe(4.5);
+  });
+  it('erlaubt in ECTS und Note Dezimalwerte und weist ungültige Zeichen auch beim Einfügen zurück', async () => {
+    await click('„Testleistung“ bearbeiten');
+    await fill('ECTS *', '4,5');
+    await fill('ECTS *', '4,5a');
+    expect(field('ECTS *').value).toBe('4,5');
+    await fill('ECTS *', '4.5');
+    await fill('Tatsächliche Note', '1,7');
+    await fill('Tatsächliche Note', '1,2.3');
+    expect(field('Tatsächliche Note').value).toBe('1,7');
+    await fill('Tatsächliche Note', '5,1');
+    await act(async () =>
+      field('Tatsächliche Note').dispatchEvent(new FocusEvent('focusout', { bubbles: true })),
+    );
+    expect(field('Tatsächliche Note').getAttribute('aria-invalid')).toBe('true');
+    await fill('Tatsächliche Note', '5,0');
+    await click('Leistung speichern');
+    expect(source.data.modules[0]).toMatchObject({ ects: 4.5, grade: 5 });
+  });
+  it('zeigt Prüfungsformvorschläge aus Standardwerten und aktuellen Daten und erlaubt eigene Formen', async () => {
+    const next = createGenericTestStudyData();
+    next.modules[0].examType = 'Laborprüfung';
+    await act(async () => source.replaceData(next));
+    await click('Leistung hinzufügen');
+    expect(field('Prüfungsform').getAttribute('list')).toBe('module-exam-types');
+    const values = [...container.querySelectorAll<HTMLOptionElement>('datalist option')].map(
+      (option) => option.getAttribute('value'),
+    );
+    expect(values).toContain('Klausur');
+    expect(values).toContain('Laborprüfung');
+    await fill('Name *', 'Eigene Prüfungsform');
+    await fill('ECTS *', '6');
+    await fill('Prüfungsform', 'Experiment mit Fachgespräch');
+    await click('Leistung speichern');
+    expect(source.data.modules.at(-1)?.examType).toBe('Experiment mit Fachgespräch');
+  });
   it('verwirft neue Eingaben beim nativen Abbruch des Dialogs', async () => {
     const previous = source.data;
     await click('Leistung hinzufügen');

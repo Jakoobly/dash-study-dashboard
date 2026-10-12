@@ -32,6 +32,26 @@ Neue Einträge verwenden dieses Format:
 
 ## Findings
 
+### CQ-027 – Formularfelder im Grid dürfen durch Hilfetexte nicht gestreckt werden
+
+- Erfasst / aktualisiert: 2026-10-12 / 2026-10-12
+- Status: Behoben
+- Betroffene Stellen: `src/components/modules/ModuleEditorDialog.tsx`, `src/styles.css`, `tests/e2e/module-editor.spec.ts`.
+- Beobachtung / Beleg: Der Nutzer-Screenshot der Desktop-Eingabe zeigt das Codefeld höher und tiefer als die danebenliegende Prüfungsform. Das Grid enthielt sowohl alleinstehende Grid-Labels als auch Feld-Wrapper mit zusätzlichem Hinweistext. Ohne `align-items: start` wird das alleinstehende Label auf die größere Zeilenhöhe gestreckt; sein internes Grid verteilt den Zusatzplatz auf Text und Eingabe. Das Namensfeld belegte zusätzlich beide Spalten.
+- Auswirkung: Eingaben und Dropdowns erscheinen trotz gleichartiger Bedeutung unterschiedlich groß und nicht auf einer gemeinsamen Linie.
+- Gegenmaßnahme / nächster Schritt: Grid-Zellen am oberen Rand ausrichten, eine gemeinsame Höhe von 40 px für Eingaben/Dropdowns festlegen und alle Felder in gleich breite Spalten ordnen: Name/Code, ECTS/Semester, Haupt-/Unterbereich, Prüfungsform/Status, Benotung/Note. Erläuterung zur Benotung über beide Spalten legen. Desktop priorisieren, bestehenden einspaltigen schmalen Viewport erhalten.
+- Prüfung: Neuer Edge-Test erfolgreich: alle zehn Controls bei 1440 und 390 Pixeln gleich breit und jeweils 40 px hoch; Desktop-Paare auf identischer Y-Position. Desktop-Screenshots mit und ohne Feldfehler sowie schmaler Viewport visuell geprüft. Alle 13 Edge-Tests erfolgreich; nach Layoutänderung auch die 53 betroffenen Utility-/Client-Tests, TypeScript, ESLint und Produktionsbuild erfolgreich.
+
+### CQ-026 – inputMode ersetzt keine Zeichenprüfung oder Feldvalidierung
+
+- Erfasst / aktualisiert: 2026-10-12 / 2026-10-12
+- Status: Behoben
+- Betroffene Stellen: `src/components/modules/ModuleEditorDialog.tsx`, `src/utils/moduleEditor.ts`, `tests/unit/pages/ModuleEditing.client.test.tsx`, `tests/e2e/module-editor.spec.ts`.
+- Beobachtung / Beleg: Die Zahlenfelder verwendeten nur `inputMode="numeric"` bzw. `"decimal"` auf Textinputs. Dadurch konnten Buchstaben, Dezimal-Semester oder Exponenten eingegeben werden; Fachfehler wurden erst beim Speichern gesammelt angezeigt. `Number()` kann zudem Exponenten oder Hexadezimalschreibweisen als Zahlen interpretieren, obwohl das Semesterfeld nur Ziffern zulassen soll. `inputMode` steuert die Bildschirmtastatur, keine Eingabegültigkeit. Der erste Browserlauf mit Inline-Fehlern zeigte außerdem: Ein beim Blur neu eingefügter Hinweis verschiebt den Speichern-Button zwischen Pointer-Down und -Up; der erste Klick löst dann keinen Submit aus.
+- Auswirkung: Nutzer erhalten verspätete Rückmeldung und können durch unerwartete Zahlenschreibweisen einen anderen Wert als beabsichtigt übernehmen. Blindes Entfernen falscher Zeichen beim Einfügen würde beispielsweise aus „3a4“ die Semesterzahl 34 machen.
+- Gegenmaßnahme / nächster Schritt: Ganze Kandidaten auf erlaubte Zeichen prüfen und unzulässige Eingaben ohne Umdeutung zurückweisen. Feldfehler aus der gemeinsamen StudyData-Validierung ableiten, nach Verlassen oder Speicherversuch anzeigen, mit `aria-invalid`/`aria-describedby` verknüpfen und beim Speichern das erste fehlerhafte Feld fokussieren. Für Hinweise und Fehlermeldungen gemeinsame stabile Slots reservieren, damit der erste Speichern-Klick nicht durch Layoutänderung verloren geht. Dezimalkomma/-punkt, optionale leere Felder, tatsächliche Note 5,0 und Semester jenseits der Planung erhalten. Vorschläge für Prüfungsformen sind unverbindlich; eigene Bezeichnungen bleiben zulässig.
+- Prüfung: Gesamter Lauf mit 362 Unit-/Client-Tests erfolgreich, einschließlich 26 neuer Fälle für Eingabezeichen, Einfügen, Grenzwerte, Feldfehler, Fokus, Vorschläge und eigene Prüfungsformen. Nach der Korrektur stabiler Hinweisbereiche und des Desktop-Layouts die 53 betroffenen Tests erneut erfolgreich. Alle 13 Edge-Tests erfolgreich: Tastatureingaben und eingefügte Kandidaten, erster Speichern-Klick, Feldfokus, gemeinsame Feldmaße, tatsächliche Browserbindung der Vorschläge und Speicherung frei eingegebener Prüfungsformen. Desktop-/Mobil-Screenshots visuell geprüft, TypeScript, ESLint und Produktionsbuild erfolgreich. Die native Vorschlags-Popup-Auswahl wird nicht per OS-/Browser-Menü automatisiert: Der ursprüngliche Test mit ArrowDown/Enter löste stattdessen einen Form-Submit aus. Der korrigierte Test prüft die native `input.list`-Bindung und vorgeschlagene/freie Werte, ohne ein bestimmtes Popup-Tastaturverhalten vorauszusetzen.
+
 ### CQ-025 – Dialogfokus erst nach showModal setzen
 
 - Erfasst / aktualisiert: 2026-10-12 / 2026-10-12

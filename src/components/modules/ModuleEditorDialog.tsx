@@ -3,7 +3,16 @@ import { X } from 'lucide-react';
 import { useStudyData } from '../../context/StudyDataContext';
 import { gradingLabels, statusLabels, legacyCompulsoryAreaLabels } from '../../types/study';
 import type { StudyData, StudyModule } from '../../types/study';
-import { createModuleDraft, moduleFromDraft } from '../../utils/moduleEditor';
+import {
+  createModuleDraft,
+  moduleFromDraft,
+  getModuleDraftErrors,
+  getExamTypeSuggestions,
+  isModuleNumberInput,
+  type ModuleDraft,
+  type ModuleDraftErrors,
+  type ModuleNumberField,
+} from '../../utils/moduleEditor';
 import { getCategoryLabel } from '../../utils/studyLabels';
 import { createStudyDataDocument } from '../../utils/studyDataDocument';
 import { validateStudyDataDocument } from '../../utils/studyDataValidation';
@@ -29,6 +38,12 @@ export function ModuleEditorDialog({
     createModuleDraft(data.studyConfig, action.type === 'add' ? undefined : action.module),
   );
   const [errors, setErrors] = useState<string[]>([]);
+  const [touched, setTouched] = useState<Partial<Record<keyof ModuleDraft, boolean>>>({});
+  const [submitted, setSubmitted] = useState(false);
+  const [inputErrors, setInputErrors] = useState<ModuleDraftErrors>({});
+  const draftErrors = getModuleDraftErrors(data.studyConfig, draft);
+  const formErrors = { ...draftErrors, ...inputErrors };
+  const suggestions = getExamTypeSuggestions(data.modules);
   const deleting = action.type === 'delete';
   const title = deleting
     ? 'Leistung löschen'
@@ -49,8 +64,75 @@ export function ModuleEditorDialog({
     };
   }, [fallbackFocus]);
 
+  const errorFor = (field: keyof ModuleDraft) =>
+    inputErrors[field] ?? (submitted || touched[field] ? draftErrors[field] : undefined);
+  function clearInputError(field: keyof ModuleDraft) {
+    setInputErrors((previous) => {
+      const next = { ...previous };
+      delete next[field];
+      return next;
+    });
+  }
+  function touch(field: keyof ModuleDraft) {
+    setTouched((previous) => ({ ...previous, [field]: true }));
+    clearInputError(field);
+  }
+  function changeNumber(field: ModuleNumberField, value: string) {
+    if (!isModuleNumberInput(field, value)) {
+      setInputErrors((previous) => ({
+        ...previous,
+        [field]:
+          field === 'semester'
+            ? 'Hier sind nur Ziffern erlaubt. Für unbekannte Semester das Feld leer lassen.'
+            : 'Hier sind nur Ziffern und ein Dezimalpunkt oder -komma erlaubt.',
+      }));
+      return;
+    }
+    clearInputError(field);
+    setErrors([]);
+    setDraft({ ...draft, [field]: value });
+  }
+  function fieldAria(field: keyof ModuleDraft, hint?: string) {
+    const error = errorFor(field);
+    return {
+      'aria-invalid': Boolean(error),
+      'aria-describedby':
+        [hint, error ? `module-${field}-error` : ''].filter(Boolean).join(' ') || undefined,
+      'data-module-field': field,
+    };
+  }
+  function fieldMessage(field: keyof ModuleDraft, hint?: string) {
+    const error = errorFor(field);
+    return (
+      <div className={`module-field-message ${field === 'name' ? 'compact' : ''}`}>
+        <p
+          id={`module-${field}-hint`}
+          className="module-field-hint"
+          hidden={Boolean(error) || !hint}
+        >
+          {hint}
+        </p>
+        <p
+          className="module-field-error"
+          id={`module-${field}-error`}
+          aria-live="polite"
+          hidden={!error}
+        >
+          {error}
+        </p>
+      </div>
+    );
+  }
+
   function submit() {
     if (changed) return;
+    setSubmitted(true);
+    setErrors([]);
+    if (!deleting && Object.values(formErrors).some(Boolean)) {
+      const firstField = Object.keys(formErrors)[0];
+      ref.current?.querySelector<HTMLElement>(`[data-module-field="${firstField}"]`)?.focus();
+      return;
+    }
     const id = action.type === 'add' ? crypto.randomUUID() : action.module.id;
     const module = moduleFromDraft(draft, id);
     const modules =
@@ -125,15 +207,23 @@ export function ModuleEditorDialog({
       >
         {!deleting && (
           <div className="module-form-grid">
-            <label className="module-form-wide">
-              Name *
-              <input
-                data-initial-focus
-                value={draft.name}
-                onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-                required
-              />
-            </label>
+            <div>
+              <label>
+                Name *
+                <input
+                  data-initial-focus
+                  value={draft.name}
+                  onChange={(event) => {
+                    setDraft({ ...draft, name: event.target.value });
+                    setErrors([]);
+                  }}
+                  onBlur={() => touch('name')}
+                  {...fieldAria('name')}
+                  required
+                />
+              </label>
+              {fieldMessage('name')}
+            </div>
             <label>
               Code
               <input
@@ -141,30 +231,35 @@ export function ModuleEditorDialog({
                 onChange={(event) => setDraft({ ...draft, code: event.target.value })}
               />
             </label>
-            <label>
-              Prüfungsform
-              <input
-                value={draft.examType}
-                onChange={(event) => setDraft({ ...draft, examType: event.target.value })}
-              />
-            </label>
-            <label>
-              ECTS *
-              <input
-                inputMode="decimal"
-                value={draft.ects}
-                onChange={(event) => setDraft({ ...draft, ects: event.target.value })}
-                required
-              />
-            </label>
-            <label>
-              Semester
-              <input
-                inputMode="numeric"
-                value={draft.semester}
-                onChange={(event) => setDraft({ ...draft, semester: event.target.value })}
-              />
-            </label>
+            <div>
+              <label>
+                ECTS *
+                <input
+                  inputMode="decimal"
+                  pattern="[0-9]+([.,][0-9]+)?"
+                  value={draft.ects}
+                  onChange={(event) => changeNumber('ects', event.target.value)}
+                  onBlur={() => touch('ects')}
+                  {...fieldAria('ects', 'module-ects-hint')}
+                  required
+                />
+              </label>
+              {fieldMessage('ects', 'Größer als 0; Dezimalpunkt oder -komma erlaubt.')}
+            </div>
+            <div>
+              <label>
+                Semester
+                <input
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  value={draft.semester}
+                  onChange={(event) => changeNumber('semester', event.target.value)}
+                  onBlur={() => touch('semester')}
+                  {...fieldAria('semester', 'module-semester-hint')}
+                />
+              </label>
+              {fieldMessage('semester', 'Positive ganze Zahl, z. B. 3. Leer = nicht zugeordnet.')}
+            </div>
             <label>
               Hauptbereich *
               <select
@@ -202,6 +297,26 @@ export function ModuleEditorDialog({
                 />
               )}
             </label>
+            <div>
+              <label>
+                Prüfungsform
+                <input
+                  list="module-exam-types"
+                  autoComplete="off"
+                  aria-describedby="module-exam-type-hint"
+                  value={draft.examType}
+                  onChange={(event) => setDraft({ ...draft, examType: event.target.value })}
+                />
+              </label>
+              <datalist id="module-exam-types">
+                {suggestions.map((value) => (
+                  <option key={value} value={value} />
+                ))}
+              </datalist>
+              <p id="module-exam-type-hint" className="module-field-hint">
+                Vorschlag auswählen oder eigene Prüfungsform eingeben.
+              </p>
+            </div>
             <label>
               Status *
               <select
@@ -221,13 +336,14 @@ export function ModuleEditorDialog({
               Benotung *
               <select
                 value={draft.grading}
-                onChange={(event) =>
+                onChange={(event) => {
+                  clearInputError('grade');
                   setDraft({
                     ...draft,
                     grading: event.target.value as StudyModule['grading'],
                     grade: event.target.value === 'graded' ? draft.grade : '',
-                  })
-                }
+                  });
+                }}
               >
                 {Object.entries(gradingLabels).map(([value, label]) => (
                   <option key={value} value={value}>
@@ -236,17 +352,22 @@ export function ModuleEditorDialog({
                 ))}
               </select>
             </label>
-            <label>
-              Tatsächliche Note
-              <input
-                inputMode="decimal"
-                disabled={draft.grading !== 'graded'}
-                value={draft.grade}
-                onChange={(event) => setDraft({ ...draft, grade: event.target.value })}
-                aria-describedby="module-grading-note"
-              />
-            </label>
-            <p id="module-grading-note" className="footnote">
+            <div>
+              <label>
+                Tatsächliche Note
+                <input
+                  inputMode="decimal"
+                  pattern="[0-9]+([.,][0-9]+)?"
+                  disabled={draft.grading !== 'graded'}
+                  value={draft.grade}
+                  onChange={(event) => changeNumber('grade', event.target.value)}
+                  onBlur={() => touch('grade')}
+                  {...fieldAria('grade', 'module-grading-note')}
+                />
+              </label>
+              {fieldMessage('grade')}
+            </div>
+            <p id="module-grading-note" className="footnote module-form-wide">
               Noten von 1,0 bis 5,0. Bei „Unbenotet“ oder „Benotung offen“ wird die Note entfernt.
               Der Status wird unabhängig davon gewählt.
             </p>
@@ -258,10 +379,28 @@ export function ModuleEditorDialog({
             erneut.
           </p>
         )}
-        {!!errors.length && (
+        {((!deleting && submitted && Object.values(formErrors).some(Boolean)) ||
+          !!errors.length) && (
           <div className="import-errors" role="alert">
             <strong>Bitte prüfe deine Angaben.</strong>
             <ul>
+              {!deleting &&
+                submitted &&
+                Object.entries(formErrors).map(([field, error]) => {
+                  const labels: Record<string, string> = {
+                    name: 'Name',
+                    ects: 'ECTS',
+                    semester: 'Semester',
+                    grade: 'Note',
+                    category: 'Hauptbereich',
+                    compulsoryArea: 'Unterbereich',
+                  };
+                  return (
+                    <li key={field}>
+                      {labels[field] ?? field}: {error}
+                    </li>
+                  );
+                })}
               {errors.map((error) => (
                 <li key={error}>{error}</li>
               ))}
