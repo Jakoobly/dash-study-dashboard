@@ -253,7 +253,7 @@ test('JSON-Speicherbutton schreibt und aktualisiert eine echte isolierte Browser
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
-  await expect(page.getByText('Studyly ist jetzt offline verfügbar.')).toBeVisible();
+  await expect(page.getByText('Dash ist jetzt offline verfügbar.')).toBeVisible();
   await page.getByRole('button', { name: 'Schließen', exact: true }).click();
   await page.getByRole('button', { name: 'JSON-Datei speichern', exact: true }).click();
   await expect(

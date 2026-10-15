@@ -1,5 +1,11 @@
 # Abschließende Regression-Prüfung
 
+## Semesterautomatik und Dash-Auftritt am 15.10.2026
+
+Die offenen TODOs sind umgesetzt: Das Profil bestimmt das aktuelle Semester optional aus validierten persönlichen Datumszeiträumen mit unabhängigem manuellem Rückfallwert. Lokaler Tageswechsel und Rückkehr zum Tab aktualisieren die gemeinsame Datenquelle; Leistungen und Forecast-Annahmen bleiben erhalten. Der gemeinsame App-Auftritt heißt nun Dash und verwendet einen eigenen SVG-Entwurf mit daraus erzeugten PWA-Icons. Technische Speicherschlüssel und Manifest-ID bleiben erhalten.
+
+Erfolgreich: 490 Unit-/Client-Tests, 20 Edge-Tests, TypeScript, ESLint, vollständiger Formatcheck und neutraler Produktionsbuild. Neue Browserabläufe prüfen Zeiträume, Abgrenzung und Tageswechsel, Reload und Backup sowie Dash-Titel, Sidebar, Manifest und Übernahme alter Browserdaten. Desktop-/Mobilaufnahmen und Logo visuell geprüft. Details: [Semesterautomatik](architecture/features/automatic-semesters/VALIDATION.md), [Dash-Auftritt](architecture/features/dash-branding/VALIDATION.md). Private Daten bleiben unverändert und ignoriert; keine neue Dependency und kein Deployment.
+
 ## Einheitliche Import-Buttons am 13.10.2026
 
 „Daten übernehmen“ verwendet für die Dateiauswahl jetzt einen echten Button mit denselben `secondary-button`-/`data-actions`-Klassen wie „Backup und Neustart“. Der native Dateiinput ist verborgen; der gewählte Dateiname wird separat mit Umbruch angezeigt. Übernehmen und Abbrechen sind ausdrücklich `type="button"`; beide leeren die Dateinamenanzeige. Validierung und ausdrückliche Datenübernahme bleiben erhalten.

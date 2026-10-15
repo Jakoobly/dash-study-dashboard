@@ -9,7 +9,7 @@ test('Import verwendet die Backup-Buttons und öffnet die Dateiauswahl per Tasta
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
-  await expect(page.getByText('Studyly ist jetzt offline verfügbar.')).toBeVisible();
+  await expect(page.getByText('Dash ist jetzt offline verfügbar.')).toBeVisible();
   await page.getByRole('button', { name: 'Schließen', exact: true }).click();
   const importSection = page.getByRole('region', { name: 'Studiendaten importieren', exact: true });
   const choose = importSection.getByRole('button', { name: 'JSON-Datei auswählen', exact: true });

@@ -4,7 +4,6 @@ import {
   ChartNoAxesColumnIncreasing,
   House,
   Settings,
-  Sprout,
   X,
 } from 'lucide-react';
 import type { PageId } from '../../types/study';
@@ -39,13 +38,14 @@ export function Sidebar({
         <a
           href="#overview"
           className="brand"
+          aria-label="Dash – Overview"
           onClick={() => {
             navigate('overview');
             close();
           }}
         >
-          <Sprout size={36} strokeWidth={1.6} />
-          <span>STUDYLY</span>
+          <img src="/favicon.svg" width="36" height="36" alt="" />
+          <span>DASH</span>
         </a>
         <button
           className="mobile-close icon-button"

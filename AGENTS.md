@@ -1,4 +1,4 @@
-# Arbeitsanweisungen für Studyly
+# Arbeitsanweisungen für Dash
 
 Diese Datei gilt für das gesamte Repository. Änderungen am bestehenden lokalen Dashboard gezielt umsetzen; Architektur und Fachregeln nicht nebenbei neu gestalten.
 
@@ -16,7 +16,7 @@ Das ergänzende Qualitätswissen liegt in [CODE_QUALITY.md](CODE_QUALITY.md). Di
 
 ## Projekt und Scope
 
-Studyly ist ein lokales Study Analytics Dashboard. Die vier Analyseansichten sind Overview, Module, Semester und Forecast; Einstellungen bündelt die lokale Datenverwaltung. Alle Ansichten verwenden dieselbe reaktive StudyData-Quelle. Eingecheckte TypeScript-Dateien liefern neutrale Beispiele; eine ignorierte lokale JSON-Datei kann eigene Standards bereitstellen.
+Dash ist ein lokales Study Analytics Dashboard. Die vier Analyseansichten sind Overview, Module, Semester und Forecast; Einstellungen bündelt die lokale Datenverwaltung. Alle Ansichten verwenden dieselbe reaktive StudyData-Quelle. Eingecheckte TypeScript-Dateien liefern neutrale Beispiele; eine ignorierte lokale JSON-Datei kann eigene Standards bereitstellen.
 
 Aktuell enthalten: Navigation, Leistungssuche, Semester-/Status-/Kategoriefilter, Tabellensortierung, UI-Leistungsverwaltung, bearbeitbares Studienprofil mit Semesterplanung, Semesteranalyse, Forecast-Modelle, lokal gespeichertes aktuelles Notenszenario, Bereichsübersicht und Zielnotenrechner sowie validierter JSON-Import, Export, manuelles JSON-Dateischreiben und Browser-Persistenz. Fehlende echte Bereichsleistungen nicht mit Demo-Daten auffüllen. Die Umsetzung ersetzt keine offizielle Prüfungsordnung.
 

@@ -24,7 +24,7 @@ export async function chooseStudyDataFile(): Promise<StudyDataFileHandle> {
     );
   return browser.showSaveFilePicker({
     suggestedName: 'study-data.local.json',
-    types: [{ description: 'Studyly-Studiendaten', accept: { 'application/json': ['.json'] } }],
+    types: [{ description: 'Dash-Studiendaten', accept: { 'application/json': ['.json'] } }],
   });
 }
 

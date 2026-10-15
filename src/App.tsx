@@ -68,7 +68,7 @@ export default function App() {
         {page === 'settings' && <SettingsPage />}
         <footer className="app-footer">
           <span>
-            STUDYLY <i /> Dein persönlicher Studienüberblick
+            DASH <i /> Dein persönlicher Studienüberblick
           </span>
           <span>Deine Leistungsdaten · lokal auf deinem Rechner</span>
         </footer>

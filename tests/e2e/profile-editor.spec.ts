@@ -13,7 +13,7 @@ test('Profiländerungen aktualisieren Planung, Forecast, Header, Reload und JSON
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
-  await expect(page.getByText('Studyly ist jetzt offline verfügbar.')).toBeVisible();
+  await expect(page.getByText('Dash ist jetzt offline verfügbar.')).toBeVisible();
   await page.getByRole('button', { name: 'Schließen', exact: true }).click();
   await page.getByLabel('Angenommene Note für Masterarbeit').selectOption('3.7');
   await page.getByRole('button', { name: 'Studienprofil von Testperson anzeigen' }).click();

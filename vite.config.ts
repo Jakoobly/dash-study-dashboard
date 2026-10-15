@@ -13,8 +13,8 @@ export default defineConfig({
       includeAssets: ['favicon.svg'],
       manifest: {
         id: '/',
-        name: 'Studyly · Study Dashboard',
-        short_name: 'Studyly',
+        name: 'Dash · Study Dashboard',
+        short_name: 'Dash',
         lang: 'de',
         description: 'Module, Semester und Notenprognosen lokal auf deinem Gerät.',
         start_url: '/',

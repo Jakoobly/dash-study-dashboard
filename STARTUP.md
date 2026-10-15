@@ -1,8 +1,8 @@
-# Studyly einrichten und nutzen
+# Dash einrichten und nutzen
 
-Diese Anleitung richtet sich an Menschen, die Studyly einrichten, personalisieren, nutzen oder weiterentwickeln möchten. Sie dient auch als Anleitung, wenn du das Projekt mit KI-Unterstützung aufsetzt. Die kurze Projektübersicht steht in [README.md](README.md); verbindliche Arbeitsregeln für KI-Agenten stehen in [AGENTS.md](AGENTS.md).
+Diese Anleitung richtet sich an Menschen, die Dash einrichten, personalisieren, nutzen oder weiterentwickeln möchten. Sie dient auch als Anleitung, wenn du das Projekt mit KI-Unterstützung aufsetzt. Die kurze Projektübersicht steht in [README.md](README.md); verbindliche Arbeitsregeln für KI-Agenten stehen in [AGENTS.md](AGENTS.md).
 
-Studyly läuft lokal ohne Backend, Datenbank oder Anmeldung. Die vier Analyseansichten heißen Overview, Module, Semester und Forecast; Einstellungen bündelt Import, Backup und Reset.
+Dash läuft lokal ohne Backend, Datenbank oder Anmeldung. Die vier Analyseansichten heißen Overview, Module, Semester und Forecast; Einstellungen bündelt Import, Backup und Reset.
 
 - [Projekt herunterladen und starten](#projekt-herunterladen-und-starten)
 - [Eigene Daten und Studienstruktur](#eigene-daten)
@@ -122,7 +122,7 @@ Offene Forecast-Annahmen bleiben bei unveränderten IDs erhalten. Neue offene be
 
 ### Variante A: JSON importieren
 
-1. Ein JSON-Dokument in Version 1 erstellen oder ein vorhandenes Studyly-Backup verwenden.
+1. Ein JSON-Dokument in Version 1 erstellen oder ein vorhandenes Dash-Backup verwenden.
 2. Unter **Einstellungen → Studiendaten importieren → JSON-Datei auswählen** die Datei auswählen. Der Dateiname erscheint unter dem Button; die Auswahl übernimmt noch keine Daten.
 3. Validierung und Vorschau prüfen. Erst **Diese Studiendaten übernehmen** ersetzt den aktuellen Stand.
 
@@ -190,7 +190,7 @@ Ein Schreibfehler verändert die geladenen Studiendaten nicht. Browser-Persisten
 
 **Einstellungen → Studiendaten exportieren** startet den Download einer JSON-Datei mit Datum im Namen, beispielsweise `study-dashboard-2026-10-10.json`. Export und erneuter Import erhalten semantisch denselben Studienstand. Backups enthalten keine manuellen Forecast-Annahmen, Filter oder Simulationsergebnisse; das Szenario bleibt separat im Browser gespeichert. Backups regelmäßig außerhalb des Repositorys aufbewahren.
 
-**Daten zurücksetzen** verlangt eine zweite Bestätigung und entfernt nur die beiden Studyly-Speicherstände. Anschließend werden Standarddaten und Standardannahmen geladen. Andere Browserdaten bleiben erhalten. Der Studiendatenspeicher bleibt bis zur nächsten Übernahme leer; das Standard-Szenario wird wieder automatisch gespeichert. Die lokale Standarddatei wird nicht gelöscht. Bei einem Speicherfehler bleibt der geladene Stand erhalten und die App meldet, dass der Reset nicht vollständig gelungen ist.
+**Daten zurücksetzen** verlangt eine zweite Bestätigung und entfernt nur die beiden Dash-Speicherstände. Anschließend werden Standarddaten und Standardannahmen geladen. Andere Browserdaten bleiben erhalten. Der Studiendatenspeicher bleibt bis zur nächsten Übernahme leer; das Standard-Szenario wird wieder automatisch gespeichert. Die lokale Standarddatei wird nicht gelöscht. Bei einem Speicherfehler bleibt der geladene Stand erhalten und die App meldet, dass der Reset nicht vollständig gelungen ist.
 
 ## Forecast
 
@@ -227,17 +227,19 @@ npm run build
 npm run preview
 ```
 
-Öffne die Preview-Adresse, normalerweise `http://127.0.0.1:4173`, in einem unterstützten Browser wie Edge oder Chrome. Über dessen Installationsmenü lässt sich Studyly als App mit eigenem Fenster installieren. Verknüpfungen hängen vom Browser und Betriebssystem ab. Die PWA ist im Produktionsstand aktiv; der Entwicklungsserver registriert keinen Service Worker. Für andere Rechner ist HTTPS erforderlich.
+Öffne die Preview-Adresse, normalerweise `http://127.0.0.1:4173`, in einem unterstützten Browser wie Edge oder Chrome. Über dessen Installationsmenü lässt sich Dash als App mit eigenem Fenster installieren. Verknüpfungen hängen vom Browser und Betriebssystem ab. Die PWA ist im Produktionsstand aktiv; der Entwicklungsserver registriert keinen Service Worker. Für andere Rechner ist HTTPS erforderlich.
 
-Sobald der Browser die Installation anbietet, erscheint unten rechts eine Einladung mit **Installieren** und **Später**. Falls gleichzeitig die Offline-Bereitschaft angezeigt wird, heißt die Schließen-Aktion **Schließen**. Erst ein Klick auf **Installieren** öffnet den nativen Browserdialog. **Später** schließt die Einladung für diese Sitzung; unter **Einstellungen → Studyly als App** bleibt **App installieren** erreichbar. Nach Abbruch ist ein neues Browserangebot nötig; das bereits verwendete Ereignis kann nicht wiederholt werden.
+Sobald der Browser die Installation anbietet, erscheint unten rechts eine Einladung mit **Installieren** und **Später**. Falls gleichzeitig die Offline-Bereitschaft angezeigt wird, heißt die Schließen-Aktion **Schließen**. Erst ein Klick auf **Installieren** öffnet den nativen Browserdialog. **Später** schließt die Einladung für diese Sitzung; unter **Einstellungen → Dash als App** bleibt **App installieren** erreichbar. Nach Abbruch ist ein neues Browserangebot nötig; das bereits verwendete Ereignis kann nicht wiederholt werden.
 
 Die Verfügbarkeit des direkten Dialogs hängt vom Browser und seinen Installationskriterien ab. Das Popup muss deshalb nicht sofort beim Seitenaufruf erscheinen. Ohne direktes Angebot zeigen die Einstellungen eine Anleitung zum Browsermenü. In einer eigenständig gestarteten App und nach dem Installationsereignis wird keine Einladung angezeigt. Eine bereits installierte App kann nicht in jedem normalen Browsertab zuverlässig erkannt werden. Installationsfehler werden angezeigt; Offline- und Update-Hinweise bleiben in derselben Statuskarte. Updates haben dort Vorrang vor dem Installationsbutton.
 
-Nach dem ersten vollständigen Online-Aufruf erscheint **Studyly ist jetzt offline verfügbar**. Danach startet die gecachte Kernanwendung auch ohne Verbindung. Ein Erstaufruf ohne zuvor aufgebauten Cache funktioniert nicht. Der lokale Server wird für den ersten Aufruf und zum Laden neuer Builds benötigt; Preview ist kein dauerhaft betriebener Hosting-Dienst.
+Nach dem ersten vollständigen Online-Aufruf erscheint **Dash ist jetzt offline verfügbar**. Danach startet die gecachte Kernanwendung auch ohne Verbindung. Ein Erstaufruf ohne zuvor aufgebauten Cache funktioniert nicht. Der lokale Server wird für den ersten Aufruf und zum Laden neuer Builds benötigt; Preview ist kein dauerhaft betriebener Hosting-Dienst.
 
 Neue Builds erhalten einen Hinweis mit **Jetzt aktualisieren** und **Später**. Die App prüft auch stündlich und nach Rückkehr der Verbindung auf Updates. Bei Aktivierung werden veraltete Caches bereinigt; Studiendaten bleiben im separaten Browser-Speicher. Öffentliche Server sollten `sw.js` und `index.html` mit Revalidierung statt dauerhaftem Cache ausliefern.
 
-Manifest und Service Worker entstehen beim Build. Icons liegen in `public/icons/icon-192.png` und `public/icons/icon-512.png`, abgeleitet vom Blattmotiv in `public/favicon.svg`. Theme-Farbe: `#5A738E`, Hintergrund: `#F4F5F6`. Es gibt keine Electron-/Tauri-Runtime.
+Manifest und Service Worker entstehen beim Build. Icons liegen in `public/icons/icon-192.png` und `public/icons/icon-512.png`, abgeleitet vom eigenen Dash-Logo in `public/favicon.svg`: eine D-Silhouette mit vier Dashboard-Flächen. Die Sidebar verwendet dieselbe SVG-Quelle. Nach Änderungen an der SVG mit `npm run icons:generate` beide PNG-Größen neu erzeugen; dafür wird wie bei den Browser-Tests installiertes Microsoft Edge verwendet. Theme-Farbe: `#5A738E`, Hintergrund: `#F4F5F6`. Es gibt keine Electron-/Tauri-Runtime.
+
+Der Produktname lautet seit dem 15.10.2026 **Dash**. Die Browser-Speicherschlüssel `studyly.study-data.v1` und `studyly.forecast.v1` sowie die bestehende Manifest-ID bleiben aus Kompatibilitätsgründen erhalten. Ein erneuter Import allein wegen der Umbenennung ist nicht nötig. Bereits installierte App-Namen und Icons aktualisieren sich abhängig vom Browser und Betriebssystem.
 
 ## GitHub-Vorlage und Datenschutz
 
@@ -245,25 +247,26 @@ Das bestehende Repository bleibt derzeit **privat**. Ein neuer Checkout startet 
 
 **Ein Build mit `src/data/study-data.local.json` enthält deren Daten. Solche Builds nicht öffentlich hochladen.** Öffentliche Builds in einem sauberen Checkout ohne private Datei erstellen; eigene Daten anschließend über die lokale Importfunktion laden.
 
-Studyly sendet keine Studiendaten an externe Dienste. Es gibt keine Cloud, Analyse-Uploads, Anmeldung, AI oder Hochschul-API. Schrift, Icons und Anwendungscode werden lokal ausgeliefert. Installation der Entwicklungsabhängigkeiten benötigt einen Paketdownload; ein gehosteter App-Aufruf und Updates laden Code vom jeweiligen Server. Browser-Speicher ist keine verschlüsselte Datensicherung; JSON-Backups entsprechend privat aufbewahren.
+Dash sendet keine Studiendaten an externe Dienste. Es gibt keine Cloud, Analyse-Uploads, Anmeldung, AI oder Hochschul-API. Schrift, Icons und Anwendungscode werden lokal ausgeliefert. Installation der Entwicklungsabhängigkeiten benötigt einen Paketdownload; ein gehosteter App-Aufruf und Updates laden Code vom jeweiligen Server. Browser-Speicher ist keine verschlüsselte Datensicherung; JSON-Backups entsprechend privat aufbewahren.
 
 ## Entwicklung und Prüfungen
 
 React 19, striktes TypeScript, Vite 7, Tailwind CSS 4, Recharts 3 und Lucide React. Daten fließen aus dem gemeinsamen `StudyDataProvider` zu reinen Berechnungen, Hooks und Ansichten. Keine zusätzliche Routing- oder State-Bibliothek ist erforderlich.
 
-| Zweck                                 | Befehl                 |
-| ------------------------------------- | ---------------------- |
-| TypeScript                            | `npm run typecheck`    |
-| ESLint                                | `npm run lint`         |
-| Automatische Lint-Korrekturen         | `npm run lint:fix`     |
-| Code formatieren                      | `npm run format`       |
-| Formatierung prüfen                   | `npm run format:check` |
-| Unit-/Client-Tests                    | `npm test`             |
-| Test-Watch-Modus                      | `npm run test:watch`   |
-| Produktionsbuild                      | `npm run build`        |
-| Gebauten Stand ansehen                | `npm run preview`      |
-| Neutralen Browser-Testbuild erstellen | `npm run build:e2e`    |
-| Browser-Tests inklusive Testbuild     | `npm run test:e2e`     |
+| Zweck                                 | Befehl                   |
+| ------------------------------------- | ------------------------ |
+| TypeScript                            | `npm run typecheck`      |
+| ESLint                                | `npm run lint`           |
+| Automatische Lint-Korrekturen         | `npm run lint:fix`       |
+| Code formatieren                      | `npm run format`         |
+| Formatierung prüfen                   | `npm run format:check`   |
+| Unit-/Client-Tests                    | `npm test`               |
+| Test-Watch-Modus                      | `npm run test:watch`     |
+| Produktionsbuild                      | `npm run build`          |
+| Gebauten Stand ansehen                | `npm run preview`        |
+| Neutralen Browser-Testbuild erstellen | `npm run build:e2e`      |
+| Browser-Tests inklusive Testbuild     | `npm run test:e2e`       |
+| PWA-Icons aus SVG neu erzeugen        | `npm run icons:generate` |
 
 ESLint prüft Quellcode, Tests und Konfigurationen mit empfohlenen JavaScript-/TypeScript-Regeln, Typimporten und React-Hook-Regeln. Die Flat Config in `eslint.config.js` folgt dem [typescript-eslint-Setup](https://typescript-eslint.io/getting-started/). Fehler und Warnungen lassen `npm run lint` fehlschlagen; `lint:fix` wendet verfügbare automatische Korrekturen an. Generierte Dateien und private Daten werden nicht geprüft. TypeScript und Tests bleiben zusätzliche eigenständige Prüfungen.
 

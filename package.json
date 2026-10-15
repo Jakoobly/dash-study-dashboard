@@ -1,9 +1,10 @@
 {
-  "name": "studyly-dashboard",
+  "name": "dash-dashboard",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "icons:generate": "node scripts/generate-icons.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",

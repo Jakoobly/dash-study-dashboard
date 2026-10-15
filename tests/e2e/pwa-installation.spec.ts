@@ -33,7 +33,7 @@ test('PWA-Angebot lässt sich schließen und aus Einstellungen ausdrücklich sta
     );
   });
   const popup = page.getByRole('complementary', { name: 'App-Status', exact: true });
-  await expect(popup).toContainText('Studyly als App installieren');
+  await expect(popup).toContainText('Dash als App installieren');
   await expect(page.locator('html')).toHaveAttribute('data-install-calls', '0');
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });

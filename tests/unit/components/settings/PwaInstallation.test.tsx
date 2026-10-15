@@ -92,7 +92,7 @@ it('bietet die Installation an und öffnet den nativen Dialog erst nach Klick', 
   const { event, prompt } = await offer();
   expect(event.defaultPrevented).toBe(true);
   expect(container.querySelector('.pwa-status')?.textContent).toContain(
-    'Studyly als App installieren',
+    'Dash als App installieren',
   );
   expect(prompt).not.toHaveBeenCalled();
   await click('Installieren');

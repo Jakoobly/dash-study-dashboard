@@ -32,6 +32,16 @@ Neue Einträge verwenden dieses Format:
 
 ## Findings
 
+### CQ-033 – Produktumbenennung darf gespeicherte Daten und Installationsidentität nicht trennen
+
+- Erfasst / aktualisiert: 2026-10-15 / 2026-10-15
+- Status: Abgesichert
+- Betroffene Stellen: `src/context/StudyDataContext.tsx`, `src/utils/studyDataStorage.ts`, `src/utils/forecastStorage.ts`, `vite.config.ts`, `scripts/generate-icons.mjs`.
+- Beobachtung / Beleg: Die bisherigen Speicherschlüssel enthalten den alten Produktnamen. Ein pauschales Umbenennen würde bestehende Studiendaten und Szenarien nicht mehr finden; eine andere Manifest-ID könnte als zusätzliche App behandelt werden. Der neue sichtbare Name benötigt diese technischen Änderungen nicht.
+- Auswirkung: Scheinbar verlorene Daten oder parallele Installationen nach einer rein visuellen Umstellung.
+- Gegenmaßnahme / nächster Schritt: Sichtbare Bezeichnungen auf Dash umstellen, technische Speicherschlüssel und Manifest-ID erhalten. Sidebar und Favicon verwenden eine SVG-Quelle; beide PNG-Größen reproduzierbar daraus erzeugen.
+- Prüfung: Neuer Edge-Markentest übernimmt Daten und Szenarien unter den alten Schlüsseln und prüft Titel, Sidebar, SVG und Manifest-ID. Alle 490 Unit-/Client-Tests und 20 Edge-Tests einschließlich PNG-Abmessungen und Offline-Start erfolgreich. Logo sowie Desktop-/Mobilansichten visuell geprüft.
+
 ### CQ-032 – Automatische Semester brauchen lokalen Tag und einen unabhängigen Rückfallwert
 
 - Erfasst / aktualisiert: 2026-10-15 / 2026-10-15

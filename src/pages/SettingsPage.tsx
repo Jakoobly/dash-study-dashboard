@@ -32,7 +32,7 @@ export function SettingsPage() {
       >
         <StudyStructureEditor />
       </Panel>
-      <Panel title="Studyly als App" description="Installation und Zugriff auf diesem Gerät.">
+      <Panel title="Dash als App" description="Installation und Zugriff auf diesem Gerät.">
         <PwaInstallation />
       </Panel>
       <div className="two-column">

@@ -15,7 +15,7 @@ test('Manifest, Icons und App-Shell stehen lokal vollständig bereit', async ({
   expect(response.ok()).toBe(true);
   const manifest = await response.json();
   expect(manifest).toMatchObject({
-    short_name: 'Studyly',
+    short_name: 'Dash',
     start_url: '/',
     display: 'standalone',
     theme_color: '#5A738E',
@@ -33,7 +33,7 @@ test('Manifest, Icons und App-Shell stehen lokal vollständig bereit', async ({
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
-  await expect(page.getByText('Studyly ist jetzt offline verfügbar.')).toBeVisible();
+  await expect(page.getByText('Dash ist jetzt offline verfügbar.')).toBeVisible();
   await page.screenshot({
     path: testInfo.outputPath('desktop.png'),
     fullPage: true,
@@ -61,7 +61,7 @@ test('startet nach dem ersten Online-Besuch offline und erhält lokale Annahmen'
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
-  await expect(page.getByText('Studyly ist jetzt offline verfügbar.')).toBeVisible();
+  await expect(page.getByText('Dash ist jetzt offline verfügbar.')).toBeVisible();
   await page.getByRole('button', { name: 'Schließen', exact: true }).click();
   const grade = page.locator('.forecast-table select').first();
   await grade.selectOption('4');

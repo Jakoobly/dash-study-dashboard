@@ -13,7 +13,7 @@ test('eigene Hauptbereiche steuern Import, Filter, Forecast und Datenabdeckung a
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
-  await expect(page.getByText('Studyly ist jetzt offline verfügbar.')).toBeVisible();
+  await expect(page.getByText('Dash ist jetzt offline verfügbar.')).toBeVisible();
   await page.getByRole('button', { name: 'Schließen', exact: true }).click();
   await page.getByLabel('Studiendaten-Datei auswählen').setInputFiles({
     name: 'generic-test.json',
@@ -398,7 +398,7 @@ test('alle Ansichten sind auf Desktop und mobil nutzbar und bleiben ohne externe
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
-  await expect(page.getByText('Studyly ist jetzt offline verfügbar.')).toBeVisible();
+  await expect(page.getByText('Dash ist jetzt offline verfügbar.')).toBeVisible();
   await page.getByRole('button', { name: 'Schließen', exact: true }).click();
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });

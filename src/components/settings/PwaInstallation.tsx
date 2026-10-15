@@ -6,8 +6,8 @@ export function PwaInstallation() {
     <section aria-label="App-Installation">
       <p>
         {installed
-          ? 'Studyly wird bereits als App verwendet.'
-          : 'Installiere Studyly für ein eigenes App-Fenster und schnellen Zugriff.'}
+          ? 'Dash wird bereits als App verwendet.'
+          : 'Installiere Dash für ein eigenes App-Fenster und schnellen Zugriff.'}
       </p>
       {!installed &&
         (available ? (

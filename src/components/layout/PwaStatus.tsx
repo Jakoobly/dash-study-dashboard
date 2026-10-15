@@ -54,15 +54,15 @@ export function PwaStatus() {
       {(offlineReady || needRefresh || error) && (
         <p role="status">
           {needRefresh
-            ? 'Eine neue Version von Studyly ist verfügbar.'
+            ? 'Eine neue Version von Dash ist verfügbar.'
             : offlineReady
-              ? 'Studyly ist jetzt offline verfügbar.'
+              ? 'Dash ist jetzt offline verfügbar.'
               : 'Offline-Status'}
         </p>
       )}
       {offerInstall && (
         <>
-          <p role="status">Studyly als App installieren</p>
+          <p role="status">Dash als App installieren</p>
           <p className="footnote">Eigenes Fenster und schneller Zugriff auf dein Dashboard.</p>
         </>
       )}
