@@ -32,6 +32,16 @@ Neue Einträge verwenden dieses Format:
 
 ## Findings
 
+### CQ-031 – Offline-Hinweis schließen darf spätere Installation nicht unterdrücken
+
+- Erfasst / aktualisiert: 2026-10-15 / 2026-10-15
+- Status: Behoben
+- Betroffene Stellen: `src/components/layout/PwaStatus.tsx`, `src/context/PwaInstallContext.tsx`.
+- Beobachtung / Beleg: Der erste Browserlauf des Installationsfeatures schloss die Offline-Meldung, bevor das Installationsangebot eintraf. Ein gemeinsamer unbedingter Dismiss-Aufruf markierte damit auch das noch nicht angezeigte Installationsangebot als geschlossen; das Popup blieb aus.
+- Auswirkung: Die Einladung würde bei dieser üblichen Ereignisreihenfolge nicht erscheinen.
+- Gegenmaßnahme / nächster Schritt: Nur ein bereits sichtbares Installationsangebot oder dessen Fehlermeldung als geschlossen markieren. Ein Ereignis nur einmal verwenden, parallele Aufrufe sperren und nach Unmount keine ausstehenden Ergebnisse übernehmen. Installation und Offline-Status werden getrennt gehalten; Updates haben in der gemeinsamen Karte Vorrang.
+- Prüfung: 11 neue Client-Tests für Ereignisreihenfolge, spätere Einladung, Schließen und Einstellungen, expliziten Klick, Abbruch, Fehler, parallele Aufrufe, Standalone, Installationsereignis und Cleanup erfolgreich. Zusammen mit den sieben bestehenden PWA-Status-Tests alle 18 erfolgreich. Browserlauf und Sichtprüfung werden im Feature-Nachweis dokumentiert; der native Installationsdialog wird dabei nicht automatisiert bestätigt.
+
 ### CQ-030 – Bereichsänderungen müssen Zuordnungen atomar erhalten
 
 - Erfasst / aktualisiert: 2026-10-15 / 2026-10-15

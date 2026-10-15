@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { usePwaInstall } from '../../context/PwaInstallContext';
 
 export function PwaStatus() {
+  const installation = usePwaInstall();
+  const offerInstall = installation.available && !installation.dismissed && !installation.installed;
   const [error, setError] = useState('');
   const [updating, setUpdating] = useState(false);
   const [registration, setRegistration] = useState<ServiceWorkerRegistration>();
@@ -40,33 +43,56 @@ export function PwaStatus() {
     }
   }
   function dismiss() {
+    if (offerInstall || installation.error) installation.dismiss();
     setOfflineReady(false);
     setNeedRefresh(false);
     setError('');
   }
-  if (!offlineReady && !needRefresh && !error) return null;
+  if (!offlineReady && !needRefresh && !error && !offerInstall && !installation.error) return null;
   return (
     <aside className="pwa-status" aria-label="App-Status">
-      <p role="status">
-        {needRefresh
-          ? 'Eine neue Version von Studyly ist verfügbar.'
-          : offlineReady
-            ? 'Studyly ist jetzt offline verfügbar.'
-            : 'Offline-Status'}
-      </p>
+      {(offlineReady || needRefresh || error) && (
+        <p role="status">
+          {needRefresh
+            ? 'Eine neue Version von Studyly ist verfügbar.'
+            : offlineReady
+              ? 'Studyly ist jetzt offline verfügbar.'
+              : 'Offline-Status'}
+        </p>
+      )}
+      {offerInstall && (
+        <>
+          <p role="status">Studyly als App installieren</p>
+          <p className="footnote">Eigenes Fenster und schneller Zugriff auf dein Dashboard.</p>
+        </>
+      )}
+      {installation.error && (
+        <p className="footnote" role="alert">
+          {installation.error}
+        </p>
+      )}
       {error && (
         <p className="footnote" role="alert">
           {error}
         </p>
       )}
       <div className="data-actions">
+        {offerInstall && !needRefresh && (
+          <button
+            className="secondary-button primary-button"
+            disabled={installation.pending}
+            onClick={() => void installation.install()}
+          >
+            {installation.pending ? 'Installation läuft …' : 'Installieren'}
+          </button>
+        )}
         {needRefresh && (
           <button className="secondary-button" disabled={updating} onClick={() => void update()}>
             {updating ? 'Aktualisieren …' : 'Jetzt aktualisieren'}
           </button>
         )}
         <button className="secondary-button" onClick={dismiss}>
-          {needRefresh ? 'Später' : 'Schließen'}
+          {needRefresh || (offerInstall && !offlineReady) ? 'Später' : 'Schließen'}
         </button>
       </div>
     </aside>

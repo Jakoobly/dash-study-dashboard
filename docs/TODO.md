@@ -22,6 +22,6 @@ Alle neuen Editoren sollen dieselbe validierte StudyData-Quelle, Browser-Persist
 
 ## Weitere Wünsche
 
-- [ ] **PWA-Installationsbutton ergänzen.** Den Wunsch nach einem PWA-„Download-Button“ als verständliche Aktion zum Installieren der Web-App ausarbeiten. Verfügbare Installationsmöglichkeiten des Browsers berücksichtigen und bei Bedarf eine passende Anleitung anzeigen. Platzierung und Beschriftung bei der Umsetzung festlegen.
+- [x] **PWA-Installationsbutton ergänzen.** Den Wunsch nach einem PWA-„Download-Button“ als verständliche Aktion zum Installieren der Web-App ausarbeiten. Verfügbare Installationsmöglichkeiten des Browsers berücksichtigen und bei Bedarf eine passende Anleitung anzeigen. Platzierung und Beschriftung bei der Umsetzung festlegen.
 
 - [ ] **App-Name und Bilder/Icons anpassen oder neu gestalten.** Namen und visuellen Auftritt einschließlich Logo, Favicon und PWA-Icons überarbeiten; eigene Entwürfe berücksichtigen. Bei der Umsetzung klären, ob ein neuer gemeinsamer App-Auftritt oder zusätzlich eine Personalisierung durch Nutzer gewünscht ist. Sichtbare Bezeichnungen, Manifest und Bilddateien konsistent anpassen.

@@ -7,6 +7,7 @@ import { StudyDataStorageNotice } from '../components/settings/StudyDataStorageN
 import { studyDataVersion } from '../types/studyDataDocument';
 import { StudyDataFileSave } from '../components/settings/StudyDataFileSave';
 import { StudyStructureEditor } from '../components/settings/StudyStructureEditor';
+import { PwaInstallation } from '../components/settings/PwaInstallation';
 
 export function SettingsPage() {
   return (
@@ -30,6 +31,9 @@ export function SettingsPage() {
         description="Gesamtumfang, Hauptbereiche und optionale Unterbereiche an dein Studium anpassen."
       >
         <StudyStructureEditor />
+      </Panel>
+      <Panel title="Studyly als App" description="Installation und Zugriff auf diesem Gerät.">
+        <PwaInstallation />
       </Panel>
       <div className="two-column">
         <Panel title="Daten übernehmen">

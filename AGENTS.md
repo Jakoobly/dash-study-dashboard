@@ -31,31 +31,33 @@ Nutzerziel vom 11.10.2026: Das Dashboard soll für andere Studierende mit eigene
 - `src/App.tsx`: gemeinsamer Forecast-State, globale Suche, Profil-/Menüstatus und URL-Hash-Navigation (`overview`, `modules`, `semesters`, `forecast`, `settings`). Keine Router- oder State-Bibliothek vorhanden.
 - `vite.config.ts`: React-/Tailwind-/PWA-Plugins, Vitest-Dateiauswahl und Aufteilung der Produktionsbundles. Dev-/Preview-Scripts binden an `127.0.0.1`.
 
-| Pfad                                      | Verantwortung                                                                                 |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `src/context/StudyDataContext.tsx`        | Gemeinsamer StudyData-State, Standarddaten und kontrollierter Datenwechsel                    |
-| `src/data/modules.example.ts`             | Neutrale Beispiel-Leistungen für die Standarddatenquelle                                      |
-| `src/data/studyConfig.example.ts`         | Neutrales Beispielprofil für die Standarddatenquelle                                          |
-| `src/types/study.ts`                      | Datenmodell, Union-Typen, Status-/Kategorielabels, erlaubte Forecast-Noten                    |
-| `src/utils/`                              | Reine Berechnungen, Zahlenformatierung, Validierung und Speicherung                           |
-| `src/utils/studyStructureCalculations.ts` | Dynamische Leistungszahlen, Bereichsumfänge und Datenabdeckung                                |
-| `src/hooks/useStudyAnalytics.ts`          | Gemeinsame abgeleitete Dashboard-Kennzahlen                                                   |
-| `src/hooks/useForecast.ts`                | Annahmen, Zielnote, automatische Speicherung, Prognose und Szenariovergleich                  |
-| `src/utils/forecastStorage.ts`            | Validierter Browser-Speicher für das aktuelle Szenario                                        |
-| `src/utils/semesterGradeCalculations.ts`  | ECTS-gewichtete Semesternoten als gemeinsame Basis für Recent Performance                     |
-| `src/pages/`                              | Zusammensetzung der vier Hauptansichten                                                       |
-| `src/components/cards/`                   | `Panel`, `StatCard`, `ProgressBar`                                                            |
-| `src/components/charts/StudyCharts.tsx`   | Wiederverwendbare Recharts-Diagramme                                                          |
-| `src/components/forecast/`                | `ForecastTable`, `TargetCalculator`                                                           |
-| `src/components/tables/`                  | `StatusBadge`                                                                                 |
-| `src/components/layout/`                  | Sidebar, Header, Studienprofil-Dialog                                                         |
-| `src/styles.css`                          | Tailwind-Themetokens, gemeinsame CSS-Klassen und responsive Regeln                            |
-| `public/`                                 | Favicon und PWA-Icons in `icons/icon-192.png` und `icons/icon-512.png`                        |
-| `src/components/layout/PwaStatus.tsx`     | Offline-Bereitschaft, Update-Auswahl und Fehlerhinweise                                       |
-| `tests/unit/`                             | Unit-, SSR- und Client-Tests, nach Komponenten, Hooks, Seiten, Context und Utilities geordnet |
-| `tests/fixtures/`                         | Gemeinsame synthetische Testdaten, unabhängig vom Produktionscode                             |
-| `tests/e2e/`, `playwright.config.ts`      | Isolierte Edge-Tests des Produktionsstands                                                    |
-| `CODE_QUALITY.md`                         | Konkrete Findings, wiederkehrende Fehlerbilder, Gegenmaßnahmen und offene Prüflücken          |
+| Pfad                                               | Verantwortung                                                                                 |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `src/context/StudyDataContext.tsx`                 | Gemeinsamer StudyData-State, Standarddaten und kontrollierter Datenwechsel                    |
+| `src/context/PwaInstallContext.tsx`                | Gemeinsames Browserangebot, Installationsaktion und Sitzungsstatus                            |
+| `src/data/modules.example.ts`                      | Neutrale Beispiel-Leistungen für die Standarddatenquelle                                      |
+| `src/data/studyConfig.example.ts`                  | Neutrales Beispielprofil für die Standarddatenquelle                                          |
+| `src/types/study.ts`                               | Datenmodell, Union-Typen, Status-/Kategorielabels, erlaubte Forecast-Noten                    |
+| `src/utils/`                                       | Reine Berechnungen, Zahlenformatierung, Validierung und Speicherung                           |
+| `src/utils/studyStructureCalculations.ts`          | Dynamische Leistungszahlen, Bereichsumfänge und Datenabdeckung                                |
+| `src/hooks/useStudyAnalytics.ts`                   | Gemeinsame abgeleitete Dashboard-Kennzahlen                                                   |
+| `src/hooks/useForecast.ts`                         | Annahmen, Zielnote, automatische Speicherung, Prognose und Szenariovergleich                  |
+| `src/utils/forecastStorage.ts`                     | Validierter Browser-Speicher für das aktuelle Szenario                                        |
+| `src/utils/semesterGradeCalculations.ts`           | ECTS-gewichtete Semesternoten als gemeinsame Basis für Recent Performance                     |
+| `src/pages/`                                       | Zusammensetzung der vier Hauptansichten                                                       |
+| `src/components/cards/`                            | `Panel`, `StatCard`, `ProgressBar`                                                            |
+| `src/components/charts/StudyCharts.tsx`            | Wiederverwendbare Recharts-Diagramme                                                          |
+| `src/components/forecast/`                         | `ForecastTable`, `TargetCalculator`                                                           |
+| `src/components/tables/`                           | `StatusBadge`                                                                                 |
+| `src/components/layout/`                           | Sidebar, Header, Studienprofil-Dialog                                                         |
+| `src/styles.css`                                   | Tailwind-Themetokens, gemeinsame CSS-Klassen und responsive Regeln                            |
+| `public/`                                          | Favicon und PWA-Icons in `icons/icon-192.png` und `icons/icon-512.png`                        |
+| `src/components/layout/PwaStatus.tsx`              | Installationsangebot, Offline-Bereitschaft, Update-Auswahl und Fehlerhinweise                 |
+| `src/components/settings/StudyStructureEditor.tsx` | Validierter Editor für Gesamtumfang, Haupt- und Unterbereiche                                 |
+| `tests/unit/`                                      | Unit-, SSR- und Client-Tests, nach Komponenten, Hooks, Seiten, Context und Utilities geordnet |
+| `tests/fixtures/`                                  | Gemeinsame synthetische Testdaten, unabhängig vom Produktionscode                             |
+| `tests/e2e/`, `playwright.config.ts`               | Isolierte Edge-Tests des Produktionsstands                                                    |
+| `CODE_QUALITY.md`                                  | Konkrete Findings, wiederkehrende Fehlerbilder, Gegenmaßnahmen und offene Prüflücken          |
 
 ## Datenmodell und Datenpflege
 
