@@ -173,8 +173,8 @@ export function ProfileEditor({
         })}
       </div>
       <p className="footnote">
-        Studienumfang: {formatNumber(data.studyConfig.totalEcts)} ECTS. Bereichsdefinitionen und
-        ECTS-Ziele pflegst du weiterhin über JSON.
+        Studienumfang: {formatNumber(data.studyConfig.totalEcts)} ECTS. Bereiche und ECTS-Ziele
+        bearbeitest du unter Einstellungen → Studienstruktur.
       </p>
       <p className="footnote">
         Alle Felder sind erforderlich. Speichern übernimmt die Profilzielnote auch für das aktuelle

@@ -6,6 +6,7 @@ import { StudyDataReset } from '../components/settings/StudyDataReset';
 import { StudyDataStorageNotice } from '../components/settings/StudyDataStorageNotice';
 import { studyDataVersion } from '../types/studyDataDocument';
 import { StudyDataFileSave } from '../components/settings/StudyDataFileSave';
+import { StudyStructureEditor } from '../components/settings/StudyStructureEditor';
 
 export function SettingsPage() {
   return (
@@ -23,6 +24,12 @@ export function SettingsPage() {
         <p className="footnote">
           Datenformat: Version {studyDataVersion} · App-Version: {appVersion}
         </p>
+      </Panel>
+      <Panel
+        title="Studienstruktur"
+        description="Gesamtumfang, Hauptbereiche und optionale Unterbereiche an dein Studium anpassen."
+      >
+        <StudyStructureEditor />
       </Panel>
       <div className="two-column">
         <Panel title="Daten übernehmen">

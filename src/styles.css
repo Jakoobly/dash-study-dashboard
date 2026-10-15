@@ -1961,6 +1961,51 @@ button:disabled {
   border-radius: 14px;
   box-shadow: 0 8px 30px #24374d1f;
 }
+.structure-form {
+  display: grid;
+  gap: 16px;
+}
+.structure-form label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.structure-form input:not([type='checkbox']),
+.structure-form select {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #dce3e9;
+  border-radius: 8px;
+  background: #fff;
+}
+.structure-row {
+  min-width: 0;
+  border: 1px solid #dce3e9;
+  border-radius: 10px;
+  padding: 12px;
+}
+.structure-row legend {
+  font-size: 12px;
+  padding: 0 6px;
+}
+.structure-row-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(90px, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+.structure-form .structure-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 600px) {
+  .structure-row-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .pwa-status > p {
   margin: 0;
 }

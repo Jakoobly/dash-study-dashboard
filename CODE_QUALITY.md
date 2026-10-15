@@ -32,6 +32,16 @@ Neue Einträge verwenden dieses Format:
 
 ## Findings
 
+### CQ-030 – Bereichsänderungen müssen Zuordnungen atomar erhalten
+
+- Erfasst / aktualisiert: 2026-10-15 / 2026-10-15
+- Status: Abgesichert
+- Betroffene Stellen: `src/utils/structureEditor.ts`, `src/components/settings/StudyStructureEditor.tsx`.
+- Beobachtung / Beleg: Haupt- und Unterbereichsnamen dienen als JSON-Schlüssel und Leistungszuordnungen. Eine Umbenennung allein im Konfigurationsobjekt hinterließe ungültige Leistungen; doppelte Namen würden bei Objektbildung Ziele überschreiben. Das gilt auch beim Tauschen zweier Namen. Ein älterer Formularstand darf zwischenzeitlich importierte Daten nicht überschreiben.
+- Auswirkung: Datenverlust oder widersprüchliche Bereiche, Filter und Analysen.
+- Gegenmaßnahme / nächster Schritt: Entwurf mit stabiler ursprünglicher Schlüsselzuordnung; Duplikate vor Objektbildung prüfen, Umbenennungen in einem Schritt auf alle Zuordnungen anwenden und das vollständige Ergebnis gemeinsam validieren. Belegte Bereiche vor Entfernen umordnen. Datenwechsel sperrt den alten Entwurf. Sondernamen über `Map`/`Object.fromEntries` behandeln. Deaktivierte Unterstruktur behält freie Texte.
+- Prüfung: 25 neue Utility-/Client-Tests erfolgreich: Umbenennen und Tauschen, Sondernamen, Summen, Löschschutz, optionale Eltern, Abbrechen, Datenwechsel und Speicherfehler. Alle 17 Edge-Tests erfolgreich; der neue Test prüft Ziele, Unterstruktur, Reload, Export und Filter. Desktop-/Mobilaufnahmen visuell geprüft. Der erste Edge-Lauf scheiterte am Testselektor für die Navigation (Link statt Button); der Selektor wurde korrigiert. TypeScript, ESLint, vollständiger Formatcheck und neutraler Produktionsbuild erfolgreich.
+
 ### CQ-029 – Native Dateiauswahl passt nicht automatisch zum Button-Stil
 
 - Erfasst / aktualisiert: 2026-10-13 / 2026-10-13
@@ -303,7 +313,7 @@ Auch der Profileditor erfasst den ursprünglichen StudyData-Stand beim Öffnen. 
 - Betroffene Stellen: `src/pages/ModulesPage.tsx`, `tests/unit/pages/ModulesPage.test.tsx`.
 - Beobachtung / Beleg: Nach Umstellung auf öffentliche Vorlagen und JSON-Import verwies der Tabellenfooter noch auf direkte Pflege in `modules.ts`.
 - Auswirkung: Nutzer könnten persönliche Daten in eingecheckte Vorlagen schreiben oder ihre Änderungen wegen eines bestehenden Browserstands nicht sehen.
-- Gegenmaßnahme / nächster Schritt: UI-Editoren für Leistungen und freigegebene Profilfelder anbieten; für JSON-Dateien auf Speichern oder Import unter Einstellungen verweisen. Bei Änderungen der Datenquelle auch sichtbare Pflegehinweise und `STARTUP.md` prüfen. Bereichsdefinitionen und ECTS-Ziele weiterhin über JSON pflegen.
+- Gegenmaßnahme / nächster Schritt: UI-Editoren für Leistungen und freigegebene Profilfelder anbieten; für JSON-Dateien auf Speichern oder Import unter Einstellungen verweisen. Bei Änderungen der Datenquelle auch sichtbare Pflegehinweise und `STARTUP.md` prüfen. Bereichsdefinitionen und ECTS-Ziele seit dem 15.10.2026 auch im validierten Struktur-Editor unter Einstellungen pflegen.
 - Prüfung: Aktualisierter Regressionstest in `tests/unit/pages/ModulesPage.test.tsx` verlangt den Editor und den JSON-Einstellungshinweis und schließt die alte Dateianweisung aus. Neue Client-Tests sichern die tatsächlichen Bearbeitungsabläufe; gesamter Lauf mit 336 Unit-/Client-Tests erfolgreich.
 
 ### CQ-015 – Fortschrittsbalken müssen ihren ARIA-Wert genauso begrenzen wie ihre Breite
