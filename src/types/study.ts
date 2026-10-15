@@ -17,6 +17,17 @@ export interface StudyModule {
   examType?: string;
 }
 
+export interface SemesterPeriod {
+  semester: number;
+  startDate: string;
+  endDate: string;
+}
+export interface SemesterSchedule {
+  mode: 'manual' | 'automatic';
+  fallbackSemester: number;
+  periods: SemesterPeriod[];
+}
+
 export interface StudyConfig {
   studentName: string;
   degreeName: string;
@@ -26,6 +37,7 @@ export interface StudyConfig {
   regularSemesters: number;
   plannedSemesters: number;
   currentSemester: number;
+  semesterSchedule?: SemesterSchedule;
   targetGrade: number;
   ectsStructure: Record<ModuleCategory, number>;
   compulsoryStructure?: Record<CompulsoryArea, number>;

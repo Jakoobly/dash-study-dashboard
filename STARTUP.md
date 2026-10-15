@@ -90,9 +90,19 @@ Bestehende Version-1-Dateien bleiben gültig. Die bisherigen Schlüssel `economi
 3. **Profil speichern** übernimmt gültige Angaben in denselben Studienstand wie Leistungen und JSON-Import. Analysen und Header aktualisieren sich sofort; die Änderungen werden im Browser gespeichert. Bei Fehlern erhält das erste ungültige Feld den Fokus. **Abbrechen**, Schließen oder Escape verwerfen den Entwurf.
 4. Für ein Datei-Backup anschließend unter **Einstellungen → JSON-Datei speichern** den aktuellen Stand in die ausgewählte Datei schreiben oder **Studiendaten exportieren** verwenden. Das Speichern des Profils allein verändert keine JSON-Datei.
 
-Regelstudienzeit und persönlich geplante Dauer bleiben getrennte Angaben. Semesterfortschritt und ECTS-Planwert verwenden die geplante Dauer. Das aktuelle Semester wird ausdrücklich festgelegt und darf darüber liegen, etwa bei einer Verlängerung; tatsächliche Modulsemester werden nicht verschoben. Der Gesamtumfang wird im Profil nur angezeigt; Bereichsdefinitionen und sämtliche ECTS-Ziele werden unter **Einstellungen → Studienstruktur** bearbeitet. Leistungen und Bereichsstrukturen bleiben beim Speichern erhalten.
+Regelstudienzeit und persönlich geplante Dauer bleiben getrennte Angaben. Semesterfortschritt und ECTS-Planwert verwenden die geplante Dauer. Das aktuelle Semester wird manuell festgelegt oder optional aus persönlichen Zeiträumen ermittelt und darf darüber liegen, etwa bei einer Verlängerung; tatsächliche Modulsemester werden nicht verschoben. Der Gesamtumfang wird im Profil nur angezeigt; Bereichsdefinitionen und sämtliche ECTS-Ziele werden unter **Einstellungen → Studienstruktur** bearbeitet. Leistungen und Bereichsstrukturen bleiben beim Speichern erhalten.
 
 Die Profilzielnote wird beim Speichern auch für das aktuelle Forecast-Szenario übernommen; vorhandene Annahmen für offene benotete Leistungen bleiben erhalten. Eine davon abweichende Szenario-Zielnote kannst du danach wieder im Forecast wählen. Speicherfehler erscheinen in der Profilansicht; der geänderte Stand bleibt im Arbeitsspeicher nutzbar und lässt sich als JSON sichern. Das Formular verwendet auf Desktop zwei gleich breite Spalten und auf schmalen Bildschirmen eine Spalte.
+
+### Aktuelles Semester automatisch ermitteln
+
+Im Profil unter **Profil bearbeiten → Semesterermittlung** den Modus **Automatisch nach Zeiträumen** wählen. Der bisherige Wert heißt dann **Manuelles Rückfallsemester**. Über **Zeitraum hinzufügen** pro Fachsemester Semesterzahl, Beginn und Ende eintragen. Alle Zeiträume müssen vollständig sein; Start- und Endtag zählen jeweils dazu. Semesterferien gehören in den Zeitraum. Verschiedene Semester dürfen sich auch an Grenztagen nicht überschneiden; spätere Zeiträume benötigen höhere Semesterzahlen. Semester können übersprungen werden, müssen aber eindeutig sein.
+
+Am heutigen **lokalen Kalendertag des Geräts** gilt das passende Fachsemester. In Lücken, vor dem ersten und nach dem letzten Zeitraum gilt der manuelle Rückfallwert. Für Urlaubssemester oder Unterbrechungen eine Lücke lassen und den Rückfallwert bewusst festlegen; die App zählt keine zusätzlichen Semester hinzu. Ein Wechsel zurück zu **Manuell** verwendet sofort den manuellen Wert und erhält die hinterlegten Zeiträume.
+
+Öffnen, lokaler Tageswechsel und Rückkehr zum Tab aktualisieren alle Ansichten gemeinsam; eine minütliche Prüfung berücksichtigt auch Änderungen der Gerätezeit oder Zeitzone. Module und ihre Semester werden nicht verschoben. Eigene Forecast-Annahmen und die Szenariozielnote bleiben beim bloßen automatischen Tageswechsel erhalten. Ein zwischenzeitlich veränderter Datenstand sperrt offene Entwürfe wie bisher.
+
+Modus, Rückfallwert und Zeiträume werden im Browser sowie im JSON-Backup gespeichert. Alte Dateien ohne Zeitplanung bleiben manuell. Dateischreiben erfolgt weiterhin nur auf Klick; automatisch geänderte Semesterzahlen schreiben keine private JSON-Datei. Beim Import einer automatischen Planung wird das Semester für den aktuellen lokalen Tag neu bestimmt.
 
 ### Leistungen im Dashboard pflegen
 

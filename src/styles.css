@@ -1965,6 +1965,37 @@ button:disabled {
   display: grid;
   gap: 16px;
 }
+.semester-schedule {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+.semester-schedule label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.semester-schedule input,
+.semester-schedule select {
+  min-width: 0;
+  width: 100%;
+  height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #dce3e9;
+  border-radius: 8px;
+  background: #fff;
+}
+.semester-period-fields {
+  display: grid;
+  grid-template-columns: minmax(70px, 1fr) repeat(2, minmax(0, 2fr));
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 600px) {
+  .semester-period-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .structure-form label {
   display: grid;
   gap: 6px;

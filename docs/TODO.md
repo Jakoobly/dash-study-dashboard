@@ -18,7 +18,7 @@ Alle neuen Editoren sollen dieselbe validierte StudyData-Quelle, Browser-Persist
 
 ## Automatische Semesterermittlung
 
-- [ ] **Aktuelles Semester anhand hinterlegter Zeiträume automatisch bestimmen.** Im Profil optional zwischen manueller und automatischer Einstellung wählen und für jedes Fachsemester Start- und Enddatum erfassen. Das heutige lokale Datum beim Öffnen und bei Tageswechsel mit den Zeiträumen abgleichen; Analysen aus derselben aktuellen Semesterangabe ableiten. Ganze Semester einschließlich Semesterferien berücksichtigen, Datumsreihenfolge und Überschneidungen validieren. Verhalten bei Lücken, außerhalb der hinterlegten Zeiträume, Urlaubssemestern und Studienunterbrechungen bei der Umsetzung festlegen; manuelle Festlegung erhalten. Datumsgrenzen, Jahreswechsel und Zeitzonen testen. Zeiträume und Modus in Speicherung, JSON-Import und Export konsistent aufnehmen.
+- [x] **Aktuelles Semester anhand hinterlegter Zeiträume automatisch bestimmen.** Im Profil optional zwischen manueller und automatischer Einstellung wählen und für jedes Fachsemester Start- und Enddatum erfassen. Das heutige lokale Datum beim Öffnen und bei Tageswechsel mit den Zeiträumen abgleichen; Analysen aus derselben aktuellen Semesterangabe ableiten. Ganze Semester einschließlich Semesterferien berücksichtigen, Datumsreihenfolge und Überschneidungen validieren. Verhalten bei Lücken, außerhalb der hinterlegten Zeiträume, Urlaubssemestern und Studienunterbrechungen bei der Umsetzung festlegen; manuelle Festlegung erhalten. Datumsgrenzen, Jahreswechsel und Zeitzonen testen. Zeiträume und Modus in Speicherung, JSON-Import und Export konsistent aufnehmen.
 
 ## Weitere Wünsche
 

@@ -1,4 +1,4 @@
-import type { StudyConfig, StudyData } from '../types/study';
+import type { StudyConfig, StudyData, SemesterSchedule } from '../types/study';
 import { studyDataVersion } from '../types/studyDataDocument';
 import { validateStudyDataDocument } from './studyDataValidation';
 import { parseFormNumber } from './formNumbers';
@@ -12,7 +12,10 @@ export interface ProfileDraft {
   plannedSemesters: string;
   currentSemester: string;
   targetGrade: string;
+  semesterMode: SemesterSchedule['mode'];
+  semesterPeriods: { id: string; semester: string; startDate: string; endDate: string }[];
 }
+export type ProfileTextField = Exclude<keyof ProfileDraft, 'semesterMode' | 'semesterPeriods'>;
 export type ProfileDraftErrors = Partial<Record<keyof ProfileDraft, string>>;
 
 export function createProfileDraft(config: StudyConfig): ProfileDraft {
@@ -23,8 +26,18 @@ export function createProfileDraft(config: StudyConfig): ProfileDraft {
     university: config.university,
     regularSemesters: String(config.regularSemesters),
     plannedSemesters: String(config.plannedSemesters),
-    currentSemester: String(config.currentSemester),
+    currentSemester: String(
+      config.semesterSchedule?.mode === 'automatic'
+        ? config.semesterSchedule.fallbackSemester
+        : config.currentSemester,
+    ),
     targetGrade: String(config.targetGrade).replace('.', ','),
+    semesterMode: config.semesterSchedule?.mode ?? 'manual',
+    semesterPeriods: (config.semesterSchedule?.periods ?? []).map((period, index) => ({
+      ...period,
+      id: `period-${index}`,
+      semester: String(period.semester),
+    })),
   };
 }
 
@@ -39,6 +52,21 @@ export function configFromProfileDraft(config: StudyConfig, draft: ProfileDraft)
     plannedSemesters: parseFormNumber(draft.plannedSemesters),
     currentSemester: parseFormNumber(draft.currentSemester),
     targetGrade: parseFormNumber(draft.targetGrade),
+    ...(config.semesterSchedule ||
+    draft.semesterMode === 'automatic' ||
+    draft.semesterPeriods.length > 0
+      ? {
+          semesterSchedule: {
+            mode: draft.semesterMode,
+            fallbackSemester: parseFormNumber(draft.currentSemester),
+            periods: draft.semesterPeriods.map(({ semester, startDate, endDate }) => ({
+              semester: parseFormNumber(semester),
+              startDate,
+              endDate,
+            })),
+          },
+        }
+      : {}),
   };
 }
 
@@ -61,6 +89,10 @@ export function getProfileDraftErrors(data: StudyData, draft: ProfileDraft): Pro
     targetGrade: 'Gib eine Zielnote zwischen 1,0 und 4,0 ein.',
   };
   for (const error of result.errors) {
+    if (error.startsWith('Semesterplanung:') || error.startsWith('Zeitraum ')) {
+      errors.semesterPeriods = [errors.semesterPeriods, error].filter(Boolean).join(' ');
+      continue;
+    }
     const match = /^studyConfig\.([a-zA-Z]+):/.exec(error);
     if (match && Object.hasOwn(draft, match[1])) {
       const field = match[1] as keyof ProfileDraft;

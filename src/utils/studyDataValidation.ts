@@ -1,6 +1,7 @@
 import { gradingLabels, statusLabels } from '../types/study';
 import { studyDataVersion, type StudyDataDocument } from '../types/studyDataDocument';
 import { isValidGrade } from './gradeCalculations';
+import { getSemesterScheduleErrors } from './semesterSchedule';
 
 export type StudyDataValidationResult =
   { valid: true; document: StudyDataDocument } | { valid: false; errors: string[] };
@@ -74,6 +75,7 @@ export function validateStudyDataDocument(value: unknown): StudyDataValidationRe
         'regularSemesters',
         'plannedSemesters',
         'currentSemester',
+        'semesterSchedule',
         'targetGrade',
         'ectsStructure',
         'compulsoryStructure',
@@ -90,6 +92,8 @@ export function validateStudyDataDocument(value: unknown): StudyDataValidationRe
     for (const key of ['regularSemesters', 'plannedSemesters', 'currentSemester'])
       if (!isSemester(config[key]))
         errors.push(`studyConfig.${key}: Positive ganze Semesterzahl erforderlich.`);
+    if (config.semesterSchedule !== undefined)
+      errors.push(...getSemesterScheduleErrors(config.semesterSchedule));
     if (
       typeof config.targetGrade !== 'number' ||
       !Number.isFinite(config.targetGrade) ||

@@ -7,12 +7,13 @@ import {
   getProfileDraftErrors,
   type ProfileDraft,
   type ProfileDraftErrors,
+  type ProfileTextField,
 } from '../../utils/profileEditor';
 import { isNumericInput } from '../../utils/formNumbers';
 import { formatNumber } from '../../utils/format';
 
 const fields: {
-  key: keyof ProfileDraft;
+  key: ProfileTextField;
   label: string;
   kind: 'text' | 'integer' | 'decimal';
   hint: string;
@@ -73,6 +74,7 @@ export function ProfileEditor({
   const [submitted, setSubmitted] = useState(false);
   const [inputErrors, setInputErrors] = useState<ProfileDraftErrors>({});
   const [error, setError] = useState('');
+  const periodSequence = useRef(0);
   const draftErrors = getProfileDraftErrors(data, draft);
   const changed = originalData !== data;
   useEffect(() => {
@@ -111,6 +113,10 @@ export function ProfileEditor({
       ref.current?.querySelector<HTMLInputElement>(`[name="${first.key}"]`)?.focus();
       return;
     }
+    if (errors.semesterPeriods) {
+      ref.current?.querySelector<HTMLElement>('[data-schedule-error]')?.focus();
+      return;
+    }
     try {
       replaceData({ ...data, studyConfig: configFromProfileDraft(data.studyConfig, draft) });
       saved();
@@ -138,7 +144,10 @@ export function ProfileEditor({
           return (
             <div key={field.key}>
               <label>
-                {field.label} *
+                {field.key === 'currentSemester' && draft.semesterMode === 'automatic'
+                  ? 'Manuelles Rückfallsemester'
+                  : field.label}{' '}
+                *
                 <input
                   name={field.key}
                   value={draft[field.key]}
@@ -165,13 +174,142 @@ export function ProfileEditor({
                   className={error ? 'module-field-error' : 'module-field-hint'}
                   aria-live="polite"
                 >
-                  {error ?? field.hint}
+                  {error ??
+                    (field.key === 'currentSemester' && draft.semesterMode === 'automatic'
+                      ? 'Gilt in Lücken und außerhalb der hinterlegten Zeiträume.'
+                      : field.hint)}
                 </p>
               </div>
             </div>
           );
         })}
       </div>
+      <section className="semester-schedule" aria-label="Automatische Semesterermittlung">
+        <h3>Semesterermittlung</h3>
+        <label>
+          Modus
+          <select
+            aria-label="Modus"
+            value={draft.semesterMode}
+            onChange={(event) =>
+              setDraft({
+                ...draft,
+                semesterMode: event.target.value === 'automatic' ? 'automatic' : 'manual',
+              })
+            }
+          >
+            <option value="manual">Manuell</option>
+            <option value="automatic">Automatisch nach Zeiträumen</option>
+          </select>
+        </label>
+        <p className="footnote">
+          Start und Ende gelten einschließlich, auch in den Semesterferien. Bei Lücken,
+          Urlaubssemestern und außerhalb deiner Zeiträume gilt der manuelle Wert. Zeiträume bleiben
+          beim Wechsel zu „Manuell“ erhalten.
+        </p>
+        {draft.semesterPeriods.map((period, index) => (
+          <fieldset className="structure-row" key={period.id}>
+            <legend>Zeitraum {index + 1}</legend>
+            <div className="semester-period-fields">
+              <label>
+                Fachsemester
+                <input
+                  aria-label={`Zeitraum ${index + 1}: Fachsemester`}
+                  inputMode="numeric"
+                  value={period.semester}
+                  onChange={(event) => {
+                    if (!isNumericInput('integer', event.target.value)) {
+                      setError('Die Semesterzahl darf nur Ziffern enthalten.');
+                      return;
+                    }
+                    setError('');
+                    setDraft({
+                      ...draft,
+                      semesterPeriods: draft.semesterPeriods.map((row) =>
+                        row.id === period.id ? { ...row, semester: event.target.value } : row,
+                      ),
+                    });
+                  }}
+                />
+              </label>
+              <label>
+                Beginn
+                <input
+                  type="date"
+                  aria-label={`Zeitraum ${index + 1}: Beginn`}
+                  value={period.startDate}
+                  onChange={(event) =>
+                    setDraft({
+                      ...draft,
+                      semesterPeriods: draft.semesterPeriods.map((row) =>
+                        row.id === period.id ? { ...row, startDate: event.target.value } : row,
+                      ),
+                    })
+                  }
+                />
+              </label>
+              <label>
+                Ende
+                <input
+                  type="date"
+                  aria-label={`Zeitraum ${index + 1}: Ende`}
+                  value={period.endDate}
+                  onChange={(event) =>
+                    setDraft({
+                      ...draft,
+                      semesterPeriods: draft.semesterPeriods.map((row) =>
+                        row.id === period.id ? { ...row, endDate: event.target.value } : row,
+                      ),
+                    })
+                  }
+                />
+              </label>
+            </div>
+            <div className="data-actions">
+              <button
+                type="button"
+                className="secondary-button"
+                aria-label={`Zeitraum ${index + 1} entfernen`}
+                onClick={() =>
+                  setDraft({
+                    ...draft,
+                    semesterPeriods: draft.semesterPeriods.filter((row) => row.id !== period.id),
+                  })
+                }
+              >
+                Entfernen
+              </button>
+            </div>
+          </fieldset>
+        ))}
+        <div className="data-actions">
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() =>
+              setDraft({
+                ...draft,
+                semesterPeriods: [
+                  ...draft.semesterPeriods,
+                  {
+                    id: `new-period-${periodSequence.current++}`,
+                    semester: '',
+                    startDate: '',
+                    endDate: '',
+                  },
+                ],
+              })
+            }
+          >
+            Zeitraum hinzufügen
+          </button>
+        </div>
+        {submitted && draftErrors.semesterPeriods && (
+          <p className="import-errors" role="alert" tabIndex={-1} data-schedule-error>
+            {draftErrors.semesterPeriods}
+          </p>
+        )}
+      </section>
       <p className="footnote">
         Studienumfang: {formatNumber(data.studyConfig.totalEcts)} ECTS. Bereiche und ECTS-Ziele
         bearbeitest du unter Einstellungen → Studienstruktur.

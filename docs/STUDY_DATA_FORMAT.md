@@ -24,4 +24,21 @@ JSON-Zahlen verwenden einen Dezimalpunkt; die Oberfläche formatiert sie mit Kom
 
 `parseStudyDataDocument` und `validateStudyDataDocument` prüfen Syntax, Version, alle Pflichtfelder, gültige Werte und eindeutige IDs. Unbekannte Felder außerhalb der frei benennbaren Bereichsobjekte werden ausdrücklich zurückgewiesen statt still entfernt. Die Bereichsziele müssen zusammen den Studienumfang ergeben; Unterbereiche zusammen das zugeordnete Hauptbereichsziel. Zielgrößen dürfen null ECTS haben, tatsächliche Leistungen brauchen positive ECTS. Eine Leistungsliste darf unvollständig sein und bekannte Semester dürfen über die persönliche Planung hinausgehen. Ungültige Dateien liefern verständliche Fehlermeldungen und verändern keine Daten.
 
+Optionales Feld `studyConfig.semesterSchedule`:
+
+```json
+{
+  "mode": "automatic",
+  "fallbackSemester": 2,
+  "periods": [
+    { "semester": 2, "startDate": "2026-04-01", "endDate": "2026-09-30" },
+    { "semester": 3, "startDate": "2026-10-01", "endDate": "2027-03-31" }
+  ]
+}
+```
+
+Modus ist `manual` oder `automatic`. Ohne Feld gilt die bisherige manuelle Einstellung. `fallbackSemester` und jede Semesterzahl sind positive sichere Ganzzahlen. Daten sind echte Kalendertage im Format `YYYY-MM-DD`; Start und Ende zählen inklusive. Zeiträume dürfen sich nicht überschneiden, jede Semesterzahl darf nur einmal vorkommen und spätere Zeiträume müssen höhere Semesterzahlen haben. Automatik benötigt mindestens einen Zeitraum; im manuellen Modus darf die Liste leer sein. Unbekannte Felder werden auch innerhalb der Planung zurückgewiesen.
+
+In Lücken, vor oder nach den Zeiträumen gilt der manuelle Rückfallwert. `currentSemester` enthält beim Speichern/Export den aktuell verwendeten Wert; der unabhängige Rückfallwert bleibt erhalten. Import und Tageswechsel berechnen das aktuelle Semester zentral neu. Lokale Datumsgrenzen, Semesterferien und bewusst gelassene Unterbrechungen beachten. Die optionale Erweiterung bleibt Version 1; ältere App-Versionen ohne dieses Feld können entsprechende neue Backups nicht importieren.
+
 Import, Export und Reset stehen unter Einstellungen zur Verfügung. Der Import zeigt nach erfolgreicher Validierung eine Vorschau und ersetzt den aktuellen Stand erst nach ausdrücklicher Übernahme. Exporte lassen sich über denselben Import wiederherstellen. Studiendaten und manuelle Szenarioannahmen verwenden getrennte Browser-Speicher; das Studiendatenbackup enthält ausschließlich die drei beschriebenen Wurzelfelder. Siehe [STARTUP.md](../STARTUP.md#eigene-daten) für Nutzung und lokale Standards.

@@ -32,6 +32,16 @@ Neue Einträge verwenden dieses Format:
 
 ## Findings
 
+### CQ-032 – Automatische Semester brauchen lokalen Tag und einen unabhängigen Rückfallwert
+
+- Erfasst / aktualisiert: 2026-10-15 / 2026-10-15
+- Status: Abgesichert
+- Betroffene Stellen: `src/utils/semesterSchedule.ts`, `src/hooks/useLocalDate.ts`, `src/context/StudyDataContext.tsx`, `src/hooks/useForecast.ts`.
+- Beobachtung / Beleg: Ein UTC-Datum kann vom lokalen Kalendertag abweichen. Ein automatisch gespeicherter Semesterwert darf zudem den manuellen Rückfallwert nicht verdrängen, sonst würde eine spätere Lücke den zuletzt automatisch ermittelten Wert verwenden. Der bestehende Forecast-Abgleich setzt bei jedem Datenwechsel die Szenariozielnote zurück.
+- Auswirkung: Zu früher oder später Semesterwechsel, verlorene manuelle Einstellung oder unerwartet zurückgesetztes Notenszenario.
+- Gegenmaßnahme / nächster Schritt: Lokale Datumskomponenten, inklusive Datumsgrenzen und getrennten Rückfallwert verwenden; Zeiträume an der Eingangsgrenze prüfen. Zentral beim Öffnen, Tageswechsel und Rückkehr zum Tab neu auflösen. Ein bloßer automatischer Semesterwechsel erhält die eigenen Forecast-Annahmen und die Szenariozielnote. Kein automatisches Dateischreiben; alte Dateien bleiben manuell.
+- Prüfung: Utility-Tests für Zeiträume, echte Kalendertage, drei Gerätezeitzonen, Schaltjahre und Jahreswechsel; Client-Tests für Mitternacht, Rückkehr, Speicherung, Speicherfehler und erhaltenes Forecast-Szenario. Vollständiger Profilablauf einschließlich ungültiger Zeiträume, Wechsel zu Manuell, Reload und JSON-Backup in Edge erfolgreich; alle 19 Edge-Tests erfolgreich. Desktop-/Mobilansichten visuell geprüft.
+
 ### CQ-031 – Offline-Hinweis schließen darf spätere Installation nicht unterdrücken
 
 - Erfasst / aktualisiert: 2026-10-15 / 2026-10-15

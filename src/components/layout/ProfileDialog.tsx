@@ -102,6 +102,15 @@ export function ProfileDialog({ open, close }: { open: boolean; close: () => voi
               <dd>{formatGrade(studyConfig.targetGrade)}</dd>
             </div>
           </dl>
+          {studyConfig.semesterSchedule && (
+            <p className="footnote">
+              Semesterermittlung:{' '}
+              {studyConfig.semesterSchedule.mode === 'automatic'
+                ? 'Automatisch nach Zeiträumen'
+                : 'Manuell'}
+              . Manueller Rückfallwert: {studyConfig.semesterSchedule.fallbackSemester}. Semester.
+            </p>
+          )}
           <button
             ref={editButton}
             className="secondary-button primary-button"

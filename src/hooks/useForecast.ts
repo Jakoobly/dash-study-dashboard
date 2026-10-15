@@ -40,6 +40,12 @@ export function useForecast() {
   let settings = state.settings;
   // Abgleich vor Ausgabe und Autosave: entfernte IDs dürfen nie einen alten Datenstand speichern.
   if (state.data !== data || state.resetRevision !== resetRevision) {
+    const automaticSemesterChange =
+      state.resetRevision === resetRevision &&
+      state.data.modules === modules &&
+      state.data.studyConfig.semesterSchedule === studyConfig.semesterSchedule &&
+      state.data.studyConfig.targetGrade === studyConfig.targetGrade &&
+      state.data.studyConfig.currentSemester !== studyConfig.currentSemester;
     settings = {
       grades: Object.fromEntries(
         Object.entries(initialGrades).map(([id, fallback]) => [
@@ -51,7 +57,7 @@ export function useForecast() {
             : fallback,
         ]),
       ),
-      target: studyConfig.targetGrade,
+      target: automaticSemesterChange ? state.settings.target : studyConfig.targetGrade,
     };
     setState({ data, resetRevision, settings });
   }

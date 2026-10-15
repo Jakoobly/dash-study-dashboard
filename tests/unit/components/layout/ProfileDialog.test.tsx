@@ -90,6 +90,51 @@ async function fill(name: string, value: string) {
 }
 
 describe('Studienprofil bearbeiten', () => {
+  it('validiert neue Zeiträume und wechselt ohne Verlust zwischen Automatik und manuellem Rückfallwert', async () => {
+    await click('Profil bearbeiten');
+    const select = container.querySelector<HTMLSelectElement>('.semester-schedule select');
+    if (!select) throw new Error('Modus fehlt');
+    await act(async () => {
+      select.value = 'automatic';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await click('Profil speichern');
+    expect(container.querySelector('[data-schedule-error]')?.textContent).toContain(
+      'mindestens einen Zeitraum',
+    );
+    expect(source.data.studyConfig.semesterSchedule).toBeUndefined();
+    await click('Zeitraum hinzufügen');
+    for (const [label, value] of [
+      ['Zeitraum 1: Fachsemester', '6'],
+      ['Zeitraum 1: Beginn', '2000-01-01'],
+      ['Zeitraum 1: Ende', '2099-12-31'],
+    ]) {
+      const input = container.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`);
+      if (!input) throw new Error('Zeitraumfeld fehlt');
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(
+          input,
+          value,
+        );
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    }
+    await click('Profil speichern');
+    expect(source.data.studyConfig.currentSemester).toBe(6);
+    expect(source.data.studyConfig.semesterSchedule?.fallbackSemester).toBe(2);
+    expect(analytics.semesters).toHaveLength(6);
+    await click('Profil bearbeiten');
+    expect(field('currentSemester').value).toBe('2');
+    const manual = container.querySelector<HTMLSelectElement>('.semester-schedule select');
+    if (!manual) throw new Error('Modus fehlt');
+    await act(async () => {
+      manual.value = 'manual';
+      manual.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await click('Profil speichern');
+    expect(source.data.studyConfig.currentSemester).toBe(2);
+    expect(source.data.studyConfig.semesterSchedule?.periods).toHaveLength(1);
+  });
   it('speichert alle Profilfelder und aktualisiert Analysen, Szenario und Browserstand gemeinsam', async () => {
     const modules = structuredClone(source.data.modules);
     const ectsStructure = structuredClone(source.data.studyConfig.ectsStructure);
