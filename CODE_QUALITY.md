@@ -32,6 +32,16 @@ Neue Einträge verwenden dieses Format:
 
 ## Findings
 
+### CQ-034 – Firefox bietet keinen Installationsdialog über den Dashboard-Button
+
+- Erfasst / aktualisiert: 2026-10-15 / 2026-10-15
+- Status: Abgesichert
+- Betroffene Stellen: `src/context/PwaInstallContext.tsx`, `src/components/layout/PwaStatus.tsx`, `src/components/settings/PwaInstallation.tsx`, `STARTUP.md`.
+- Beobachtung / Beleg: Nutzer-Screenshot aus Firefox zeigt nur Offline-Bereitschaft und „Schließen“. Firefox unterstützt das für den direkten Installationsbutton verwendete `beforeinstallprompt` nicht; siehe [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeinstallprompt_event). Firefox unter Windows hat einen separaten browserseitigen Web-App-Weg; siehe [Mozilla](https://support.mozilla.org/de/kb/verwendung-von-web-apps-in-firefox-unter-windows).
+- Auswirkung: Erfolgreicher Offline-Cache führt in Firefox nicht zu einem Installationsbutton im Dashboard. Offline-Bereitschaft und Installation dürfen nicht gleichgesetzt werden.
+- Gegenmaßnahme / nächster Schritt: Direkten Button nur bei vorhandenem Browserangebot anzeigen, ohne Angebot die bestehende Anleitung verwenden. Browsergrenze und Firefox-Windows-Alternative in `STARTUP.md` ausdrücklich dokumentieren; keine browserübergreifend garantierte Installationsaufforderung versprechen.
+- Prüfung: Dokumentation mit dem bestehenden Ereignislistener und den Anzeigebedingungen abgeglichen; Quellen am 15.10.2026 geprüft. Kein eigener Firefox-Installationslauf durchgeführt. Reine Dokumentationsänderung, kein geändertes Laufzeitverhalten.
+
 ### CQ-033 – Produktumbenennung darf gespeicherte Daten und Installationsidentität nicht trennen
 
 - Erfasst / aktualisiert: 2026-10-15 / 2026-10-15
