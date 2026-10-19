@@ -11,6 +11,7 @@ import type { PageId } from './types/study';
 import { DataCoverageNotice } from './components/cards/DataCoverageNotice';
 import { StudyDataStorageNotice } from './components/settings/StudyDataStorageNotice';
 import { SettingsPage } from './pages/SettingsPage';
+import { WelcomeToast } from './components/layout/WelcomeToast';
 
 function pageFromHash(): PageId {
   const hash = window.location.hash.slice(1);
@@ -74,6 +75,7 @@ export default function App() {
         </footer>
       </main>
       <ProfileDialog open={profileOpen} close={() => setProfileOpen(false)} />
+      <WelcomeToast />
     </>
   );
 }
