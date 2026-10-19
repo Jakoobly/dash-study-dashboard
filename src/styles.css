@@ -1948,31 +1948,6 @@ button:disabled {
   gap: 10px;
   margin-top: 12px;
 }
-.welcome-toast {
-  position: fixed;
-  z-index: 25;
-  left: 50%;
-  top: 88px;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  padding: 12px 16px;
-  background: #fff;
-  color: #24374d;
-  border: 1px solid #dce3e9;
-  border-radius: 14px;
-  box-shadow: 0 8px 30px #24374d1f;
-}
-.welcome-toast p {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.welcome-toast .icon-button {
-  flex-shrink: 0;
-}
 .pwa-status {
   position: fixed;
   z-index: 60;

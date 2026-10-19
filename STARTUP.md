@@ -40,8 +40,6 @@ Falls PowerShell `npm.ps1` blockiert, verwende `npm.cmd ci` und `npm.cmd run dev
 
 ## Eigene Daten
 
-Beim Öffnen oder Neuladen begrüßt dich Dash für fünf Sekunden mit dem Anzeigenamen aus dem geladenen Studienprofil. Über **Begrüßung schließen** kannst du die Meldung vorzeitig ausblenden. Bei Seitenwechseln innerhalb des Dashboards erscheint sie nicht erneut. Die Meldung wird direkt im Dashboard angezeigt und benötigt keine Browser-Benachrichtigungsfreigabe.
-
 Ein neuer Checkout enthält neutrale, absichtlich unvollständige Beispiele in [modules.example.ts](src/data/modules.example.ts) und [studyConfig.example.ts](src/data/studyConfig.example.ts). Sie sind keine echte Leistungsliste. Fehlende ECTS werden sichtbar ausgewiesen; die App erfindet dafür keine Leistungen.
 
 Die Standarddatenquelle lädt diese Beispiele direkt. Zusätzliche Weiterleitungsdateien `modules.ts` und `studyConfig.ts` sind nicht erforderlich. Deine eigenen lokalen Standards gehören in `study-data.local.json`; ein gespeicherter Browserstand hat weiterhin Vorrang.
