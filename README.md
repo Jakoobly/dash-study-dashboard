@@ -26,3 +26,7 @@ Der erste Start zeigt neutrale Beispiele. Eigene Daten unter **Einstellungen →
 - [CODE_QUALITY.md](CODE_QUALITY.md): technische Findings und Gegenmaßnahmen.
 
 Stack: React, TypeScript, Vite, Tailwind CSS und Recharts; Tests mit Vitest und Playwright.
+
+## Lizenz
+
+Dash steht unter der [MIT-Lizenz](LICENSE).
