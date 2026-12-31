@@ -17,13 +17,13 @@ Dash läuft lokal ohne Backend, Datenbank oder Anmeldung. Die vier Analyseansich
 
 ## Projekt herunterladen und starten
 
-Voraussetzungen: Git sowie Node.js 22.22.2+ oder 24.15+ mit npm. Diese Node-Mindestversionen werden von den Client-Tests mit jsdom benötigt. Das bestehende Repository ist privat; zum Klonen benötigst du Zugriff darauf.
+Voraussetzungen: Git sowie Node.js 22.22.2+ oder 24.15+ mit npm. Diese Node-Mindestversionen werden von den Client-Tests mit jsdom benötigt.
 
 1. Repository klonen oder eine vorhandene Kopie öffnen:
 
    ```sh
-   git clone https://github.com/Jakoobly/uni-dashboard.git
-   cd uni-dashboard
+   git clone https://github.com/Jakoobly/dash-study-dashboard.git
+   cd dash-study-dashboard
    ```
 
 2. Den Projektordner in VS Code öffnen, beispielsweise über **Datei → Ordner öffnen**. Alle folgenden Befehle im Terminal dieses Ordners ausführen.
@@ -247,7 +247,7 @@ Der Produktname lautet seit dem 15.10.2026 **Dash**. Die Browser-Speicherschlüs
 
 ## GitHub-Vorlage und Datenschutz
 
-Das bestehende Repository bleibt derzeit **privat**. Ein neuer Checkout startet mit Beispieldaten; persönliche lokale Standards und `study-dashboard-*.json`-Backups sind Git-ignoriert. Frühere Commits enthalten weiterhin persönliche Daten. **Vor einer Veröffentlichung muss die Historie separat geprüft und nach ausdrücklicher Freigabe bereinigt werden.** `.gitignore` entfernt keine alten Commits.
+Ein neuer Checkout startet mit Beispieldaten; persönliche lokale Standards und `study-dashboard-*.json`-Backups sind Git-ignoriert. Die Historie dieses Repositories wurde vor der Veröffentlichung bereinigt und enthält keine persönlichen Studiendaten. `.gitignore` entfernt keine bereits committeten Dateien; eigene Daten daher nie einchecken.
 
 **Ein Build mit `src/data/study-data.local.json` enthält deren Daten. Solche Builds nicht öffentlich hochladen.** Öffentliche Builds in einem sauberen Checkout ohne private Datei erstellen; eigene Daten anschließend über die lokale Importfunktion laden.
 

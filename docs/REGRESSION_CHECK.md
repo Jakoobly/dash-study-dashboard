@@ -96,6 +96,6 @@ Beim ursprünglichen Abschluss der Feature-Prüfung war noch kein Lint-Script ei
 
 ## Bewusst offen
 
-**CQ-008:** Das bestehende Repository bleibt privat. Persönliche Daten in früheren Commits wurden nicht aus der Historie entfernt; deren Bereinigung braucht vor einer Veröffentlichung einen separaten Auftrag und ausdrückliche Freigabe. Lokale Builds mit privater Standarddatei enthalten diese Daten und dürfen nicht öffentlich hochgeladen werden.
+**CQ-008:** Dieses Repository wurde am 31.12.2026 mit bereinigter Historie neu angelegt; frühere Commits mit persönlichen Daten sind nicht enthalten. Lokale Builds mit privater Standarddatei enthalten diese Daten und dürfen nicht öffentlich hochgeladen werden.
 
 Besondere Prüfungsordnungsregeln, Cloud-Synchronisation, mehrere benannte Szenarien und ein Backup manueller Forecast-Annahmen sind kein Bestandteil dieser Erweiterung.

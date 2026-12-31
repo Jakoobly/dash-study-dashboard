@@ -33,8 +33,8 @@ The interface is in German and uses the German grading scale (1.0 is best, 5.0 i
 You need Node.js 22.22.2+ or 24.15+ with npm.
 
 ```sh
-git clone https://github.com/Jakoobly/uni-dashboard.git
-cd uni-dashboard
+git clone https://github.com/Jakoobly/dash-study-dashboard.git
+cd dash-study-dashboard
 npm ci
 npm run dev
 ```

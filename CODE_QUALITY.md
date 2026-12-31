@@ -298,13 +298,13 @@ Auch der Profileditor erfasst den ursprünglichen StudyData-Stand beim Öffnen. 
 
 ### CQ-008 – Öffentliche Templates entfernen keine persönlichen Daten aus der Git-Historie
 
-- Erfasst / aktualisiert: 2026-10-10 / 2026-10-10
-- Status: Offen
+- Erfasst / aktualisiert: 2026-10-10 / 2026-12-31
+- Status: Behoben
 - Betroffene Stellen: frühere `src/data/modules.ts` und `src/data/studyConfig.ts`, `.gitignore`, bestehende Git-Historie. Aktuelle Standarddaten: `.example.ts`-Vorlagen und ignorierte lokale JSON-Datei.
-- Beobachtung / Beleg: Beide persönlichen Datenquellen sind bereits im initialen Commit enthalten. Ihr späteres Ersetzen durch Beispiele oder Ignorieren privater Dateien entfernt frühere Dateiversionen nicht aus der Historie.
-- Auswirkung: Andere Nutzer können bei Zugriff auf das bestehende Repository auch frühere Datenstände erhalten. Ein sauberer aktueller Checkout ist nicht gleich einer bereinigten Historie.
-- Gegenmaßnahme / nächster Schritt: Feature 17 sichert eigene Standards in Git-ignoriertem JSON und verwendet neutrale öffentliche Vorlagen. Nutzerentscheidung: Das bestehende Repository ist privat und bleibt bis nach der Fertigstellung privat. Historienbereinigung vor einer späteren Veröffentlichung separat vorbereiten und ausdrücklich freigeben lassen; noch keine Historie umschreiben.
-- Prüfung: 209 Tests, TypeScript und Build erfolgreich. `defaultStudyData.test.ts` prüft Standardauswahl und Validierung; zusätzliche Vite-Laufzeitprüfung bestätigt unveränderte Übernahme der privaten lokalen Standards. Ein Build mit privater Standarddatei enthält private Daten; für öffentliche Builds einen Checkout ohne diese Datei verwenden. Keine behauptete Historienbereinigung durch `.gitignore`.
+- Beobachtung / Beleg: Im ursprünglichen privaten Repository waren beide persönlichen Datenquellen bereits im initialen Commit enthalten. Ihr späteres Ersetzen durch Beispiele oder Ignorieren privater Dateien entfernt frühere Dateiversionen nicht aus der Historie.
+- Auswirkung: Bei Zugriff auf das ursprüngliche Repository wären auch frühere Datenstände lesbar. Ein sauberer aktueller Checkout ist nicht gleich einer bereinigten Historie.
+- Gegenmaßnahme / nächster Schritt: Feature 17 sichert eigene Standards in Git-ignoriertem JSON und verwendet neutrale öffentliche Vorlagen. Nach ausdrücklicher Freigabe vom 31.12.2026 wurde dieses Repository neu angelegt: Die Commits mit persönlichen Daten sind zu einem bereinigten ersten Commit zusammengefasst, spätere Commits blieben inhaltlich unverändert.
+- Prüfung: 209 Tests, TypeScript und Build erfolgreich. `defaultStudyData.test.ts` prüft Standardauswahl und Validierung; zusätzliche Vite-Laufzeitprüfung bestätigt unveränderte Übernahme der privaten lokalen Standards. Ein Build mit privater Standarddatei enthält private Daten; für öffentliche Builds einen Checkout ohne diese Datei verwenden. Alle Commits der neuen Historie wurden nach den früheren Modulcodes, Profilangaben und Sonderfällen durchsucht; keine Treffer.
 
 ### CQ-009 – Sicherheitsmeldungen in der vorhandenen Testwerkzeugkette
 

@@ -54,6 +54,6 @@ README und `AGENTS.md` bei tatsächlichen Änderungen aktualisieren. Die neuen F
 
 ## Checks und Git-Gates
 
-Vor jeder Feature-Veröffentlichung: relevante neue Tests, `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run build`, Diff und Git-Status prüfen. Ein Linter ist nicht eingerichtet. Je Feature ein konkreter Commit auf dem bestehenden Branch `main`, anschließend regulärer Push nach `Jakoobly/uni-dashboard`. Keine leeren Commits, kein Force-Push, kein Umschreiben bestehender Commits. Erst nach bestätigtem Push zum nächsten Feature wechseln.
+Vor jeder Feature-Veröffentlichung: relevante neue Tests, `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run build`, Diff und Git-Status prüfen. Ein Linter ist nicht eingerichtet. Je Feature ein konkreter Commit auf dem bestehenden Branch `main`, anschließend regulärer Push nach `Jakoobly/dash-study-dashboard`. Keine leeren Commits, kein Force-Push, kein Umschreiben bestehender Commits. Erst nach bestätigtem Push zum nächsten Feature wechseln.
 
 Die vorhandenen Tests sichern Berechnungen, Speicher und SSR-Rendering ab. CQ-006 beschreibt die noch fehlende Client-Prüfung des kompletten Speicherablaufs; bei neuen Forecast-Interaktionen diese Prüflücke berücksichtigen. Testdaten bleiben synthetisch. Neue persönliche Dateien, Exporte, Tokens und lokale Browserdaten nicht committen.
