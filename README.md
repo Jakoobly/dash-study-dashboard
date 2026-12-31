@@ -1,32 +1,76 @@
-# Dash · Study Dashboard
+<p align="center">
+  <img src="public/favicon.svg" alt="Dash logo" width="72" />
+</p>
 
-Ein lokales Dashboard für Studienfortschritt, Leistungen, Semester und Notenprognosen. Dash bietet Overview, Module, Semester und Forecast sowie Einstellungen für JSON-Import, Backup und Reset. Leistungen lassen sich direkt hinzufügen, bearbeiten und löschen; Profilangaben, Semesterplanung und eine optionale datumsabhängige Semesterermittlung sind im Profil bearbeitbar, eigene Studienbereiche und sämtliche ECTS-Ziele unter Einstellungen. Studiendaten und das aktuelle Notenszenario werden im Browser gespeichert; Studiendaten lassen sich außerdem manuell in eine ausgewählte JSON-Datei schreiben. Die App bietet eine PWA-Installation an, ist offline nutzbar und benötigt kein Backend, keine Datenbank und keine Anmeldung.
+<h1 align="center">Dash · Study Dashboard</h1>
 
-## Schnellstart
+<p align="center">
+  Track your degree, see where your grades are heading, and keep all of your data on your own device.
+</p>
 
-Voraussetzung: Node.js 22.22.2+ oder 24.15+ mit npm. Im geklonten Projektordner ausführen:
+![Overview page with grade average, ECTS progress and semester comparison](docs/screenshots/overview.png)
+
+Dash is a local-first web app for university students. It turns a list of modules into a clear picture of a degree: the current average, ECTS progress, semester trends and realistic forecasts for the final grade. There is no backend, no account and no tracking.
+
+The interface is in German and uses the German grading scale (1.0 is best, 5.0 is a fail). The screenshots show fictional data.
+
+## Features
+
+- **Overview:** ECTS-weighted grade average, degree progress, grade trend and semester comparison.
+- **Modules:** add, edit, delete, search, filter and sort modules, including ungraded ones and grades that are still pending.
+- **Semesters:** averages and credits per semester, with optional detection of the current semester from your own date ranges.
+- **Forecast:** what-if grades for open modules, best and worst case, a target grade calculator, sensitivity analysis and a Monte Carlo simulation with 10,000 runs.
+- **Any degree structure:** define your own areas, sub-areas and ECTS targets in the settings.
+- **Your data stays yours:** everything is stored in the browser, with validated JSON import, export and backup.
+- **Installable:** works offline as a progressive web app.
+
+| Modules                                                                      | Forecast                                                                                            |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| ![Module list with filters, grades and status](docs/screenshots/modules.png) | ![Forecast page with what-if grades and the predicted final average](docs/screenshots/forecast.png) |
+
+## Getting started
+
+You need Node.js 22.22.2+ or 24.15+ with npm.
 
 ```sh
+git clone https://github.com/Jakoobly/uni-dashboard.git
+cd uni-dashboard
 npm ci
 npm run dev
 ```
 
-Die ausgegebene Adresse öffnen, normalerweise `http://127.0.0.1:5173`. Unter Windows bei blockiertem `npm.ps1` stattdessen `npm.cmd` verwenden.
+Open the printed address, usually `http://127.0.0.1:5173`. If PowerShell blocks `npm.ps1`, use `npm.cmd` instead.
 
-Der erste Start zeigt neutrale Beispiele. Eigene Daten unter **Einstellungen → Studiendaten importieren** laden oder eine private lokale Standarddatei anlegen. Die vollständige Anleitung steht in [STARTUP.md](STARTUP.md): Einrichtung, Personalisierung, Speicherung, Backups, PWA und Entwicklungsprüfungen.
+The app starts with a few neutral example modules. To explore it with a full degree, go to **Einstellungen** (settings) and import [`docs/demo/demo-study-data.json`](docs/demo/demo-study-data.json).
 
-**Private Daten:** Ein Build mit `src/data/study-data.local.json` enthält deren Inhalte. Für öffentliche Builds einen sauberen Checkout ohne diese Datei verwenden; vor einer Veröffentlichung auch die bestehende Git-Historie prüfen.
+## Tech stack
 
-## Dokumentation
+React 19, TypeScript (strict), Vite, Tailwind CSS and Recharts. Unit and client tests run with Vitest, browser tests with Playwright.
 
-- [STARTUP.md](STARTUP.md): Anleitung für Menschen und Projektaufbau mit KI-Unterstützung.
-- [STUDY_DATA_FORMAT.md](docs/STUDY_DATA_FORMAT.md): JSON-Format und Validierungsregeln.
-- [TODO.md](docs/TODO.md): vorgemerkte Weiterentwicklung.
-- [AGENTS.md](AGENTS.md): verbindliche Arbeitsanweisungen für KI-Agenten.
-- [CODE_QUALITY.md](CODE_QUALITY.md): technische Findings und Gegenmaßnahmen.
+All calculations are pure functions in [`src/utils`](src/utils), separate from React state and UI. Imported and stored data passes through one validation layer before the app uses it.
 
-Stack: React, TypeScript, Vite, Tailwind CSS und Recharts; Tests mit Vitest und Playwright.
+| Command             | Purpose                                             |
+| ------------------- | --------------------------------------------------- |
+| `npm test`          | Unit and client tests                               |
+| `npm run test:e2e`  | Browser tests (requires Microsoft Edge)             |
+| `npm run lint`      | ESLint                                              |
+| `npm run typecheck` | TypeScript check                                    |
+| `npm run build`     | Production build, including the progressive web app |
 
-## Lizenz
+## Privacy
 
-Dash steht unter der [MIT-Lizenz](LICENSE).
+Dash does not send your study data anywhere. If you keep personal defaults in `src/data/study-data.local.json`, that file is ignored by Git, but its contents **are included in local builds**. Never publish a build made with that file present.
+
+## Documentation
+
+The detailed documentation is in German.
+
+- [STARTUP.md](STARTUP.md): setup, personalization, storage, backups and PWA installation
+- [STUDY_DATA_FORMAT.md](docs/STUDY_DATA_FORMAT.md): JSON format and validation rules
+- [TODO.md](docs/TODO.md): planned improvements
+- [CODE_QUALITY.md](CODE_QUALITY.md): technical findings and how they were resolved
+- [AGENTS.md](AGENTS.md): working instructions for AI coding agents
+
+## License
+
+[MIT](LICENSE)
